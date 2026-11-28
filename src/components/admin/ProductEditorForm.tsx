@@ -11,14 +11,12 @@ import {
   Trash2,
   Image as ImageIcon,
   CheckCircle2,
-  AlertTriangle,
   Clock,
   Flame,
   Star,
   Sparkles,
   UtensilsCrossed,
   Eye,
-  Info,
   Check,
   Upload,
 } from "lucide-react";
@@ -31,7 +29,6 @@ import type {
 } from "@/types";
 import { createProduct, updateProduct } from "@/lib/services/product-service";
 import {
-  translateArabicToEnglishSync,
   translateArabicToEnglish,
 } from "@/lib/services/auto-translate";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -96,12 +93,8 @@ export function ProductEditorForm({
 
   // Form Fields State
   const [nameAr, setNameAr] = useState<string>(initialProduct?.name.ar || "");
-  const [nameEn, setNameEn] = useState<string>(initialProduct?.name.en || "");
   const [descriptionAr, setDescriptionAr] = useState<string>(
     initialProduct?.description?.ar || ""
-  );
-  const [descriptionEn, setDescriptionEn] = useState<string>(
-    initialProduct?.description?.en || ""
   );
   const [categoryId, setCategoryId] = useState<string>(
     initialProduct?.categoryId || categories[0]?.id || ""
@@ -111,7 +104,7 @@ export function ProductEditorForm({
     initialProduct?.originalPrice ?? ""
   );
   const [imageUrl, setImageUrl] = useState<string>(
-    initialProduct?.imageUrl || SAMPLE_IMAGE_PRESETS[0].url
+    initialProduct?.imageUrl ?? ""
   );
   const [galleryInput, setGalleryInput] = useState<string>("");
   const [galleryImages, setGalleryImages] = useState<string[]>(
@@ -339,19 +332,6 @@ export function ProductEditorForm({
     );
   };
 
-  // Auto-translate Arabic input to English
-  const handleNameArChange = (val: string) => {
-    setNameAr(val);
-    const autoEn = translateArabicToEnglishSync(val);
-    setNameEn(autoEn);
-  };
-
-  const handleDescriptionArChange = (val: string) => {
-    setDescriptionAr(val);
-    const autoEn = translateArabicToEnglishSync(val);
-    setDescriptionEn(autoEn);
-  };
-
   // Comprehensive Form Validation
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -360,12 +340,6 @@ export function ProductEditorForm({
       newErrors.nameAr = "اسم الصنف بالعربية مطلوب.";
     } else if (nameAr.trim().length < 2) {
       newErrors.nameAr = "يجب أن يتكون الاسم من حرفين على الأقل.";
-    }
-
-    // Auto-resolve English name if not provided
-    const resolvedNameEn = nameEn.trim() || translateArabicToEnglishSync(nameAr);
-    if (!nameEn.trim() && resolvedNameEn) {
-      setNameEn(resolvedNameEn);
     }
 
     if (!categories.some((category) => category.id === categoryId)) {
@@ -462,7 +436,7 @@ export function ProductEditorForm({
         description: { ar: descriptionAr.trim(), en: finalEnDesc },
         price: Number(price),
         originalPrice: originalPrice !== "" ? Number(originalPrice) : undefined,
-        imageUrl: imageUrl.trim() || SAMPLE_IMAGE_PRESETS[0].url,
+        imageUrl: imageUrl.trim() || undefined,
         galleryImages: galleryImages.filter((img) => img.trim().length > 0),
         variants: translatedVariants.length > 0 ? translatedVariants : undefined,
         modifiers: translatedModifiers.length > 0 ? translatedModifiers : undefined,
@@ -510,108 +484,88 @@ export function ProductEditorForm({
   const selectedCatObj = categories.find((c) => c.id === categoryId);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 pb-20">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
-        <div>
-          <Link
-            href="/admin/products"
-            className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-text-primary transition-colors font-bold mb-1.5"
-          >
-            <ArrowRight className="w-3.5 h-3.5" />
-            <span>العودة لجميع الأصناف</span>
-          </Link>
-          <h1 className="text-2xl sm:text-3xl font-black text-text-primary tracking-tight">
-            {isEditing ? `تعديل الصنف: ${initialProduct?.name.ar}` : "إضافة صنف جديد إلى قائمة الطعام"}
-          </h1>
-          <p className="text-xs sm:text-sm text-text-secondary mt-0.5">
-            تحديد تفاصيل الوجبة، الأسعار، مسببات الحساسية، والأحجام والخيارات التفاعلية
-          </p>
-        </div>
+    <form onSubmit={handleSubmit} className="mx-auto max-w-7xl space-y-4 pb-6">
+      <header className="space-y-2">
+        <Link
+          href="/admin/products"
+          className="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-semibold text-text-secondary hover:text-primary"
+        >
+          <ArrowRight className="size-4" aria-hidden="true" />
+          الأصناف
+        </Link>
+        <h1 className="break-words text-2xl font-black text-text-primary sm:text-3xl">
+          {isEditing ? `تعديل ${initialProduct?.name.ar}` : "إضافة صنف جديد"}
+        </h1>
+      </header>
 
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push("/admin/products")}
-            disabled={isSubmitting}
-            className="rounded-xl font-bold"
-          >
+      <div className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-border bg-surface px-3 py-2 shadow-xs lg:top-16 sm:px-4">
+        <nav aria-label="أقسام بيانات الصنف" className="order-2 flex w-full gap-3 overflow-x-auto text-xs font-semibold text-text-secondary sm:order-0 sm:w-auto">
+          {[
+            { href: "#product-details", label: "البيانات والأسعار" },
+            { href: "#product-images", label: "الصور" },
+            { href: "#product-availability", label: "التوفر" },
+            { href: "#product-options", label: "الأحجام والإضافات" },
+            { href: "#product-preview", label: "المعاينة" },
+          ].map(({ href, label }) => (
+            <a key={href} href={href} className="inline-flex min-h-8 shrink-0 items-center rounded-md hover:text-primary focus-visible:text-primary">{label}</a>
+          ))}
+        </nav>
+        <div className="flex w-full items-center gap-2 sm:ms-auto sm:w-auto">
+          <Button type="button" variant="outline" onClick={() => router.push("/admin/products")} disabled={isSubmitting} className="min-h-11 rounded-lg">
             إلغاء
           </Button>
-
-          <Button
-            type="submit"
-            variant="primary"
-            isLoading={isSubmitting}
-            className="rounded-xl font-bold gap-1.5 px-5 shadow-2xs"
-          >
-            <Save className="w-4 h-4" />
-            <span>{isEditing ? "حفظ التغييرات" : "اعتماد وإضافة الصنف"}</span>
+          <Button type="submit" variant="primary" isLoading={isSubmitting} className="min-h-11 flex-1 gap-2 rounded-lg px-4 font-bold sm:flex-none">
+            <Save className="size-4" aria-hidden="true" />
+            {isEditing ? "حفظ التغييرات" : "إضافة الصنف"}
           </Button>
         </div>
       </div>
 
-      {/* Main Grid: Form Sections (8 cols) + Sticky Live Preview (4 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Form Sections */}
-        <div className="lg:col-span-8 space-y-6">
-          {/* SECTION 1: Basic Information */}
-          <Card className="border-border/80 bg-surface shadow-xs">
-            <CardHeader className="p-5 border-b border-border">
-              <CardTitle className="text-sm font-bold text-text-primary flex items-center gap-2">
-                <UtensilsCrossed className="w-4 h-4 text-primary" />
-                <span>المعلومات والبيانات الأساسية</span>
+      <div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(17rem,21rem)]">
+        <div className="min-w-0 space-y-5">
+          <Card id="product-details" className="scroll-mt-44 border-border bg-surface shadow-xs">
+            <CardHeader className="border-b border-border px-4 py-4 sm:px-6">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <UtensilsCrossed className="size-4 text-primary" aria-hidden="true" />
+                البيانات والأسعار
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-5 sm:p-6 space-y-4 text-xs text-right">
-              {/* Bilingual Names with Instant Auto-Translate */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="prodNameAr" className="font-bold text-text-primary block">
-                      اسم الطبق (بالعربية) <span className="text-danger">*</span>
-                    </label>
-                    <span className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                      يكفي الكتابة بالعربي فقط ✨
-                    </span>
-                  </div>
-                  <input
-                    id="prodNameAr"
-                    type="text"
-                    value={nameAr}
-                    onChange={(e) => handleNameArChange(e.target.value)}
-                    placeholder="مثال: ريش ضأن بلدي مشوية على الفحم"
-                    className={`w-full p-2.5 rounded-xl bg-surface-secondary border text-text-primary outline-hidden ${
-                      errors.nameAr ? "border-danger focus:border-danger" : "border-border focus:border-primary"
-                    }`}
-                  />
-                  {errors.nameAr && <span className="text-2xs text-danger block">{errors.nameAr}</span>}
-                </div>
-
+            <CardContent className="space-y-4 p-4 text-sm sm:p-6">
+              <div className="space-y-1.5">
+                <label htmlFor="prodNameAr" className="block font-bold text-text-primary">
+                  اسم الصنف <span className="text-danger">*</span>
+                </label>
+                <input
+                  id="prodNameAr"
+                  type="text"
+                  value={nameAr}
+                  onChange={(e) => setNameAr(e.target.value)}
+                  aria-required="true"
+                  aria-invalid={Boolean(errors.nameAr)}
+                  aria-describedby={errors.nameAr ? "product-name-error" : undefined}
+                  placeholder="مثال: ريش ضأن مشوية على الفحم"
+                  className={`min-h-11 w-full rounded-lg border bg-surface-secondary px-3 text-text-primary placeholder:text-text-muted ${errors.nameAr ? "border-danger" : "border-border"}`}
+                />
+                {errors.nameAr && <p id="product-name-error" className="text-xs text-danger">{errors.nameAr}</p>}
               </div>
 
-              {/* Bilingual Descriptions with Instant Auto-Translate */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label htmlFor="prodDescAr" className="font-bold text-text-secondary block">
-                    الوصف التفصيلي والمكونات (عربي)
-                  </label>
-                  <textarea
-                    id="prodDescAr"
-                    rows={3}
-                    value={descriptionAr}
-                    onChange={(e) => handleDescriptionArChange(e.target.value)}
-                    placeholder="اكتب وصفاً شهياً للطبق وطريقة طهيه ومكوناته المميزة..."
-                    className="w-full p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary outline-hidden"
-                  />
-                </div>
-
+              <div className="space-y-1.5">
+                <label htmlFor="prodDescAr" className="block font-bold text-text-primary">
+                  الوصف والمكونات <span className="text-xs font-normal text-text-secondary">(اختياري)</span>
+                </label>
+                <textarea
+                  id="prodDescAr"
+                  rows={3}
+                  value={descriptionAr}
+                  onChange={(e) => setDescriptionAr(e.target.value)}
+                  placeholder="اكتب وصف الصنف ومكوناته"
+                  className="min-h-20 w-full resize-y rounded-lg border border-border bg-surface-secondary px-3 py-2 text-text-primary placeholder:text-text-muted"
+                />
               </div>
 
               {/* Category, Base Price & Original Price */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-border/60">
-                <div className="space-y-1">
+              <div className="grid grid-cols-2 gap-3 border-t border-border pt-4 sm:grid-cols-3 sm:gap-4">
+                <div className="col-span-2 min-w-0 space-y-1.5 sm:col-span-1">
                   <label htmlFor="prodCatId" className="font-bold text-text-primary block">
                     القسم التابع له <span className="text-danger">*</span>
                   </label>
@@ -621,12 +575,15 @@ export function ProductEditorForm({
                     onChange={(e) => setCategoryId(e.target.value)}
                     className="w-full p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary outline-hidden cursor-pointer"
                   >
+                    <option value="" disabled>اختار تصنيف</option>
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name.ar}
                       </option>
                     ))}
                   </select>
+                  {errors.categoryId && <p className="text-xs text-danger">{errors.categoryId}</p>}
+                  {!categories.length && <Link href="/admin/categories" className="text-xs font-semibold text-primary underline">أضف تصنيف من صفحة التصنيفات</Link>}
                 </div>
 
                 <div className="space-y-1">
@@ -667,15 +624,24 @@ export function ProductEditorForm({
                 </div>
               </div>
 
+            </CardContent>
+          </Card>
+
+          <Card id="product-images" className="scroll-mt-44 border-border bg-surface shadow-xs">
+            <CardHeader className="border-b border-border px-4 py-4 sm:px-6">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <ImageIcon className="size-4 text-primary" aria-hidden="true" />
+                صور الصنف
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 p-4 text-sm sm:p-6">
               {/* Main Image (Upload from device or enter URL) */}
-              <div className="space-y-3 pt-3 border-t border-border/60">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label htmlFor="prodImageUrl" className="font-bold text-text-primary block text-xs">
-                    الصورة الرئيسية للطبق
+                    الصورة الرئيسية
                   </label>
-                  <span className="text-2xs text-text-muted font-normal">
-                    رفع من جهازك أو وضع رابط مباشر أو اختيار جاهز
-                  </span>
+
                 </div>
 
                 {/* Hidden native file input for main image */}
@@ -688,16 +654,16 @@ export function ProductEditorForm({
                 />
 
                 <div className="p-3.5 rounded-2xl bg-surface-secondary/60 border border-border space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-3 sm:grid-cols-[6rem_minmax(0,1fr)]">
                     {/* Live Thumbnail Preview */}
-                    <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-surface border-2 border-border shadow-2xs shrink-0 flex items-center justify-center">
+                    <div className="relative size-20 sm:size-24 rounded-xl overflow-hidden bg-surface border-2 border-border shadow-2xs shrink-0 flex items-center justify-center">
                       {imageUrl ? (
                         <Image
                           unoptimized
                           src={imageUrl}
                           alt="صورة الصنف"
                           fill
-                          sizes="64px"
+                          sizes="96px"
                           className="object-cover"
                         />
                       ) : (
@@ -709,14 +675,14 @@ export function ProductEditorForm({
                     </div>
 
                     {/* Dual Action Controls: Upload Button + Remove */}
-                    <div className="flex-1 w-full space-y-2">
+                    <div className="min-w-0 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <Button
                           type="button"
                           variant="primary"
                           size="sm"
                           onClick={() => fileInputRef.current?.click()}
-                          className="rounded-xl font-bold gap-1.5 text-xs px-3.5 shadow-2xs cursor-pointer"
+                          className="min-h-11 rounded-xl font-bold gap-1.5 text-xs px-3.5 shadow-2xs cursor-pointer"
                         >
                           <Upload className="w-3.5 h-3.5" />
                           <span>رفع صورة من جهازك</span>
@@ -731,7 +697,7 @@ export function ProductEditorForm({
                               setImageUrl("");
                               if (fileInputRef.current) fileInputRef.current.value = "";
                             }}
-                            className="rounded-xl font-bold gap-1 text-xs text-text-muted hover:text-danger hover:border-danger/30 cursor-pointer"
+                            className="min-h-11 rounded-xl font-bold gap-1 text-xs text-text-secondary hover:text-danger hover:border-danger/30 cursor-pointer"
                             title="إزالة الصورة"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -745,9 +711,10 @@ export function ProductEditorForm({
                         <input
                           id="prodImageUrl"
                           type="url"
-                          value={imageUrl}
+                          value={imageUrl.startsWith("data:") ? "" : imageUrl}
                           onChange={(e) => setImageUrl(e.target.value)}
-                          placeholder="أو الصق رابط الصورة المباشر هنا (https://...)"
+                          placeholder="https://"
+                          aria-label="رابط صورة الصنف"
                           dir="ltr"
                           className="w-full p-2.5 rounded-xl bg-surface border border-border focus:border-primary text-text-primary text-xs outline-hidden shadow-2xs font-mono"
                         />
@@ -785,7 +752,7 @@ export function ProductEditorForm({
               <div className="space-y-2 pt-3 border-t border-border/60">
                 <div className="flex items-center justify-between">
                   <label className="font-bold text-text-primary block text-xs">
-                    صور المعرض الإضافية (Gallery Images)
+                    صور إضافية
                   </label>
                   <span className="text-2xs text-text-muted">
                     صور إضافية تظهر في نافذة تفاصيل الطبق للعميل
@@ -813,14 +780,14 @@ export function ProductEditorForm({
                     <span>رفع صورة إضافية</span>
                   </Button>
 
-                  <div className="flex-1 flex items-center gap-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
                     <input
                       type="url"
                       value={galleryInput}
                       onChange={(e) => setGalleryInput(e.target.value)}
                       placeholder="أو أدخل رابط صورة إضافية (https://...)"
                       dir="ltr"
-                      className="flex-1 p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary text-2xs outline-hidden"
+                      className="min-w-0 flex-1 p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary text-2xs outline-hidden"
                     />
                     <Button
                       type="button"
@@ -842,11 +809,12 @@ export function ProductEditorForm({
                         key={idx}
                         className="relative w-16 h-16 rounded-xl overflow-hidden border border-border group"
                       >
-                        <Image src={img} alt={`صورة ${idx + 1}`} fill sizes="64px" className="object-cover" />
+                        <Image unoptimized src={img} alt={`صورة ${idx + 1}`} fill sizes="64px" className="object-cover" />
                         <button
                           type="button"
                           onClick={() => handleRemoveGalleryImage(idx)}
-                          className="absolute inset-0 bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                          className="absolute bottom-0 end-0 grid size-8 place-items-center rounded-ss-lg bg-black/75 text-white cursor-pointer"
+                          aria-label={`حذف الصورة ${idx + 1}`}
                           title="حذف الصورة"
                         >
                           <Trash2 className="w-4 h-4 text-danger" />
@@ -859,8 +827,7 @@ export function ProductEditorForm({
             </CardContent>
           </Card>
 
-          {/* SECTION 2: Configuration & Badges */}
-          <Card className="border-border/80 bg-surface shadow-xs">
+          <Card id="product-availability" className="scroll-mt-44 border-border bg-surface shadow-xs">
             <CardHeader className="p-5 border-b border-border">
               <CardTitle className="text-sm font-bold text-text-primary flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-primary" />
@@ -906,7 +873,7 @@ export function ProductEditorForm({
                   <div>
                     <span className="font-bold text-text-primary flex items-center gap-1.5">
                       <Star className="w-3.5 h-3.5 text-primary" />
-                      <span>طبق مميز (Featured)</span>
+                      <span>صنف مميز</span>
                     </span>
                     <span className="text-2xs text-text-muted">يبرز في واجهة المتجر والبانرات الترويجية</span>
                   </div>
@@ -922,7 +889,7 @@ export function ProductEditorForm({
                   <div>
                     <span className="font-bold text-text-primary flex items-center gap-1.5">
                       <Flame className="w-3.5 h-3.5 text-amber-500" />
-                      <span>الأكثر مبيعاً (Best Seller)</span>
+                      <span>الأكثر مبيعًا</span>
                     </span>
                     <span className="text-2xs text-text-muted">يُدرج مع شارة الأطباق الأكثر طلباً</span>
                   </div>
@@ -938,7 +905,7 @@ export function ProductEditorForm({
                   <div>
                     <span className="font-bold text-text-primary flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>طبق جديد (New Dish)</span>
+                      <span>صنف جديد</span>
                     </span>
                     <span className="text-2xs text-text-muted">إظهار شارة جديد لجذب انتباه الزبائن</span>
                   </div>
@@ -966,7 +933,7 @@ export function ProductEditorForm({
                 <div className="space-y-1">
                   <label htmlFor="prodCalories" className="font-bold text-text-primary flex items-center gap-1.5">
                     <Flame className="w-3.5 h-3.5 text-primary" />
-                    <span>السعرات الحرارية التقريبية (KCal)</span>
+                    <span>السعرات الحرارية التقريبية</span>
                   </label>
                   <input
                     id="prodCalories"
@@ -1009,12 +976,11 @@ export function ProductEditorForm({
             </CardContent>
           </Card>
 
-          {/* SECTION 3: Multiple Variants / Sizes */}
-          <Card className="border-border/80 bg-surface shadow-xs">
+          <Card id="product-options" className="scroll-mt-44 border-border bg-surface shadow-xs">
             <CardHeader className="p-5 border-b border-border flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-sm font-bold text-text-primary">
-                  الأحجام والخيارات السعرية المتعددة (Variants)
+                  أحجام الصنف
                 </CardTitle>
                 <p className="text-xs text-text-muted mt-0.5">
                   أضف أحجاماً مختلفة للطبق (صغير، وسط، عائلي) مع تسعير مستقل لكل حجم
@@ -1043,7 +1009,7 @@ export function ProductEditorForm({
                       key={v.id}
                       className="p-3.5 rounded-xl bg-surface-secondary/50 border border-border space-y-3"
                     >
-                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-center">
+                      <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]">
                         <div className="space-y-1">
                           <label className="text-2xs font-bold text-text-secondary block">
                             اسم الحجم (عربي) *
@@ -1143,7 +1109,7 @@ export function ProductEditorForm({
                     >
                       {/* Group Header & Name */}
                       <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-3">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1">
+                        <div className="min-w-0 flex-1">
                           <input
                             type="text"
                             value={group.name.ar}
@@ -1291,7 +1257,7 @@ export function ProductEditorForm({
         </div>
 
         {/* Right Column: Sticky Live Customer Preview Card (4 cols) */}
-        <div className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+        <aside id="product-preview" className="min-w-0 scroll-mt-44 space-y-4 xl:sticky xl:top-32" aria-label="معاينة الصنف">
           <Card className="border-border/80 bg-surface shadow-xs overflow-hidden">
             <CardHeader className="p-4 border-b border-border flex flex-row items-center justify-between">
               <CardTitle className="text-xs font-bold text-text-primary flex items-center gap-1.5">
@@ -1304,7 +1270,7 @@ export function ProductEditorForm({
               {/* Product Preview Card */}
               <div className="rounded-2xl border border-border overflow-hidden bg-surface shadow-subtle group">
                 {/* Image */}
-                <div className="relative aspect-4/3 w-full bg-surface-secondary overflow-hidden">
+                <div className="relative aspect-video w-full bg-surface-secondary overflow-hidden">
                   {imageUrl ? (
                     <Image
                       unoptimized
@@ -1315,7 +1281,7 @@ export function ProductEditorForm({
                       className="object-cover"
                     />
                   ) : (
-                    <UtensilsCrossed className="w-8 h-8 text-text-muted m-auto" />
+                    <UtensilsCrossed className="absolute inset-0 m-auto size-8 text-text-muted" />
                   )}
 
                   {/* Overlays */}
@@ -1403,50 +1369,9 @@ export function ProductEditorForm({
                 </div>
               </div>
 
-              {/* Quality Audit Checklist */}
-              <div className="p-3.5 rounded-xl bg-surface-secondary/50 border border-border space-y-2 text-2xs">
-                <span className="font-bold text-text-primary flex items-center gap-1.5">
-                  <Info className="w-3.5 h-3.5 text-primary" />
-                  <span>مؤشر جودة إعدادات الصنف:</span>
-                </span>
-                <ul className="space-y-1 text-text-secondary pr-1">
-                  <li className="flex items-center gap-1.5">
-                    {nameAr.trim() && nameEn.trim() ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    ) : (
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-                    )}
-                    <span>الاسم الثنائي (عربي وإنجليزي)</span>
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    {Number(price) >= 0 ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    ) : (
-                      <AlertTriangle className="w-3.5 h-3.5 text-danger" />
-                    )}
-                    <span>سعر موجب غير سالب</span>
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    {imageUrl ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    ) : (
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-                    )}
-                    <span>صورة واضحة للطبق</span>
-                  </li>
-                  <li className="flex items-center gap-1.5">
-                    {variants.length > 0 ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    ) : (
-                      <Info className="w-3.5 h-3.5 text-text-muted" />
-                    )}
-                    <span>{variants.length > 0 ? `دعم ${variants.length} أحجام` : "سعر موحد بدون أحجام"}</span>
-                  </li>
-                </ul>
-              </div>
             </CardContent>
           </Card>
-        </div>
+        </aside>
       </div>
     </form>
   );
