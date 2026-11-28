@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" fill="none">
+  <!-- Gradient Definitions -->
+  <defs>
+    <linearGradient id="arTurq" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#26c6da" />
+      <stop offset="100%" stop-color="#18b2ca" />
+    </linearGradient>
+    <linearGradient id="arOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9100" />
+      <stop offset="100%" stop-color="#ff7a00" />
+    </linearGradient>
+    <linearGradient id="arNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#163e72" />
+      <stop offset="100%" stop-color="#0f305b" />
+    </linearGradient>
+  </defs>
+
+  <!-- Monogram Symbol -->
+  <g transform="translate(6, 6)">
+    <!-- Base background rounded square -->
+    <rect width="48" height="48" rx="12" fill="#0f305b" />
+
+    <!-- Geometric A letter left wing -->
+    <path d="M14 38 L24 13 L28 13 L19 38 Z" fill="url(#arTurq)" />
+
+    <!-- Geometric A crossbar & R top loop -->
+    <path d="M19 28 L35 28 C38.5 28 41 25.5 41 22.5 C41 19.5 38.5 17 35 17 L24 17 L25.5 21 L34.5 21 C36 21 37 21.6 37 22.5 C37 23.4 36 24 34.5 24 L20.5 24 Z" fill="#ffffff" />
+
+    <!-- Geometric R dynamic kick leg -->
+    <path d="M28 26 L39 38 L34 38 L24.5 27 Z" fill="url(#arOrange)" />
+
+    <!-- Accent Spark/Dot -->
+    <circle cx="39" cy="14" r="2.5" fill="#18b2ca" />
+  </g>
+
+  <!-- Typography -->
+  <g transform="translate(64, 16)">
+    <!-- AR MEDIA -->
+    <text x="0" y="18" font-family="'Cairo', 'Inter', system-ui, sans-serif" font-weight="900" font-size="20" letter-spacing="1.5" fill="currentColor">
+      AR<tspan fill="#18b2ca"> MEDIA</tspan>
+    </text>
+    <!-- AGENCY SUBTITLE -->
+    <text x="1" y="32" font-family="'Cairo', 'Inter', system-ui, sans-serif" font-weight="700" font-size="9" letter-spacing="3.5" fill="#ff7a00">
+      AGENCY PORTAL
+    </text>
+  </g>
+</svg>

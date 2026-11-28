@@ -1,0 +1,351 @@
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+/**
+ * Restaurant Ordering System — Professional Design System Variables
+ * Approved Default Direction: WARM PREMIUM (Phase 1)
+ */
+:root {
+  /* Canvas & Surfaces */
+  --background: #f7f0e5;
+  --surface: #ffffff;
+  --surface-secondary: #efe6d8;
+  --surface-hover: #e5dacb;
+
+  /* Primary Brand Action (Warm Amber / Saffron) */
+  --primary: #d97706;
+  --primary-hover: #b45309;
+  --primary-active: #92400e;
+  --primary-foreground: #ffffff;
+  --primary-subtle: #fdf3e2;
+
+  /* Secondary & Neutral Actions */
+  --secondary: #a64b24;
+  --secondary-hover: #8b3a1c;
+  --secondary-foreground: #ffffff;
+
+  /* Accent Highlighting (Badges, Offers, Ribbons) */
+  --accent: #a64b24;
+  --accent-hover: #8b3a1c;
+  --accent-foreground: #ffffff;
+  --accent-subtle: #fbeee8;
+
+  /* Typography & Hierarchy */
+  --foreground: #29231e;
+  --text-primary: #29231e;
+  --text-secondary: #574a40;
+  --text-muted: #76695e;
+  --text-inverse: #ffffff;
+
+  /* Structural Borders */
+  --border: #e8ded0;
+  --border-subtle: #f2ebe0;
+  --border-strong: #d5c8b7;
+  --divider: #e8ded0;
+
+  /* Focus & Accessibility Ring */
+  --ring: #d97706;
+  --ring-offset: #f7f0e5;
+
+  /* Status Colors */
+  --success: #24865a;
+  --success-foreground: #ffffff;
+  --success-subtle: #d7f0e4;
+
+  --warning: #d99a22;
+  --warning-foreground: #ffffff;
+  --warning-subtle: #fcf1d8;
+
+  --danger: #c74747;
+  --danger-foreground: #ffffff;
+  --danger-subtle: #fae1e1;
+
+  --info: #3479a8;
+  --info-foreground: #ffffff;
+  --info-subtle: #dbeef9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #181411;
+    --surface: #241e19;
+    --surface-secondary: #2e2721;
+    --surface-hover: #3d342d;
+
+    --primary: #f59e0b;
+    --primary-hover: #d97706;
+    --primary-active: #b45309;
+    --primary-foreground: #181411;
+    --primary-subtle: #451a03;
+
+    --secondary: #c25e34;
+    --secondary-hover: #a64923;
+    --secondary-foreground: #ffffff;
+
+    --accent: #d97706;
+    --accent-hover: #b45309;
+    --accent-foreground: #ffffff;
+    --accent-subtle: #3d2516;
+
+    --foreground: #f7f0e5;
+    --text-primary: #f7f0e5;
+    --text-secondary: #d6c8bc;
+    --text-muted: #9c8e82;
+    --text-inverse: #181411;
+
+    --border: #3b322b;
+    --border-subtle: #2e2721;
+    --border-strong: #4d4138;
+    --divider: #302822;
+
+    --ring: #f59e0b;
+    --ring-offset: #181411;
+
+    --success: #2eb87b;
+    --success-foreground: #0d3b26;
+    --success-subtle: #144d32;
+
+    --warning: #e6a935;
+    --warning-foreground: #3b2604;
+    --warning-subtle: #4d3408;
+
+    --danger: #d95b5b;
+    --danger-foreground: #3d0e0e;
+    --danger-subtle: #4d1a1a;
+
+    --info: #458ec0;
+    --info-foreground: #092538;
+    --info-subtle: #143a54;
+  }
+}
+
+/**
+ * Phase 6: System & Admin Identity Isolation
+ * Ensures changing restaurant theme never alters the admin back-office UI.
+ */
+.admin-scope {
+  --background: #fbfbf9;
+  --surface: #ffffff;
+  --surface-secondary: #f4f2ed;
+  --surface-hover: #ebe7df;
+
+  --primary: #d97706;
+  --primary-hover: #b45309;
+  --primary-active: #92400e;
+  --primary-foreground: #ffffff;
+  --primary-subtle: #fef3c7;
+
+  --secondary: #f4f2ed;
+  --secondary-hover: #ebe7df;
+  --secondary-foreground: #1c1917;
+
+  --accent: #b45309;
+  --accent-hover: #92400e;
+  --accent-foreground: #ffffff;
+  --accent-subtle: #fef3c7;
+
+  --foreground: #1c1917;
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+  --text-inverse: #ffffff;
+
+  --border: #e7e5e4;
+  --border-subtle: #f5f5f4;
+  --border-strong: #d6d3d1;
+  --divider: #e7e5e4;
+
+  --ring: #d97706;
+  --ring-offset: #ffffff;
+
+  --success: #15803d;
+  --success-foreground: #ffffff;
+  --success-subtle: #dcfce7;
+
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --warning-subtle: #fef3c7;
+
+  --danger: #dc2626;
+  --danger-foreground: #ffffff;
+  --danger-subtle: #fee2e2;
+
+  --info: #0284c7;
+  --info-foreground: #ffffff;
+  --info-subtle: #e0f2fe;
+}
+
+.dark .admin-scope,
+.admin-scope.dark {
+  --background: #0c0a09;
+  --surface: #1c1917;
+  --surface-secondary: #292524;
+  --surface-hover: #363230;
+
+  --primary: #f59e0b;
+  --primary-hover: #d97706;
+  --primary-active: #b45309;
+  --primary-foreground: #0c0a09;
+  --primary-subtle: #451a03;
+
+  --secondary: #292524;
+  --secondary-hover: #363230;
+  --secondary-foreground: #f5f5f4;
+
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --accent-foreground: #ffffff;
+  --accent-subtle: #451a03;
+
+  --foreground: #f5f5f4;
+  --text-primary: #f5f5f4;
+  --text-secondary: #d6d3d1;
+  --text-muted: #a8a29e;
+  --text-inverse: #1c1917;
+
+  --border: #292524;
+  --border-subtle: #1c1917;
+  --border-strong: #44403c;
+  --divider: #292524;
+
+  --ring: #f59e0b;
+  --ring-offset: #0c0a09;
+
+  --success: #22c55e;
+  --success-foreground: #052e16;
+  --success-subtle: #14532d;
+
+  --warning: #f59e0b;
+  --warning-foreground: #451a03;
+  --warning-subtle: #78350f;
+
+  --danger: #ef4444;
+  --danger-foreground: #450a0a;
+  --danger-subtle: #7f1d1d;
+
+  --info: #38bdf8;
+  --info-foreground: #082f49;
+  --info-subtle: #075985;
+}
+
+/**
+ * Tailwind CSS v4 Theme Integration
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-hover: var(--surface-hover);
+  --color-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-subtle: var(--primary-subtle);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-subtle: var(--accent-subtle);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-inverse: var(--text-inverse);
+  --color-muted: var(--text-muted);
+
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-divider: var(--divider);
+
+  --color-ring: var(--ring);
+  --color-ring-offset: var(--ring-offset);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-subtle: var(--danger-subtle);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-subtle: var(--info-subtle);
+
+  --font-arabic: "Cairo", system-ui, -apple-system, sans-serif;
+  --font-sans: "Cairo", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 4px 12px 0 rgba(0, 0, 0, 0.06), 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+  --shadow-elevated: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-overlay: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text-primary);
+  font-family: "Cairo", "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tabular Numerals for Prices and Quantities */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Touch Action & Tap Highlight Optimization for Mobile Viewports */
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Keyboard Accessible Focus Rings */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Accessibility: User Preference for Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

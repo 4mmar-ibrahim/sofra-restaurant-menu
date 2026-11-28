@@ -1,0 +1,46 @@
+import type { User } from "@supabase/supabase-js";
+import type { AdminUser } from "@/types";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+
+function toAdminUser(user: User): AdminUser {
+  const email = user.email ?? "";
+  return {
+    id: user.id,
+    name: typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : email,
+    email,
+    role: "owner",
+    isActive: true,
+    createdAt: user.created_at,
+    lastLoginAt: user.last_sign_in_at,
+  };
+}
+
+export async function loginWithCredentials(credentials: { email: string; password: string }) {
+  const client = getSupabaseBrowserClient();
+  if (!client) return { success: false, error: "اتصال Supabase غير مضبوط." };
+  const { data, error } = await client.auth.signInWithPassword({
+    email: credentials.email.trim(),
+    password: credentials.password,
+  });
+  if (error || data.user?.app_metadata?.sofra_admin !== true) {
+    if (data.session) await client.auth.signOut({ scope: "local" });
+    return { success: false, error: "بيانات الدخول غير صحيحة أو الحساب لا يملك صلاحية الإدارة." };
+  }
+  return { success: true, user: toAdminUser(data.user) };
+}
+
+export async function getCurrentAdminUser(): Promise<AdminUser | null> {
+  const client = getSupabaseBrowserClient();
+  if (!client) return null;
+  const { data: { session } } = await client.auth.getSession();
+  if (!session) return null;
+  const { data: { user } } = await client.auth.getUser();
+  return user?.app_metadata?.sofra_admin === true ? toAdminUser(user) : null;
+}
+
+export async function logoutAdmin(): Promise<void> {
+  const client = getSupabaseBrowserClient();
+  if (!client) return;
+  const { error } = await client.auth.signOut({ scope: "local" });
+  if (error) throw error;
+}

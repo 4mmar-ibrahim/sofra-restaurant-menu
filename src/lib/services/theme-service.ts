@@ -1,0 +1,122 @@
+import {
+  ALL_THEMES,
+  THEME_CLASSIC,
+  RestaurantTheme,
+  generateThemeCssVariables,
+} from "@/design-system/themes";
+import { logActivity } from "@/lib/services/activity-log-service";
+
+export interface SavedThemeConfig {
+  themeId: string;
+  mode: "light" | "dark";
+  accentHex?: string;
+  accentId?: string;
+  updatedAt?: string;
+}
+
+const THEME_STORAGE_KEY = "sofra_restaurant_active_theme_v2";
+
+export const DEFAULT_THEME_CONFIG: SavedThemeConfig = {
+  themeId: "warm-classic",
+  mode: "light",
+  accentId: "amber-classic",
+  accentHex: "#d97706",
+};
+
+/**
+ * Retrieves the saved theme configuration from localStorage or default.
+ */
+export function getSavedThemeConfig(): SavedThemeConfig {
+  if (typeof window === "undefined") {
+    return DEFAULT_THEME_CONFIG;
+  }
+
+  try {
+    const raw = localStorage.getItem(THEME_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.themeId === "string") {
+        if (parsed.themeId === "classic") {
+          parsed.themeId = "warm-classic";
+        }
+        return parsed;
+      }
+    }
+  } catch {
+    // Ignore storage parse error
+  }
+
+  return DEFAULT_THEME_CONFIG;
+}
+
+/**
+ * Applies the given theme configuration to the global :root DOM element.
+ */
+export function applyThemeToRoot(config: SavedThemeConfig): void {
+  if (typeof window === "undefined") return;
+
+  const theme: RestaurantTheme =
+    ALL_THEMES.find((t) => t.id === config.themeId) || THEME_CLASSIC;
+
+  const vars = generateThemeCssVariables(theme, config.mode, config.accentHex);
+  const root = document.documentElement;
+
+  // Set CSS variables on root
+  Object.entries(vars).forEach(([key, value]) => {
+    root.style.setProperty(key, value);
+  });
+
+  // Toggle dark class
+  if (config.mode === "dark") {
+    root.classList.add("dark");
+  } else {
+    root.classList.remove("dark");
+  }
+}
+
+/**
+ * Saves and immediately applies the theme configuration globally.
+ */
+export async function saveThemeConfig(
+  config: SavedThemeConfig
+): Promise<{ success: boolean; config: SavedThemeConfig }> {
+  const finalized: SavedThemeConfig = {
+    ...config,
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(finalized));
+      applyThemeToRoot(finalized);
+
+      logActivity({
+        action: "settings_updated",
+        module: "settings",
+        details: `تطبيق ثيم جديد (${finalized.themeId}) بنمط (${finalized.mode}) ولون تمييز (${finalized.accentHex || finalized.accentId})`,
+        newValue: `theme: ${finalized.themeId}, mode: ${finalized.mode}, accent: ${finalized.accentHex}`,
+        userName: "المالك",
+        role: "owner",
+      });
+    } catch {
+      // Storage quota or private mode error
+    }
+  }
+
+  return { success: true, config: finalized };
+}
+
+/**
+ * Resets the theme to default Amber Classic.
+ */
+export async function resetThemeConfig(): Promise<SavedThemeConfig> {
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.removeItem(THEME_STORAGE_KEY);
+      applyThemeToRoot(DEFAULT_THEME_CONFIG);
+    } catch {
+      // Ignore
+    }
+  }
+  return DEFAULT_THEME_CONFIG;
+}
