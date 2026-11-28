@@ -1,3 +1,4 @@
+import { readSetting, saveSetting } from "@/lib/supabase/catalog";
 import type {
   ComprehensiveReceiptAndFinancialSettings,
   ReceiptSettings,
@@ -94,6 +95,20 @@ export const DEFAULT_COMPREHENSIVE_SETTINGS: ComprehensiveReceiptAndFinancialSet
 /**
  * Retrieves the comprehensive receipt, localization, taxes, and fees configuration.
  */
+export async function loadFinancialAndReceiptSettings() {
+  const saved = await readSetting<ComprehensiveReceiptAndFinancialSettings>("receipt_config").catch(() => undefined);
+  if (!saved) return getFinancialAndReceiptSettings();
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.setItem(FINANCIAL_SETTINGS_STORAGE_KEY, JSON.stringify(saved));
+    } catch {
+      // Keep using the loaded settings if storage is unavailable.
+    }
+    window.dispatchEvent(new CustomEvent("sofra-financial-settings-updated", { detail: saved }));
+  }
+  return saved;
+}
+
 export function getFinancialAndReceiptSettings(): ComprehensiveReceiptAndFinancialSettings {
   if (typeof window === "undefined") {
     return {
@@ -155,9 +170,9 @@ export function getFinancialAndReceiptSettings(): ComprehensiveReceiptAndFinanci
 /**
  * Saves and propagates changes across initialSettings and local storage.
  */
-export function saveFinancialAndReceiptSettings(
+export async function saveFinancialAndReceiptSettings(
   updates: Partial<ComprehensiveReceiptAndFinancialSettings>
-): ComprehensiveReceiptAndFinancialSettings {
+): Promise<ComprehensiveReceiptAndFinancialSettings> {
   const current = getFinancialAndReceiptSettings();
 
   const merged: ComprehensiveReceiptAndFinancialSettings = {
@@ -207,7 +222,9 @@ export function saveFinancialAndReceiptSettings(
     },
   };
 
-  // Sync to in-memory mock settings
+  await saveSetting("receipt_config", merged);
+
+  // Sync the in-memory settings
   initialSettings.receipt = merged.receipt;
   initialSettings.localization = merged.localization;
   initialSettings.taxes = merged.taxes;
@@ -261,7 +278,8 @@ export function saveFinancialAndReceiptSettings(
 /**
  * Resets settings to system factory defaults.
  */
-export function resetFinancialAndReceiptSettings(): ComprehensiveReceiptAndFinancialSettings {
+export async function resetFinancialAndReceiptSettings(): Promise<ComprehensiveReceiptAndFinancialSettings> {
+  await saveSetting("receipt_config", DEFAULT_COMPREHENSIVE_SETTINGS);
   if (typeof window !== "undefined") {
     try {
       localStorage.removeItem(FINANCIAL_SETTINGS_STORAGE_KEY);

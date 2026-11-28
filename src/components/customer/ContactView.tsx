@@ -16,7 +16,7 @@ import {
   CheckCircle2,
   MessageSquare,
 } from "lucide-react";
-import { initialRestaurant } from "@/data/defaults/restaurant";
+import { usePublicRestaurant } from "@/lib/context/public-settings";
 import { useToast } from "@/components/ui/toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 
 export function ContactView() {
+  const restaurant = usePublicRestaurant();
   const { showToast } = useToast();
 
   const [name, setName] = useState("");
@@ -36,7 +37,7 @@ export function ContactView() {
   const [isSuccess, setIsSuccess] = useState(false);
 
   // Clean phone for WhatsApp link
-  const rawWhatsapp = initialRestaurant.contact.whatsapp || "+201001234567";
+  const rawWhatsapp = restaurant.contact.whatsapp;
   const cleanWhatsapp = rawWhatsapp.replace(/\D/g, "");
   const whatsappUrl = `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
     "السلام عليكم، أود الاستفسار بخصوص مطعم سفرة الأصالة"
@@ -102,7 +103,7 @@ export function ContactView() {
           نسعد دائماً بخدمتكم
         </span>
         <h1 className="text-2xl sm:text-4xl font-black text-text-primary">
-          تواصل مع {initialRestaurant.name.ar}
+          تواصل مع {restaurant.name.ar}
         </h1>
         <p className="text-xs sm:text-sm text-text-secondary leading-relaxed">
           نرحب بجميع استفساراتكم حول حجوزات الطاولات والمناسبات الخاصة والعائلية، واقتراحاتكم لتطوير تجربتكم.
@@ -113,7 +114,7 @@ export function ContactView() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Phone */}
         <a
-          href={`tel:${initialRestaurant.contact.phone}`}
+          href={`tel:${restaurant.contact.phone}`}
           className="p-5 rounded-2xl bg-surface border border-border hover:border-primary/50 hover:shadow-xs transition-all group flex flex-col justify-between"
         >
           <div className="flex items-center justify-between pb-3">
@@ -128,7 +129,7 @@ export function ContactView() {
               dir="ltr"
               className="text-sm font-black text-text-primary group-hover:text-primary transition-colors block text-right font-mono"
             >
-              {initialRestaurant.contact.phone}
+              {restaurant.contact.phone}
             </span>
           </div>
         </a>
@@ -152,15 +153,15 @@ export function ContactView() {
               dir="ltr"
               className="text-sm font-black text-text-primary group-hover:text-emerald-600 transition-colors block text-right font-mono"
             >
-              {initialRestaurant.contact.whatsapp}
+              {restaurant.contact.whatsapp}
             </span>
           </div>
         </a>
 
         {/* Email */}
-        {initialRestaurant.contact.email && (
+        {restaurant.contact.email && (
           <a
-            href={`mailto:${initialRestaurant.contact.email}`}
+            href={`mailto:${restaurant.contact.email}`}
             className="p-5 rounded-2xl bg-surface border border-border hover:border-primary/50 hover:shadow-xs transition-all group flex flex-col justify-between"
           >
             <div className="flex items-center justify-between pb-3">
@@ -172,7 +173,7 @@ export function ContactView() {
             <div>
               <span className="text-2xs text-text-muted block">البريد الإلكتروني</span>
               <span className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors truncate block">
-                {initialRestaurant.contact.email}
+                {restaurant.contact.email}
               </span>
             </div>
           </a>
@@ -180,7 +181,7 @@ export function ContactView() {
 
         {/* Address */}
         <a
-          href={initialRestaurant.contact.googleMapsUrl || "#"}
+          href={restaurant.contact.googleMapsUrl || "#"}
           target="_blank"
           rel="noopener noreferrer"
           className="p-5 rounded-2xl bg-surface border border-border hover:border-primary/50 hover:shadow-xs transition-all group flex flex-col justify-between"
@@ -212,8 +213,8 @@ export function ContactView() {
                   <Clock className="w-4 h-4 text-primary" />
                   <span>مواعيد العمل والاستقبال</span>
                 </h2>
-                <Badge variant={initialRestaurant.operatingHours.isOpen ? "success" : "warning"}>
-                  {initialRestaurant.operatingHours.isOpen ? "مفتوح الآن" : "مغلق"}
+                <Badge variant={restaurant.operatingHours.isOpen ? "success" : "warning"}>
+                  {restaurant.operatingHours.isOpen ? "مفتوح الآن" : "مغلق"}
                 </Badge>
               </div>
 
@@ -234,19 +235,19 @@ export function ContactView() {
                     <span>ساعات الخدمة:</span>
                   </span>
                   <span className="font-bold text-text-primary font-mono" dir="ltr">
-                    {initialRestaurant.operatingHours.open} - {initialRestaurant.operatingHours.close}
+                    {restaurant.operatingHours.open} - {restaurant.operatingHours.close}
                   </span>
                 </div>
 
                 <div className="p-3 rounded-xl bg-surface-secondary text-2xs text-text-secondary leading-relaxed">
-                  {initialRestaurant.operatingHours.message?.ar}
+                  {restaurant.operatingHours.message?.ar}
                 </div>
               </div>
             </CardContent>
           </Card>
 
           {/* Social Channels Card */}
-          {initialRestaurant.contact.socialLinks && (
+          {restaurant.contact.socialLinks && (
             <Card className="border-border/80 bg-surface shadow-xs">
               <CardContent className="p-6 space-y-3.5">
                 <h3 className="text-sm font-black text-text-primary flex items-center gap-2">
@@ -255,9 +256,9 @@ export function ContactView() {
                 </h3>
 
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {initialRestaurant.contact.socialLinks.instagram && (
+                  {restaurant.contact.socialLinks.instagram && (
                     <a
-                      href={initialRestaurant.contact.socialLinks.instagram}
+                      href={restaurant.contact.socialLinks.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-3 py-2 rounded-xl bg-surface-secondary border border-border text-xs font-bold text-text-secondary hover:text-primary hover:border-primary transition-colors flex items-center gap-1.5"
@@ -267,9 +268,9 @@ export function ContactView() {
                     </a>
                   )}
 
-                  {initialRestaurant.contact.socialLinks.twitter && (
+                  {restaurant.contact.socialLinks.twitter && (
                     <a
-                      href={initialRestaurant.contact.socialLinks.twitter}
+                      href={restaurant.contact.socialLinks.twitter}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-3 py-2 rounded-xl bg-surface-secondary border border-border text-xs font-bold text-text-secondary hover:text-primary hover:border-primary transition-colors flex items-center gap-1.5"
@@ -279,9 +280,9 @@ export function ContactView() {
                     </a>
                   )}
 
-                  {initialRestaurant.contact.socialLinks.tiktok && (
+                  {restaurant.contact.socialLinks.tiktok && (
                     <a
-                      href={initialRestaurant.contact.socialLinks.tiktok}
+                      href={restaurant.contact.socialLinks.tiktok}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-3 py-2 rounded-xl bg-surface-secondary border border-border text-xs font-bold text-text-secondary hover:text-primary hover:border-primary transition-colors flex items-center gap-1.5"
@@ -307,14 +308,14 @@ export function ContactView() {
 
               <div className="p-4 rounded-2xl bg-surface-secondary border border-border space-y-2.5 text-xs text-right">
                 <p className="font-bold text-text-primary">
-                  {initialRestaurant.contact.address}
+                  {restaurant.contact.address}
                 </p>
                 <p className="text-2xs text-text-muted">
                   مواقف سيارات واسعة ومجانية متاحة لرواد المطعم أمام الفرع.
                 </p>
-                {initialRestaurant.contact.googleMapsUrl && (
+                {restaurant.contact.googleMapsUrl && (
                   <a
-                    href={initialRestaurant.contact.googleMapsUrl}
+                    href={restaurant.contact.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline pt-1"

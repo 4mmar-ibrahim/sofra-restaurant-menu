@@ -1,3 +1,4 @@
+import { PublicSettingsProvider } from "@/lib/context/public-settings";
 import React, { Suspense } from "react";
 import { CustomerHeader } from "@/components/customer/CustomerHeader";
 import { CustomerFooter } from "@/components/customer/CustomerFooter";
@@ -14,6 +15,7 @@ export default function CustomerLayout({
   return (
     <CartProvider>
       <ToastProvider>
+        <PublicSettingsProvider>
         <div className="customer-scope min-h-screen flex flex-col bg-background text-text-primary antialiased">
           <PlatformSplashScreen />
           <CustomerHeader />
@@ -23,6 +25,7 @@ export default function CustomerLayout({
           <CustomerFooter />
           <Suspense fallback={null}><MobileBottomNav /></Suspense>
         </div>
+        </PublicSettingsProvider>
       </ToastProvider>
     </CartProvider>
   );

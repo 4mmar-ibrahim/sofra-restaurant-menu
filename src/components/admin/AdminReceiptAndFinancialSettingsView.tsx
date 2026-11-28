@@ -1,5 +1,7 @@
 "use client";
 
+import { translateArabicToEnglish } from "@/lib/services/auto-translate";
+
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import {
@@ -24,6 +26,7 @@ import type {
 } from "@/types";
 import {
   getFinancialAndReceiptSettings,
+  loadFinancialAndReceiptSettings,
   saveFinancialAndReceiptSettings,
   resetFinancialAndReceiptSettings,
   DEFAULT_COMPREHENSIVE_SETTINGS,
@@ -81,8 +84,7 @@ export function AdminReceiptAndFinancialSettingsView({
 
   // Load from local storage asynchronously (React 19 compliant)
   useEffect(() => {
-    Promise.resolve().then(() => {
-      const loaded = getFinancialAndReceiptSettings();
+    loadFinancialAndReceiptSettings().then((loaded) => {
       setSettings(loaded);
       setInitialSettings(loaded);
       setPreviewWidth(loaded.receipt.paperWidth || "80mm");
@@ -179,10 +181,11 @@ export function AdminReceiptAndFinancialSettingsView({
   }, [demoSubtotal, demoDiscount, settings.taxes, settings.serviceFee, settings.rounding, settings.localization]);
 
   // Handler: Save All Settings
-  const handleSaveSettings = () => {
+  const handleSaveSettings = async () => {
     setIsSaving(true);
     try {
-      const saved = saveFinancialAndReceiptSettings(settings);
+      const name = settings.receipt.restaurantName;
+      const saved = await saveFinancialAndReceiptSettings({ ...settings, receipt: { ...settings.receipt, restaurantName: { ar: name.ar, en: await translateArabicToEnglish(name.ar) } } });
       setInitialSettings(saved);
       showToast({
         title: "تم حفظ الإعدادات بنجاح",
@@ -201,9 +204,9 @@ export function AdminReceiptAndFinancialSettingsView({
   };
 
   // Handler: Reset to Defaults
-  const handleResetSettings = () => {
+  const handleResetSettings = async () => {
     if (confirm("هل أنت متأكد من استعادة كافة إعدادات الفاتورة واللغات والرسوم إلى الحالة الافتراضية؟")) {
-      const reset = resetFinancialAndReceiptSettings();
+      const reset = await resetFinancialAndReceiptSettings();
       setSettings(reset);
       setInitialSettings(reset);
       setPreviewWidth(reset.receipt.paperWidth);
@@ -481,28 +484,6 @@ export function AdminReceiptAndFinancialSettingsView({
                             restaurantName: {
                               ...settings.receipt.restaurantName,
                               ar: e.target.value,
-                            },
-                          },
-                        })
-                      }
-                      className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 font-medium"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="block font-semibold text-stone-700 dark:text-stone-300">
-                      اسم المطعم في الفاتورة (English)
-                    </label>
-                    <input
-                      type="text"
-                      value={settings.receipt.restaurantName?.en || ""}
-                      onChange={(e) =>
-                        setSettings({
-                          ...settings,
-                          receipt: {
-                            ...settings.receipt,
-                            restaurantName: {
-                              ...settings.receipt.restaurantName,
-                              en: e.target.value,
                             },
                           },
                         })

@@ -47,7 +47,6 @@ import {
   validateOrderingSettings,
 } from "@/lib/services/settings-service";
 import {
-  translateArabicToEnglishSync,
   translateArabicToEnglish,
 } from "@/lib/services/auto-translate";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -243,23 +242,17 @@ export function AdminGeneralSettingsView() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // 1. Auto-fill English from Arabic if missing
-    const finalNameEn =
-      formSettings.restaurantName.en.trim() || translateArabicToEnglishSync(formSettings.restaurantName.ar);
-    const finalWelcomeEn =
-      formSettings.branding?.welcomeMessage?.en?.trim() ||
-      (formSettings.branding?.welcomeMessage?.ar
-        ? translateArabicToEnglishSync(formSettings.branding.welcomeMessage.ar)
-        : "Welcome! We're excited to serve you ❤️");
-    const finalTaglineEn =
-      formSettings.tagline?.en?.trim() ||
-      (formSettings.tagline?.ar ? translateArabicToEnglishSync(formSettings.tagline.ar) : "");
-    const finalDescEn =
-      formSettings.description?.en?.trim() ||
-      (formSettings.description?.ar ? translateArabicToEnglishSync(formSettings.description.ar) : "");
+    const [finalNameEn, finalWelcomeEn, finalTaglineEn, finalDescEn, translatedAddress] = await Promise.all([
+      translateArabicToEnglish(formSettings.restaurantName.ar),
+      translateArabicToEnglish(formSettings.branding?.welcomeMessage?.ar ?? ""),
+      translateArabicToEnglish(formSettings.tagline?.ar ?? ""),
+      translateArabicToEnglish(formSettings.description?.ar ?? ""),
+      translateArabicToEnglish(formSettings.address),
+    ]);
 
     const payloadToSave: SystemGeneralSettings = {
       ...formSettings,
+      addressEn: translatedAddress,
       restaurantName: {
         ar: formSettings.restaurantName.ar.trim(),
         en: finalNameEn,
@@ -815,33 +808,6 @@ export function AdminGeneralSettingsView() {
                       />
                     </div>
 
-                    <div className="space-y-1.5">
-                      <label className="font-bold text-text-primary block">
-                        رسالة الترحيب (بالإنجليزية)
-                      </label>
-                      <input
-                        type="text"
-                        value={formSettings.branding?.welcomeMessage?.en ?? "Welcome! We're excited to serve you ❤️"}
-                        onChange={(e) =>
-                          setFormSettings((p) =>
-                            p
-                              ? {
-                                  ...p,
-                                  branding: {
-                                    ...p.branding,
-                                    welcomeMessage: {
-                                      ar: p.branding?.welcomeMessage?.ar || "أهلاً بيك، مستنيين طلبك ❤️",
-                                      en: e.target.value,
-                                    },
-                                  },
-                                }
-                              : null
-                          )
-                        }
-                        placeholder="e.g. Welcome! We're excited to serve you ❤️"
-                        className="w-full p-2.5 rounded-xl bg-surface-secondary/50 border border-border text-text-primary focus:border-primary text-xs"
-                      />
-                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -922,27 +888,6 @@ export function AdminGeneralSettingsView() {
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="font-bold text-text-primary block">
-                      اسم المطعم (بالإنجليزية) <span className="text-danger">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={formSettings.restaurantName.en}
-                      onChange={(e) =>
-                        setFormSettings((p) =>
-                          p
-                            ? {
-                                ...p,
-                                restaurantName: { ...p.restaurantName, en: e.target.value },
-                              }
-                            : null
-                        )
-                      }
-                      dir="ltr"
-                      className="w-full p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary outline-hidden"
-                    />
-                  </div>
                 </div>
 
                 {/* Slogan / Tagline */}
@@ -971,30 +916,6 @@ export function AdminGeneralSettingsView() {
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="font-bold text-text-secondary block">
-                      الشعار اللفظي (بالإنجليزية)
-                    </label>
-                    <input
-                      type="text"
-                      value={formSettings.tagline?.en || ""}
-                      onChange={(e) =>
-                        setFormSettings((p) =>
-                          p
-                            ? {
-                                ...p,
-                                tagline: {
-                                  ar: p.tagline?.ar || "",
-                                  en: e.target.value,
-                                },
-                              }
-                            : null
-                        )
-                      }
-                      dir="ltr"
-                      className="w-full p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary outline-hidden"
-                    />
-                  </div>
                 </div>
 
                 {/* Descriptions */}
@@ -1273,22 +1194,6 @@ export function AdminGeneralSettingsView() {
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="font-bold text-text-secondary block">
-                    العنوان التفصيلي (إنجليزي)
-                  </label>
-                  <input
-                    type="text"
-                    dir="ltr"
-                    value={addressEn}
-                    onChange={(e) =>
-                      setFormSettings((p) =>
-                        p ? { ...p, addressEn: e.target.value } : null
-                      )
-                    }
-                    className="w-full p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary outline-hidden"
-                  />
-                </div>
 
                 {/* Social Media Links */}
                 <div className="space-y-3 pt-3 border-t border-border/60">

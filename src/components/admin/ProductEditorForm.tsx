@@ -93,7 +93,6 @@ export function ProductEditorForm({
   const { showToast } = useToast();
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [previewLanguage, setPreviewLanguage] = useState<"ar" | "en">("ar");
 
   // Form Fields State
   const [nameAr, setNameAr] = useState<string>(initialProduct?.name.ar || "");
@@ -105,7 +104,7 @@ export function ProductEditorForm({
     initialProduct?.description?.en || ""
   );
   const [categoryId, setCategoryId] = useState<string>(
-    initialProduct?.categoryId || categories[0]?.id || "cat-mains"
+    initialProduct?.categoryId || categories[0]?.id || ""
   );
   const [price, setPrice] = useState<number | string>(initialProduct?.price ?? 45);
   const [originalPrice, setOriginalPrice] = useState<number | string>(
@@ -369,7 +368,7 @@ export function ProductEditorForm({
       setNameEn(resolvedNameEn);
     }
 
-    if (!categoryId) {
+    if (!categories.some((category) => category.id === categoryId)) {
       newErrors.categoryId = "يرجى تحديد قسم الصنف.";
     }
 
@@ -442,8 +441,20 @@ export function ProductEditorForm({
 
     setIsSubmitting(true);
     try {
-      const finalEnName = nameEn.trim() || translateArabicToEnglishSync(nameAr);
-      const finalEnDesc = descriptionEn.trim() || translateArabicToEnglishSync(descriptionAr);
+      const translatedName = async (name: { ar: string; en: string }) => ({
+        ar: name.ar.trim(),
+        en: await translateArabicToEnglish(name.ar),
+      });
+      const [finalEnName, finalEnDesc, translatedVariants, translatedModifiers] = await Promise.all([
+        translateArabicToEnglish(nameAr),
+        translateArabicToEnglish(descriptionAr),
+        Promise.all(variants.map(async (variant) => ({ ...variant, name: await translatedName(variant.name) }))),
+        Promise.all(modifiers.map(async (group) => ({
+          ...group,
+          name: await translatedName(group.name),
+          options: await Promise.all(group.options.map(async (option) => ({ ...option, name: await translatedName(option.name) }))),
+        }))),
+      ]);
 
       const productPayload: Omit<MenuItem, "id"> = {
         categoryId,
@@ -453,8 +464,8 @@ export function ProductEditorForm({
         originalPrice: originalPrice !== "" ? Number(originalPrice) : undefined,
         imageUrl: imageUrl.trim() || SAMPLE_IMAGE_PRESETS[0].url,
         galleryImages: galleryImages.filter((img) => img.trim().length > 0),
-        variants: variants.length > 0 ? variants : undefined,
-        modifiers: modifiers.length > 0 ? modifiers : undefined,
+        variants: translatedVariants.length > 0 ? translatedVariants : undefined,
+        modifiers: translatedModifiers.length > 0 ? translatedModifiers : undefined,
         isAvailable,
         isVisible,
         isFeatured,
@@ -570,13 +581,6 @@ export function ProductEditorForm({
                     type="text"
                     value={nameAr}
                     onChange={(e) => handleNameArChange(e.target.value)}
-                    onBlur={(e) => {
-                      if (e.target.value.trim()) {
-                        translateArabicToEnglish(e.target.value).then((res) => {
-                          if (res) setNameEn(res);
-                        });
-                      }
-                    }}
                     placeholder="مثال: ريش ضأن بلدي مشوية على الفحم"
                     className={`w-full p-2.5 rounded-xl bg-surface-secondary border text-text-primary outline-hidden ${
                       errors.nameAr ? "border-danger focus:border-danger" : "border-border focus:border-primary"
@@ -585,36 +589,6 @@ export function ProductEditorForm({
                   {errors.nameAr && <span className="text-2xs text-danger block">{errors.nameAr}</span>}
                 </div>
 
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="prodNameEn" className="font-bold text-text-secondary flex items-center gap-1.5">
-                      <span>اسم الطبق (مترجم تلقائياً)</span>
-                      <span className="text-[9px] text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-full font-bold">
-                        تلقائي ✨
-                      </span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const auto = translateArabicToEnglishSync(nameAr);
-                        setNameEn(auto);
-                      }}
-                      className="text-[10px] text-primary hover:underline font-bold"
-                      title="إعادة الترجمة من الاسم العربي"
-                    >
-                      إعادة الترجمة ↺
-                    </button>
-                  </div>
-                  <input
-                    id="prodNameEn"
-                    type="text"
-                    value={nameEn}
-                    onChange={(e) => setNameEn(e.target.value)}
-                    placeholder="Charcoal Grilled Baladi Lamb Chops"
-                    dir="ltr"
-                    className="w-full p-2.5 rounded-xl bg-surface-secondary/70 border border-border focus:border-primary text-text-primary outline-hidden font-sans"
-                  />
-                </div>
               </div>
 
               {/* Bilingual Descriptions with Instant Auto-Translate */}
@@ -628,48 +602,11 @@ export function ProductEditorForm({
                     rows={3}
                     value={descriptionAr}
                     onChange={(e) => handleDescriptionArChange(e.target.value)}
-                    onBlur={(e) => {
-                      if (e.target.value.trim()) {
-                        translateArabicToEnglish(e.target.value).then((res) => {
-                          if (res) setDescriptionEn(res);
-                        });
-                      }
-                    }}
                     placeholder="اكتب وصفاً شهياً للطبق وطريقة طهيه ومكوناته المميزة..."
                     className="w-full p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary outline-hidden"
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="prodDescEn" className="font-bold text-text-secondary flex items-center gap-1.5">
-                      <span>الوصف بالإنجليزي (مترجم تلقائياً)</span>
-                      <span className="text-[9px] text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-full font-bold">
-                        تلقائي ✨
-                      </span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const auto = translateArabicToEnglishSync(descriptionAr);
-                        setDescriptionEn(auto);
-                      }}
-                      className="text-[10px] text-primary hover:underline font-bold"
-                      title="إعادة الترجمة من الوصف العربي"
-                    >
-                      إعادة الترجمة ↺
-                    </button>
-                  </div>
-                  <textarea
-                    id="prodDescEn"
-                    rows={3}
-                    value={descriptionEn}
-                    onChange={(e) => setDescriptionEn(e.target.value)}
-                    placeholder="Detailed dish description in English..."
-                    dir="ltr"
-                    className="w-full p-2.5 rounded-xl bg-surface-secondary/70 border border-border focus:border-primary text-text-primary outline-hidden font-sans"
-                  />
-                </div>
               </div>
 
               {/* Category, Base Price & Original Price */}
@@ -756,6 +693,7 @@ export function ProductEditorForm({
                     <div className="relative w-16 h-16 rounded-2xl overflow-hidden bg-surface border-2 border-border shadow-2xs shrink-0 flex items-center justify-center">
                       {imageUrl ? (
                         <Image
+                          unoptimized
                           src={imageUrl}
                           alt="صورة الصنف"
                           fill
@@ -1123,23 +1061,6 @@ export function ProductEditorForm({
                           />
                         </div>
 
-                        <div className="space-y-1">
-                          <label className="text-2xs font-bold text-text-secondary block">
-                            اسم الحجم (إنجليزي)
-                          </label>
-                          <input
-                            type="text"
-                            value={v.name.en}
-                            onChange={(e) =>
-                              handleUpdateVariant(v.id, {
-                                name: { ...v.name, en: e.target.value },
-                              })
-                            }
-                            placeholder="e.g. Regular"
-                            dir="ltr"
-                            className="w-full p-2 rounded-lg bg-surface border border-border text-xs text-text-primary outline-hidden"
-                          />
-                        </div>
 
                         <div className="space-y-1">
                           <label className="text-2xs font-bold text-text-secondary block">
@@ -1233,18 +1154,6 @@ export function ProductEditorForm({
                             }
                             placeholder="اسم المجموعة (عربي) مثل: نوع الخبز"
                             className="p-2 rounded-lg bg-surface border border-border text-xs text-text-primary font-bold outline-hidden"
-                          />
-                          <input
-                            type="text"
-                            value={group.name.en}
-                            onChange={(e) =>
-                              handleUpdateModifierGroup(group.id, {
-                                name: { ...group.name, en: e.target.value },
-                              })
-                            }
-                            placeholder="Group name (English) e.g. Bread Choice"
-                            dir="ltr"
-                            className="p-2 rounded-lg bg-surface border border-border text-xs text-text-primary outline-hidden"
                           />
                         </div>
 
@@ -1342,18 +1251,6 @@ export function ProductEditorForm({
                                 className="flex-1 p-1.5 text-xs rounded-lg border border-border text-text-primary outline-hidden"
                               />
 
-                              <input
-                                type="text"
-                                value={opt.name.en}
-                                onChange={(e) =>
-                                  handleUpdateModifierOption(group.id, opt.id, {
-                                    name: { ...opt.name, en: e.target.value },
-                                  })
-                                }
-                                placeholder="Option (EN)"
-                                dir="ltr"
-                                className="w-28 sm:w-36 p-1.5 text-xs rounded-lg border border-border text-text-primary outline-hidden"
-                              />
 
                               <div className="flex items-center gap-1">
                                 <span className="text-2xs text-text-muted">+</span>
@@ -1399,30 +1296,9 @@ export function ProductEditorForm({
             <CardHeader className="p-4 border-b border-border flex flex-row items-center justify-between">
               <CardTitle className="text-xs font-bold text-text-primary flex items-center gap-1.5">
                 <Eye className="w-3.5 h-3.5 text-primary" />
-                <span>معاينة حية للطبق (Live Preview)</span>
+                <span>معاينة الصنف</span>
               </CardTitle>
 
-              {/* Language Switcher for Preview */}
-              <div className="flex items-center rounded-lg border border-border p-0.5 bg-surface-secondary text-2xs font-bold">
-                <button
-                  type="button"
-                  onClick={() => setPreviewLanguage("ar")}
-                  className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                    previewLanguage === "ar" ? "bg-primary text-white" : "text-text-muted"
-                  }`}
-                >
-                  عربي
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPreviewLanguage("en")}
-                  className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                    previewLanguage === "en" ? "bg-primary text-white" : "text-text-muted"
-                  }`}
-                >
-                  EN
-                </button>
-              </div>
             </CardHeader>
             <CardContent className="p-4 space-y-3">
               {/* Product Preview Card */}
@@ -1431,6 +1307,7 @@ export function ProductEditorForm({
                 <div className="relative aspect-4/3 w-full bg-surface-secondary overflow-hidden">
                   {imageUrl ? (
                     <Image
+                      unoptimized
                       src={imageUrl}
                       alt={nameAr || "معاينة"}
                       fill
@@ -1476,19 +1353,17 @@ export function ProductEditorForm({
                 <div className="p-3.5 space-y-2 text-right">
                   <div className="flex items-center justify-between text-2xs text-text-muted">
                     <span className="font-bold text-primary">
-                      {selectedCatObj ? (previewLanguage === "ar" ? selectedCatObj.name.ar : selectedCatObj.name.en) : ""}
+                      {selectedCatObj?.name.ar ?? ""}
                     </span>
                     {calories ? <span>{calories} سعرة</span> : null}
                   </div>
 
                   <h3 className="font-black text-sm text-text-primary leading-tight">
-                    {previewLanguage === "ar" ? nameAr || "اسم الطبق الجديد" : nameEn || "New Dish Name"}
+                    {nameAr || "اسم الطبق الجديد"}
                   </h3>
 
                   <p className="text-2xs text-text-secondary line-clamp-2 leading-relaxed">
-                    {previewLanguage === "ar"
-                      ? descriptionAr || "الوصف التعريفي للطبق سيظهر هنا بشكل منسق وجذاب للزبائن..."
-                      : descriptionEn || "Dish description will appear here..."}
+                    {descriptionAr || "وصف الطبق سيظهر هنا…"}
                   </p>
 
                   {/* Variants Pills Preview */}
@@ -1501,7 +1376,7 @@ export function ProductEditorForm({
                             v.isDefault ? "bg-primary/10 text-primary border-primary/30" : "bg-surface-secondary text-text-muted border-border"
                           }`}
                         >
-                          {previewLanguage === "ar" ? v.name.ar : v.name.en} ({formatCurrency(v.price)})
+                          {v.name.ar} ({formatCurrency(v.price)})
                         </span>
                       ))}
                     </div>

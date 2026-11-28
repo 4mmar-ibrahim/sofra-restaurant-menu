@@ -1,3 +1,4 @@
+import { readSetting, saveSetting } from "@/lib/supabase/catalog";
 import {
   ALL_THEMES,
   THEME_CLASSIC,
@@ -49,6 +50,10 @@ export function getSavedThemeConfig(): SavedThemeConfig {
   return DEFAULT_THEME_CONFIG;
 }
 
+export async function loadSavedThemeConfig() {
+  return await readSetting<SavedThemeConfig>("theme_config").catch(() => undefined) ?? getSavedThemeConfig();
+}
+
 /**
  * Applies the given theme configuration to the global :root DOM element.
  */
@@ -85,10 +90,11 @@ export async function saveThemeConfig(
     updatedAt: new Date().toISOString(),
   };
 
+  await saveSetting("theme_config", finalized);
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(finalized));
-      applyThemeToRoot(finalized);
+      if (!location.pathname.startsWith("/admin")) applyThemeToRoot(finalized);
 
       logActivity({
         action: "settings_updated",
@@ -110,10 +116,11 @@ export async function saveThemeConfig(
  * Resets the theme to default Amber Classic.
  */
 export async function resetThemeConfig(): Promise<SavedThemeConfig> {
+  await saveSetting("theme_config", DEFAULT_THEME_CONFIG);
   if (typeof window !== "undefined") {
     try {
       localStorage.removeItem(THEME_STORAGE_KEY);
-      applyThemeToRoot(DEFAULT_THEME_CONFIG);
+      if (!location.pathname.startsWith("/admin")) applyThemeToRoot(DEFAULT_THEME_CONFIG);
     } catch {
       // Ignore
     }

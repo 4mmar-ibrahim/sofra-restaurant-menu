@@ -30,7 +30,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { initialRestaurant } from "@/data/defaults/restaurant";
 import { initialSettings } from "@/data/defaults/settings";
 import { initialTables } from "@/data/defaults/tables";
 import { getGeneralSettings } from "@/lib/services/settings-service";
@@ -575,7 +574,7 @@ export function CheckoutView() {
                     </div>
                     <p className="leading-relaxed">
                       {locale === "en" ? "Main Branch: " : "الفرع الرئيسي: "}
-                      {initialRestaurant.contact.address}
+                      {generalSettings.address}
                     </p>
                     <p className="text-2xs text-primary font-semibold">
                       {locale === "en"

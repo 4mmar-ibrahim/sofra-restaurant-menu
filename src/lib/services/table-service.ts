@@ -1,3 +1,4 @@
+import { readSharedList, removeCatalogItem, saveSharedTable } from "@/lib/supabase/catalog";
 import type { DiningTable, TableStatus } from "@/types/table";
 import { initialTables } from "@/data/defaults/tables";
 import { getOrders } from "@/lib/services/order-service";
@@ -40,6 +41,9 @@ export async function getTables(): Promise<DiningTable[]> {
       // Storage read error
     }
   }
+
+  const shared = await readSharedList<DiningTable>("restaurant_tables").catch(() => undefined);
+  if (shared) baseList = shared;
 
   // Cross-reference with live orders to reflect real-time occupancy
   try {
@@ -108,7 +112,7 @@ export async function saveTable(
   const section = (data.section || "الصالة الرئيسية").trim();
 
   // Build target QR code URL
-  const qrTargetUrl = `https://menu.sofra-gourmet.sa/menu?table=${encodeURIComponent(cleanNumber)}`;
+  const qrTargetUrl = `${window.location.origin}/menu?table=${encodeURIComponent(cleanNumber)}`;
 
   const finalizedTable: DiningTable = {
     id: data.id || `tbl-${Date.now()}`,
@@ -132,6 +136,7 @@ export async function saveTable(
     updatedList = [...list, finalizedTable];
   }
 
+  await saveSharedTable(finalizedTable);
   persistTables(updatedList);
   return { success: true, table: finalizedTable };
 }
@@ -157,6 +162,7 @@ export async function deleteTable(
   }
 
   const filtered = list.filter((t) => t.id !== id);
+  await removeCatalogItem("restaurant_tables", id);
   persistTables(filtered);
   return { success: true };
 }
@@ -179,6 +185,7 @@ export async function toggleTableActive(
 
   const updatedList = [...list];
   updatedList[index] = updatedTable;
+  await saveSharedTable(updatedTable);
   persistTables(updatedList);
 
   return { success: true, isActive: updatedTable.isActive };
@@ -202,6 +209,7 @@ export async function updateTableStatus(
     updatedAt: new Date().toISOString(),
   };
 
+  await saveSharedTable(updatedList[index]);
   persistTables(updatedList);
   return { success: true };
 }

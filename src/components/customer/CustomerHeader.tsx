@@ -77,6 +77,7 @@ export function CustomerHeader() {
           <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-border shadow-subtle shrink-0 bg-surface flex items-center justify-center">
             {settings.branding?.logoUrl && !logoFailed ? (
               <Image
+                unoptimized
                 src={settings.branding.logoUrl}
                 alt={locale === "en" ? (settings.restaurantName.en || "Sofra Gourmet") : settings.restaurantName.ar}
                 fill

@@ -230,8 +230,10 @@ export function AdminCategoriesView() {
 
     setIsSubmitting(true);
     try {
-      const finalNameEn = formData.nameEn.trim() || translateArabicToEnglishSync(formData.nameAr);
-      const finalDescEn = formData.descriptionEn.trim() || translateArabicToEnglishSync(formData.descriptionAr);
+      const [finalNameEn, finalDescEn] = await Promise.all([
+        translateArabicToEnglish(formData.nameAr),
+        translateArabicToEnglish(formData.descriptionAr),
+      ]);
 
       if (editingCategory) {
         // Update
@@ -422,7 +424,7 @@ export function AdminCategoriesView() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ابحث بالاسم العربي، الإنجليزي، أو الوصف..."
+                placeholder="ابحث بالاسم أو الوصف..."
                 className="w-full pl-9 pr-10 py-2.5 text-xs rounded-xl bg-surface-secondary/60 border border-border focus:border-primary focus:bg-surface text-text-primary outline-hidden transition-all placeholder:text-text-muted"
               />
               {searchQuery && (
@@ -569,6 +571,7 @@ export function AdminCategoriesView() {
                           <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-surface-secondary border border-border shrink-0">
                             {cat.imageUrl ? (
                               <Image
+                                unoptimized
                                 src={cat.imageUrl}
                                 alt={cat.name.ar}
                                 fill
@@ -586,9 +589,7 @@ export function AdminCategoriesView() {
                           <span className="font-bold text-text-primary text-xs block">
                             {cat.name.ar}
                           </span>
-                          <span className="font-mono text-2xs text-text-muted block mt-0.5">
-                            {cat.name.en}
-                          </span>
+
                         </td>
 
                         {/* Description */}
@@ -680,6 +681,7 @@ export function AdminCategoriesView() {
                       <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-surface-secondary border border-border shrink-0">
                         {cat.imageUrl ? (
                           <Image
+                            unoptimized
                             src={cat.imageUrl}
                             alt={cat.name.ar}
                             fill
@@ -699,9 +701,7 @@ export function AdminCategoriesView() {
                             {cat.name.ar}
                           </h4>
                         </div>
-                        <span className="font-mono text-2xs text-text-muted block">
-                          {cat.name.en}
-                        </span>
+
                       </div>
                     </div>
 
@@ -799,7 +799,7 @@ export function AdminCategoriesView() {
       >
         <form onSubmit={handleSubmitForm} className="space-y-4 text-xs text-right">
           {/* Bilingual Names with Instant Auto-Translate */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3">
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <label htmlFor="catNameAr" className="font-bold text-text-primary block">
@@ -813,18 +813,7 @@ export function AdminCategoriesView() {
                 id="catNameAr"
                 type="text"
                 value={formData.nameAr}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  const autoEn = translateArabicToEnglishSync(val);
-                  setFormData((p) => ({ ...p, nameAr: val, nameEn: autoEn }));
-                }}
-                onBlur={(e) => {
-                  if (e.target.value.trim()) {
-                    translateArabicToEnglish(e.target.value).then((res) => {
-                      if (res) setFormData((p) => ({ ...p, nameEn: res }));
-                    });
-                  }
-                }}
+                onChange={(e) => setFormData((p) => ({ ...p, nameAr: e.target.value }))}
                 placeholder="مثال: طواجن ومشاوي بلدية"
                 className={`w-full p-2.5 rounded-xl bg-surface-secondary border text-text-primary outline-hidden ${
                   errors.nameAr ? "border-danger focus:border-danger" : "border-border focus:border-primary"
@@ -833,40 +822,10 @@ export function AdminCategoriesView() {
               {errors.nameAr && <span className="text-2xs text-danger block">{errors.nameAr}</span>}
             </div>
 
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <label htmlFor="catNameEn" className="font-bold text-text-secondary flex items-center gap-1.5">
-                  <span>اسم القسم (مترجم تلقائياً)</span>
-                  <span className="text-[9px] text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-full font-bold">
-                    تلقائي ✨
-                  </span>
-                </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const auto = translateArabicToEnglishSync(formData.nameAr);
-                    setFormData((p) => ({ ...p, nameEn: auto }));
-                  }}
-                  className="text-[10px] text-primary hover:underline font-bold"
-                  title="إعادة الترجمة من الاسم العربي"
-                >
-                  إعادة الترجمة ↺
-                </button>
-              </div>
-              <input
-                id="catNameEn"
-                type="text"
-                value={formData.nameEn}
-                onChange={(e) => setFormData((p) => ({ ...p, nameEn: e.target.value }))}
-                placeholder="Tajins & Baladi Grills"
-                dir="ltr"
-                className="w-full p-2.5 rounded-xl bg-surface-secondary/70 border border-border focus:border-primary text-text-primary outline-hidden font-sans"
-              />
-            </div>
           </div>
 
           {/* Bilingual Description with Instant Auto-Translate */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3">
             <div className="space-y-1">
               <label htmlFor="catDescAr" className="font-bold text-text-secondary block">
                 الوصف التعريفي (بالعربية)
@@ -875,52 +834,12 @@ export function AdminCategoriesView() {
                 id="catDescAr"
                 rows={2}
                 value={formData.descriptionAr}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  const autoEn = translateArabicToEnglishSync(val);
-                  setFormData((p) => ({ ...p, descriptionAr: val, descriptionEn: autoEn }));
-                }}
-                onBlur={(e) => {
-                  if (e.target.value.trim()) {
-                    translateArabicToEnglish(e.target.value).then((res) => {
-                      if (res) setFormData((p) => ({ ...p, descriptionEn: res }));
-                    });
-                  }
-                }}
+                onChange={(e) => setFormData((p) => ({ ...p, descriptionAr: e.target.value }))}
                 placeholder="نبذة مختصرة عن الأصناف التابعة لهذا القسم..."
                 className="w-full p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary outline-hidden"
               />
             </div>
 
-            <div className="space-y-1">
-              <div className="flex items-center justify-between">
-                <label htmlFor="catDescEn" className="font-bold text-text-secondary flex items-center gap-1.5">
-                  <span>الوصف (مترجم تلقائياً)</span>
-                  <span className="text-[9px] text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-full font-bold">
-                    تلقائي ✨
-                  </span>
-                </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const auto = translateArabicToEnglishSync(formData.descriptionAr);
-                    setFormData((p) => ({ ...p, descriptionEn: auto }));
-                  }}
-                  className="text-[10px] text-primary hover:underline font-bold"
-                >
-                  إعادة الترجمة ↺
-                </button>
-              </div>
-              <textarea
-                id="catDescEn"
-                rows={2}
-                value={formData.descriptionEn}
-                onChange={(e) => setFormData((p) => ({ ...p, descriptionEn: e.target.value }))}
-                placeholder="Short description of this category..."
-                dir="ltr"
-                className="w-full p-2.5 rounded-xl bg-surface-secondary/70 border border-border focus:border-primary text-text-primary outline-hidden font-sans"
-              />
-            </div>
           </div>
 
           {/* Image Upload & URL Selection */}
@@ -948,6 +867,7 @@ export function AdminCategoriesView() {
                 <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-surface border-2 border-border shadow-2xs shrink-0 flex items-center justify-center">
                   {formData.imageUrl ? (
                     <Image
+                      unoptimized
                       src={formData.imageUrl}
                       alt="معاينة"
                       fill
@@ -1029,7 +949,7 @@ export function AdminCategoriesView() {
           </div>
 
           {/* Display Order & Visibility Toggle */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border/60 items-center">
+          <div className="grid grid-cols-1 gap-3 pt-2 border-t border-border/60 items-center">
             <div className="space-y-1">
               <label htmlFor="catOrderIndex" className="font-bold text-text-primary block">
                 ترتيب الظهور في القائمة

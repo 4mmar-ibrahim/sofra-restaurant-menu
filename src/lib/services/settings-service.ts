@@ -1,3 +1,4 @@
+import { readSetting, saveSetting } from "@/lib/supabase/catalog";
 import { initialSettings } from "@/data/defaults/settings";
 import { initialRestaurant } from "@/data/defaults/restaurant";
 import type { SystemGeneralSettings } from "@/types";
@@ -20,6 +21,10 @@ const DEFAULT_WELCOME_MESSAGE = {
  * Gets the current general restaurant settings.
  */
 export async function getGeneralSettings(): Promise<SystemGeneralSettings> {
+  if (typeof window !== "undefined") {
+    const saved = await readSetting<SystemGeneralSettings>("general_config").catch(() => undefined);
+    if (saved) return saved;
+  }
   if (typeof window === "undefined") {
     return initialSettings.general;
   }
@@ -144,7 +149,9 @@ export async function updateGeneralSettings(
     },
   };
 
-  // Sync with in-memory mocks
+  await saveSetting("general_config", newSettings);
+
+  // Sync the in-memory settings
   initialSettings.general = newSettings;
   initialRestaurant.name = newSettings.restaurantName;
   if (newSettings.description) {

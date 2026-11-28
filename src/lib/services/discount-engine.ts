@@ -1,3 +1,4 @@
+import { readSharedList, removeCatalogItem, saveSharedPromotion } from "@/lib/supabase/catalog";
 import type {
   Promotion,
   CouponValidationResult,
@@ -19,6 +20,8 @@ let inMemoryPromotions: Promotion[] = [...initialPromotions];
  * Retrieves all promotions from localStorage or fallback in-memory mock.
  */
 export async function getPromotions(): Promise<Promotion[]> {
+  const shared = await readSharedList<Promotion>("promotions").catch(() => undefined);
+  if (shared) { inMemoryPromotions = shared; return shared; }
   if (typeof window === "undefined") {
     return inMemoryPromotions;
   }
@@ -87,6 +90,7 @@ export async function togglePromotionStatus(
 
   const updatedList = [...list];
   updatedList[index] = updatedItem;
+  await saveSharedPromotion(updatedItem);
   persistPromotions(updatedList);
 
   return { success: true, isActive: updatedItem.isActive };
@@ -105,6 +109,7 @@ export async function deletePromotion(
     return { success: false, error: "العرض أو الكوبون غير موجود" };
   }
 
+  await removeCatalogItem("promotions", id);
   persistPromotions(filtered);
   return { success: true };
 }
@@ -269,6 +274,7 @@ export async function savePromotion(
     updatedList = [finalizedPromo, ...list];
   }
 
+  await saveSharedPromotion(finalizedPromo);
   persistPromotions(updatedList);
 
   logActivity({

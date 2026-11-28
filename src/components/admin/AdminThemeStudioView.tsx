@@ -39,10 +39,9 @@ import {
   evaluateColorContrast,
 } from "@/design-system/themes";
 import {
-  getSavedThemeConfig,
+  loadSavedThemeConfig,
   saveThemeConfig,
   resetThemeConfig,
-  applyThemeToRoot,
   SavedThemeConfig,
 } from "@/lib/services/theme-service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -103,8 +102,7 @@ export function AdminThemeStudioView() {
 
   // Initialize from saved configuration
   useEffect(() => {
-    Promise.resolve().then(() => {
-      const config = getSavedThemeConfig();
+    loadSavedThemeConfig().then((config) => {
       setSavedConfig(config);
       const themeId = config.themeId === "classic" ? "warm-classic" : config.themeId || "warm-classic";
       setSelectedThemeId(themeId);
@@ -221,17 +219,21 @@ export function AdminThemeStudioView() {
       accentId: isCustomColorActive ? undefined : selectedAccentId,
     };
 
+    try {
     const res = await saveThemeConfig(newConfig);
     if (res.success) {
       setSavedConfig(res.config);
-      applyThemeToRoot(res.config);
       showToast({
         title: "تم حفظ وتطبيق الثيم بنجاح!",
         description: `تم اعتماد ثيم "${currentTheme.name.ar}" وتطبيقه على كافة واجهات الزبائن والمنيو.`,
         type: "success",
       });
     }
-    setIsSaving(false);
+    } catch {
+      showToast({ title: "تعذّر حفظ الهوية", type: "error" });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Reset to Default Warm Premium
@@ -246,7 +248,6 @@ export function AdminThemeStudioView() {
     setSelectedAccentId(def.accentId || "amber-classic");
     setCustomAccentHex(def.accentHex || "#d97706");
     setIsCustomColorActive(false);
-    applyThemeToRoot(def);
 
     showToast({
       title: "تمت استعادة الثيم الافتراضي",

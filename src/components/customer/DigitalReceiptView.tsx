@@ -10,7 +10,6 @@ import {
   ArrowRight,
   UtensilsCrossed,
   Check,
-  QrCode,
   MapPin,
   Phone,
   Receipt,
@@ -22,8 +21,9 @@ import {
 import { OrderLookup } from "./OrderLookup";
 import type { Order } from "@/types";
 import { getOrderByNumber, getLastPlacedOrder } from "@/lib/services/order-service";
-import { initialRestaurant } from "@/data/defaults/restaurant";
+import { usePublicRestaurant } from "@/lib/context/public-settings";
 import { initialSettings } from "@/data/defaults/settings";
+import { getFinancialAndReceiptSettings, loadFinancialAndReceiptSettings } from "@/lib/services/financial-settings-service";
 import { getEffectiveFinancialSnapshot } from "@/lib/services/pricing-engine";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
@@ -46,10 +46,20 @@ function DigitalReceiptViewContent({
   initialOrder,
   orderNumber,
 }: DigitalReceiptViewProps) {
+  const restaurant = usePublicRestaurant();
   const { showToast } = useToast();
   const [order, setOrder] = useState<Order>(initialOrder);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [receiptSettings, setReceiptSettings] = useState(() => getFinancialAndReceiptSettings().receipt);
   const [paperWidth, setPaperWidth] = useState<"80mm" | "58mm">("80mm");
+
+  useEffect(() => {
+    let active = true;
+    void loadFinancialAndReceiptSettings().then(({ receipt }) => {
+      if (active) { setReceiptSettings(receipt); setPaperWidth(receipt.paperWidth); }
+    });
+    return () => { active = false; };
+  }, []);
 
   // Immutable financial snapshot (preserves historical numbers accurately)
   const financialSnapshot = useMemo(() => {
@@ -102,7 +112,7 @@ function DigitalReceiptViewContent({
   const handleShare = async () => {
     const shareUrl = typeof window !== "undefined" ? window.location.href : "";
     const shareData = {
-      title: `فاتورة طلب ${order.orderNumber} - ${initialRestaurant.name.ar}`,
+      title: `فاتورة طلب ${order.orderNumber} - ${restaurant.name.ar}`,
       text: `فاتورة إلكترونية مبسطة لطلب رقم ${order.orderNumber} بمبلغ ${formatCurrency(order.total)}`,
       url: shareUrl,
     };
@@ -269,10 +279,11 @@ function DigitalReceiptViewContent({
           {/* Header Section */}
           <div className="text-center space-y-2.5 border-b-2 border-dashed border-stone-300 dark:border-stone-700 pb-5">
             <div className="relative w-14 h-14 rounded-2xl overflow-hidden bg-amber-50 dark:bg-stone-800 border-2 border-amber-500/20 mx-auto flex items-center justify-center shadow-2xs">
-              {initialRestaurant.branding.logoUrl ? (
+              {restaurant.branding.logoUrl ? (
                 <Image
-                  src={initialRestaurant.branding.logoUrl}
-                  alt={initialRestaurant.name.ar}
+                  unoptimized
+                  src={restaurant.branding.logoUrl}
+                  alt={restaurant.name.ar}
                   fill
                   sizes="56px"
                   className="object-cover"
@@ -284,21 +295,21 @@ function DigitalReceiptViewContent({
 
             <div className="space-y-0.5">
               <h1 className="text-lg sm:text-xl font-black text-stone-900 dark:text-stone-50 leading-tight">
-                {initialRestaurant.name.ar}
+                {restaurant.name.ar}
               </h1>
               <p className="text-2xs font-semibold tracking-wider text-amber-800/80 dark:text-amber-400 uppercase font-mono">
-                {initialRestaurant.name.en}
+                {restaurant.name.en}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-2xs text-stone-600 dark:text-stone-400 pt-0.5 font-medium">
               <span className="inline-flex items-center gap-1">
                 <MapPin className="w-3 h-3 text-amber-600/80 shrink-0" />
-                {initialRestaurant.contact.address}
+                {restaurant.contact.address}
               </span>
               <span className="inline-flex items-center gap-1 font-mono">
                 <Phone className="w-3 h-3 text-amber-600/80 shrink-0" />
-                {initialRestaurant.contact.phone}
+                {restaurant.contact.phone}
               </span>
             </div>
 
@@ -470,12 +481,10 @@ function DigitalReceiptViewContent({
 
           {/* Verified QR Code & Hospitality Footnote */}
           <div className="text-center space-y-3 pt-3 border-t-2 border-dashed border-stone-300 dark:border-stone-700">
-            <div className="relative w-24 h-24 mx-auto p-2 rounded-2xl bg-white border border-stone-200 shadow-2xs text-stone-900 flex flex-col items-center justify-center">
-              <QrCode className="w-16 h-16 stroke-[1.75] text-stone-800" />
-            </div>
-            <p className="text-[9px] font-mono font-bold uppercase tracking-widest text-stone-400">
-              SOFRA VERIFIED • رمز التحقق
-            </p>
+            {receiptSettings.showQrCode && <Link href="/menu" className="mx-auto inline-flex flex-col items-center gap-1 rounded-xl bg-white p-1 text-xs font-bold text-stone-900">
+              <Image src="/api/menu-qr" alt="رمز QR لفتح المنيو" width={112} height={112} unoptimized />
+              <span className="pb-1">امسح الرمز لفتح المنيو</span>
+            </Link>}
 
             <div className="text-2xs text-stone-600 dark:text-stone-400 space-y-1.5 leading-normal max-w-xs mx-auto">
               <p className="text-xs font-bold text-stone-800 dark:text-stone-200 flex items-center justify-center gap-1">
@@ -483,10 +492,10 @@ function DigitalReceiptViewContent({
                 <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline shrink-0" />
               </p>
               <p className="text-2xs text-stone-500">
-                {initialRestaurant.name.ar} • أصل الطعم المصري والضيافة الكريمة
+                {restaurant.name.ar} • أصل الطعم المصري والضيافة الكريمة
               </p>
               <p className="text-[10px] font-mono text-stone-400 pt-0.5">
-                Thank you for dining with {initialRestaurant.name.en}!
+                Thank you for dining with {restaurant.name.en}!
               </p>
             </div>
           </div>

@@ -482,6 +482,7 @@ export function AdminProductsView() {
                         <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-surface-secondary border border-border shrink-0">
                           {prod.imageUrl && !failedImages.has(prod.imageUrl) ? (
                             <Image
+                              unoptimized
                               src={prod.imageUrl}
                         onError={() => setFailedImages((current) => new Set(current).add(prod.imageUrl!))}
                               alt={prod.name.ar}
@@ -504,9 +505,7 @@ export function AdminProductsView() {
                           >
                             {prod.name.ar}
                           </Link>
-                          <span className="font-mono text-2xs text-text-muted block truncate">
-                            {prod.name.en}
-                          </span>
+
                         </div>
                       </td>
 
@@ -653,6 +652,7 @@ export function AdminProductsView() {
                   <div className="relative size-20 self-start rounded-xl bg-surface-secondary overflow-hidden lg:aspect-4/3 lg:h-auto lg:w-full lg:rounded-none">
                     {prod.imageUrl && !failedImages.has(prod.imageUrl) ? (
                       <Image
+                        unoptimized
                         src={prod.imageUrl}
                         onError={() => setFailedImages((current) => new Set(current).add(prod.imageUrl!))}
                         alt={prod.name.ar}
@@ -704,7 +704,7 @@ export function AdminProductsView() {
 
                     <div className="lg:hidden">{getProductStatusBadge(prod)}</div>
                     <p className="hidden text-2xs text-text-secondary line-clamp-2 leading-relaxed lg:block">
-                      {prod.description?.ar || prod.name.en}
+                      {prod.description?.ar}
                     </p>
 
                     <div className="pt-2 flex items-center justify-between border-t border-border/60">

@@ -24,10 +24,11 @@ import { Drawer } from "@/components/ui/drawer";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getSessionOrders, getOrderStatusBadge } from "@/lib/services/order-service";
 import { formatCurrency } from "@/lib/utils";
-import { initialRestaurant } from "@/data/defaults/restaurant";
+import { usePublicRestaurant } from "@/lib/context/public-settings";
 import type { Order } from "@/types";
 
 export function MobileBottomNav() {
+  const restaurant = usePublicRestaurant();
   const pathname = usePathname();
   const { totalItems } = useCart();
   const { t, locale, toggleLocale } = useTranslation();
@@ -324,7 +325,7 @@ export function MobileBottomNav() {
 
           {/* Hotline Quick Call */}
           <a
-            href={`tel:${initialRestaurant.contact.phone}`}
+            href={`tel:${restaurant.contact.phone}`}
             className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-border bg-surface hover:bg-surface-secondary transition-colors text-start"
           >
             <div className="flex items-center gap-3">
@@ -336,7 +337,7 @@ export function MobileBottomNav() {
                   {t.restaurantHotline}
                 </span>
                 <span className="text-2xs text-text-muted font-mono" dir="ltr">
-                  {initialRestaurant.contact.phone}
+                  {restaurant.contact.phone}
                 </span>
               </div>
             </div>

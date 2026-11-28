@@ -307,7 +307,7 @@ export function translateArabicToEnglishSync(arabicText: string): string {
       translatedTokens.push(rawWord);
     } else {
       // Transliterate unknown word
-      translatedTokens.push(transliterateArabic(cleanWord));
+      translatedTokens.push(rawWord);
     }
 
     i++;
@@ -317,42 +317,46 @@ export function translateArabicToEnglishSync(arabicText: string): string {
   return result ? result.charAt(0).toUpperCase() + result.slice(1) : "";
 }
 
-/**
- * Asynchronous auto-translation:
- * Uses fast dictionary translation first, and if text is long (e.g. description),
- * can fetch from a high-quality free online translation service with a 1.5s timeout.
- */
-export async function translateArabicToEnglish(arabicText: string): Promise<string> {
-  if (!arabicText || !arabicText.trim()) return "";
+const culinaryTranslations: Record<string, string> = {
+  "شوربة العدس": "Lentil Soup",
+  "دجاج مشوي على الفحم": "Charcoal-Grilled Chicken",
+  "مقبلات": "Appetizers",
+  "مشروبات": "Drinks",
+  "حلويات": "Desserts",
+  "الأطباق الرئيسية": "Main Courses",
+  "اضافات": "Extras",
+  "إضافات": "Extras",
+};
 
-  // Always have the immediate dictionary translation ready
-  const localTranslation = translateArabicToEnglishSync(arabicText);
+const translations = new Map<string, Promise<string>>();
 
-  // If text is short or simple, local translation is often superior for menu items
-  if (arabicText.trim().split(/\s+/).length <= 4) {
-    return localTranslation;
-  }
+export function translateArabicToEnglish(value: string): Promise<string> {
+  const original = value.trim();
+  const culinary = culinaryTranslations[original];
+  if (typeof culinary === "string") return Promise.resolve(culinary);
+  if (!/\p{Script=Arabic}/u.test(original)) return Promise.resolve(original);
+  const existing = translations.get(original);
+  if (existing) return existing;
 
-  // For longer descriptions, attempt online translation with strict timeout fallback
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 1600);
-
-    const response = await fetch(
-      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(arabicText)}&langpair=ar|en`,
-      { signal: controller.signal }
-    );
-    clearTimeout(timeoutId);
-
-    if (response.ok) {
-      const data = await response.json();
-      if (data?.responseData?.translatedText && !data.responseData.translatedText.startsWith("MYMEMORY WARNING")) {
-        return data.responseData.translatedText.trim();
-      }
+  const pending = (async () => {
+    try {
+      const parts = original.match(/[\s\S]{1,100}(?:\s|$)|[\s\S]{1,100}/g) ?? [original];
+      const translated = await Promise.all(parts.map(async (text) => {
+        const query = new URLSearchParams({ q: text.trim(), langpair: "ar|en" });
+        const response = await fetch("https://api.mymemory.translated.net/get?" + query, { signal: AbortSignal.timeout(6000) });
+        const data = await response.json();
+        const result = data?.responseData?.translatedText;
+        if (!response.ok || data.responseStatus !== 200 || typeof result !== "string" || !result.trim() || /MYMEMORY WARNING|\p{Script=Arabic}/u.test(result)) throw new Error("Translation unavailable");
+        return result.trim();
+      }));
+      return translated.join(" ");
+    } catch {
+      translations.delete(original);
+      const local = translateArabicToEnglishSync(original);
+      return /\p{Script=Arabic}/u.test(local) ? original : local;
     }
-  } catch {
-    // On any network timeout or failure, seamlessly fall back to local translation
-  }
-
-  return localTranslation;
+  })();
+  if (translations.size >= 250) translations.clear();
+  translations.set(original, pending);
+  return pending;
 }

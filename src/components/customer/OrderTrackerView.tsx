@@ -23,7 +23,7 @@ import {
 import { OrderLookup } from "./OrderLookup";
 import type { Order, OrderStatus } from "@/types";
 import { getOrderByNumber, getLastPlacedOrder } from "@/lib/services/order-service";
-import { initialRestaurant } from "@/data/defaults/restaurant";
+import { usePublicRestaurant } from "@/lib/context/public-settings";
 import { initialSettings } from "@/data/defaults/settings";
 import { useToast } from "@/components/ui/toast";
 import { Card, CardContent } from "@/components/ui/card";
@@ -110,6 +110,7 @@ function OrderTrackerViewContent({
   initialOrder,
   orderNumber,
 }: OrderTrackerViewProps) {
+  const restaurant = usePublicRestaurant();
   const { showToast } = useToast();
 
   const [order, setOrder] = useState<Order>(initialOrder);
@@ -237,8 +238,9 @@ function OrderTrackerViewContent({
         <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-surface-secondary border border-border self-start sm:self-auto">
           <div className="relative w-9 h-9 rounded-xl overflow-hidden bg-surface border border-border shrink-0">
             <Image
-              src={initialRestaurant.branding.logoUrl || "/images/logo.png"}
-              alt={initialRestaurant.name.ar}
+              unoptimized
+              src={restaurant.branding.logoUrl || "/images/logo.png"}
+              alt={restaurant.name.ar}
               fill
               sizes="36px"
               className="object-cover"
@@ -246,7 +248,7 @@ function OrderTrackerViewContent({
           </div>
           <div className="text-right">
             <span className="font-bold text-xs text-text-primary block">
-              {initialRestaurant.name.ar}
+              {restaurant.name.ar}
             </span>
             <span className="text-2xs text-text-muted">
               {initialSettings.general.tagline.ar}
@@ -282,11 +284,11 @@ function OrderTrackerViewContent({
 
                 <div className="pt-3 border-t border-danger/20 flex flex-wrap items-center gap-3">
                   <a
-                    href={`tel:${initialRestaurant.contact.phone}`}
+                    href={`tel:${restaurant.contact.phone}`}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-danger text-white text-xs font-bold hover:bg-danger/90 transition-colors shadow-2xs"
                   >
                     <Phone className="w-3.5 h-3.5" />
-                    <span>الاتصال بالمطعم ({initialRestaurant.contact.phone})</span>
+                    <span>الاتصال بالمطعم ({restaurant.contact.phone})</span>
                   </a>
 
                   <Link

@@ -1,3 +1,5 @@
+import { getAllProducts } from "./product-service";
+import { readCatalog, removeCatalogItem, saveCategories } from "@/lib/supabase/catalog";
 import { initialCategories } from "@/data/defaults/categories";
 import { initialProducts } from "@/data/defaults/products";
 import { logActivity } from "@/lib/services/activity-log-service";
@@ -13,6 +15,8 @@ const STORAGE_KEY = "sofra_categories_v2";
  * Gets all categories from localStorage if present on client, or initial initialCategories.
  */
 export async function getAllCategories(): Promise<Category[]> {
+  const cloud = await readCatalog("categories");
+  if (cloud) return cloud.sort((a, b) => a.orderIndex - b.orderIndex);
   if (typeof window === "undefined") {
     return [...initialCategories].sort((a, b) => a.orderIndex - b.orderIndex);
   }
@@ -131,6 +135,7 @@ export async function createCategory(input: CreateCategoryInput): Promise<Catego
   };
 
   const updatedList = [...all, newCat];
+  await saveCategories([newCat]);
   persistCategories(updatedList);
 
   logActivity({
@@ -183,6 +188,7 @@ export async function updateCategory(
     updatedAt: new Date().toISOString(),
   };
 
+  await saveCategories([updated]);
   all[idx] = updated;
   persistCategories(all);
 
@@ -240,6 +246,7 @@ export async function reorderCategories(orderedIds: string[]): Promise<Category[
     });
   });
 
+  if (updated.length) await saveCategories(updated);
   persistCategories(updated);
   return updated.sort((a, b) => a.orderIndex - b.orderIndex);
 }
@@ -248,13 +255,13 @@ export async function reorderCategories(orderedIds: string[]): Promise<Category[
  * Deletes a category if it has 0 associated products.
  */
 export async function deleteCategory(id: string): Promise<boolean> {
-  const safety = canDeleteCategory(id);
-  if (!safety.allowed) {
-    throw new Error(safety.reason);
+  if ((await getAllProducts()).some((item) => item.categoryId === id)) {
+    throw new Error("انقل الأصناف المرتبطة إلى تصنيف آخر قبل الحذف.");
   }
 
   const all = await getAllCategories();
   const filtered = all.filter((c) => c.id !== id);
+  await removeCatalogItem("categories", id);
   persistCategories(filtered);
   return true;
 }

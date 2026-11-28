@@ -1,3 +1,4 @@
+import { readCatalog, removeCatalogItem, saveProduct } from "@/lib/supabase/catalog";
 import { initialProducts } from "@/data/defaults/products";
 import type { MenuItem } from "@/types";
 import { logActivity } from "@/lib/services/activity-log-service";
@@ -21,6 +22,8 @@ function normalizeProduct(p: MenuItem): MenuItem {
  * Gets all products from localStorage if on client, or initial initialProducts.
  */
 export async function getAllProducts(): Promise<MenuItem[]> {
+  const cloud = await readCatalog("products");
+  if (cloud) return cloud.sort((a, b) => a.orderIndex - b.orderIndex);
   if (typeof window === "undefined") {
     return initialProducts.map(normalizeProduct);
   }
@@ -88,6 +91,7 @@ export async function createProduct(product: Omit<MenuItem, "id">): Promise<Menu
     updatedAt: now,
   };
 
+  await saveProduct(newProduct);
   const updatedList = [newProduct, ...all];
   persistProducts(updatedList);
 
@@ -121,6 +125,7 @@ export async function updateProduct(id: string, updates: Partial<MenuItem>): Pro
     updatedAt: new Date().toISOString(),
   };
 
+  await saveProduct(updated);
   all[idx] = updated;
   persistProducts(all);
 
@@ -161,6 +166,7 @@ export async function duplicateProduct(id: string): Promise<MenuItem> {
     updatedAt: now,
   };
 
+  await saveProduct(cloned);
   const updatedList = [...all, cloned];
   persistProducts(updatedList);
   return cloned;
@@ -173,6 +179,7 @@ export async function deleteProduct(id: string): Promise<boolean> {
   const all = await getAllProducts();
   const target = all.find((p) => p.id === id);
   const filtered = all.filter((p) => p.id !== id);
+  await removeCatalogItem("products", id);
   persistProducts(filtered);
 
   if (target) {

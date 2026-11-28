@@ -9,6 +9,7 @@
   font-family: var(--font-arabic, "Cairo"), system-ui, sans-serif;
 }
 
+.shellContainer:global(.dark),
 :global(.dark) .shellContainer {
   background-color: #09121f;
   color: #f1f5f9;
@@ -137,6 +138,7 @@
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
+.shellContainer:global(.dark) .topbar,
 :global(.dark) .topbar {
   background-color: rgba(13, 27, 46, 0.9);
   border-bottom-color: #1a3254;

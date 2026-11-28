@@ -68,7 +68,6 @@ export function AdminPromotionsView() {
 
   // Form input unique IDs for accessibility
   const titleArId = useId();
-  const titleEnId = useId();
   const codeId = useId();
   const discountValId = useId();
   const minOrderId = useId();
@@ -301,10 +300,10 @@ export function AdminPromotionsView() {
 
     try {
       const titleAr = editingPromo.title?.ar?.trim() || "";
-      const finalTitleEn = editingPromo.title?.en?.trim() || translateArabicToEnglishSync(titleAr);
+      const finalTitleEn = await translateArabicToEnglish(titleAr);
       const descAr = editingPromo.description?.ar?.trim() || "";
       const finalDescEn =
-        editingPromo.description?.en?.trim() || (descAr ? translateArabicToEnglishSync(descAr) : "");
+        await translateArabicToEnglish(descAr);
 
       const promoToSave = {
         ...editingPromo,
@@ -1083,46 +1082,6 @@ export function AdminPromotionsView() {
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor={titleEnId} className="font-bold text-text-secondary flex items-center gap-1.5">
-                      <span>اسم العرض (مترجم تلقائياً)</span>
-                      <span className="text-[9px] text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-full font-bold">
-                        تلقائي ✨
-                      </span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const auto = translateArabicToEnglishSync(editingPromo.title?.ar || "");
-                        setEditingPromo((p) =>
-                          p ? { ...p, title: { ar: p.title?.ar || "", en: auto } } : null
-                        );
-                      }}
-                      className="text-[10px] text-primary hover:underline font-bold"
-                    >
-                      إعادة الترجمة ↺
-                    </button>
-                  </div>
-                  <input
-                    id={titleEnId}
-                    type="text"
-                    dir="ltr"
-                    placeholder="e.g. Grand Opening 20% OFF"
-                    value={editingPromo.title?.en || ""}
-                    onChange={(e) =>
-                      setEditingPromo((p) =>
-                        p
-                          ? {
-                              ...p,
-                              title: { ar: p.title?.ar || "", en: e.target.value },
-                            }
-                          : null
-                      )
-                    }
-                    className="w-full p-2.5 rounded-xl bg-surface-secondary/70 border border-border focus:border-primary text-text-primary outline-hidden font-sans"
-                  />
-                </div>
               </div>
 
               {/* 3. Code & Random Generator */}

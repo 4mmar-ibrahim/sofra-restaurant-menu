@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { isSupabaseConfigured } from "@/lib/supabase/client";
+import { supabase as publicClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { createServerClient, hasAdminAccess } from "@/lib/supabase/server";
 import { getAllCategories } from "@/lib/services/category-service";
 
 export async function GET() {
   if (isSupabaseConfigured()) {
-    const supabase = createServerClient();
+    const supabase = publicClient;
     if (supabase) {
       const { data, error } = await supabase
         .from("categories")

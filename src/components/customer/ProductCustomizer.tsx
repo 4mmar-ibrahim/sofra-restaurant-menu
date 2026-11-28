@@ -341,6 +341,7 @@ export function ProductCustomizer({
           <div className="relative aspect-square sm:aspect-4/3 lg:aspect-square w-full rounded-3xl overflow-hidden bg-surface-secondary border border-border shadow-sm group">
             {images.length > 0 ? (
               <Image
+                unoptimized
                 src={images[activeImageIndex]}
                 alt={locale === "en" ? product.name.en || product.name.ar : product.name.ar}
                 fill
@@ -405,6 +406,7 @@ export function ProductCustomizer({
                   }`}
                 >
                   <Image
+                    unoptimized
                     src={img}
                     alt={`${product.name.ar} - ${idx + 1}`}
                     fill

@@ -14,8 +14,8 @@ import {
   Tag,
   Settings,
   Palette,
-  Printer,
   Globe,
+  Printer,
   ShieldCheck,
   DatabaseBackup,
   ChevronLeft,
@@ -31,8 +31,8 @@ import {
 } from "lucide-react";
 import { ARBrandLogo } from "./components";
 import { useAdminUiStore } from "@/lib/stores/admin-ui-store";
+import { importLegacyCatalog } from "@/lib/supabase/catalog";
 import { useThemeStore } from "@/lib/stores/theme-store";
-import { useLocalizationStore } from "@/lib/stores/localization-store";
 import { getCurrentAdminUser, logoutAdmin } from "@/lib/services/auth-service";
 import { useToast } from "@/components/ui/toast";
 import type { AdminUser } from "@/types";
@@ -132,7 +132,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const { isSidebarCollapsed, toggleSidebar, isMobileSidebarOpen, setMobileSidebarOpen } =
     useAdminUiStore();
   const { mode, setMode } = useThemeStore();
-  const { locale, toggleLocale } = useLocalizationStore();
 
   const [currentUser, setCurrentUser] = useState<AdminUser | null>(null);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -143,14 +142,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   // Load current user
   useEffect(() => {
+    useThemeStore.getState().applyToDOM();
     let active = true;
-    getCurrentAdminUser().catch(() => null).then((user) => {
+    getCurrentAdminUser().catch(() => null).then(async (user) => {
+      if (user) {
+        try { await importLegacyCatalog(); }
+        catch { showToast({ title: "تعذّر نقل بيانات المنيو المحفوظة في المتصفح", type: "error" }); }
+      }
       if (!active) return;
       if (user) setCurrentUser(user);
       else router.replace("/admin/login");
     });
     return () => { active = false; };
-  }, [router]);
+  }, [router, showToast]);
 
   // Handle outside click for menus
   useEffect(() => {
@@ -219,7 +223,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   };
 
   if (!currentUser) {
-    return <main className="grid min-h-dvh place-items-center text-sm text-text-secondary" role="status">جاري التحقق من جلسة الإدارة…</main>;
+    return <main className={`grid min-h-dvh place-items-center text-sm ${mode === "dark" ? "bg-[#09121f] text-slate-100" : "bg-[#f8fafc] text-slate-700"}`} role="status">جاري التحقق من جلسة الإدارة…</main>;
   }
 
   const pageMeta = getPageMeta(pathname);
@@ -399,20 +403,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           {/* Right section: System pills, Theme, Notifications, User */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-3">
 
-            {/* Language Switcher */}
-            <button
-              type="button"
-              onClick={toggleLocale}
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer shadow-2xs"
-              title={locale === "ar" ? "English" : "عربي"}
-              aria-label="تبديل اللغة"
-            >
-              <Globe className="w-3.5 h-3.5 text-[#18b2ca]" />
-              <span className="font-mono text-xs uppercase font-extrabold">
-                {locale === "ar" ? "EN" : "عربي"}
-              </span>
-            </button>
-
             {/* Theme Toggle (Light / Dark) */}
             <button
               type="button"
@@ -466,14 +456,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => { toggleLocale(); setIsUserMenuOpen(false); }}
-                    className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-xs font-bold hover:bg-slate-100 sm:hidden dark:hover:bg-slate-800"
-                  >
-                    <Globe className="size-4" />
-                    {locale === "ar" ? "English" : "العربية"}
-                  </button>
                   <Link
                     href="/admin/settings/general"
                     onClick={() => setIsUserMenuOpen(false)}

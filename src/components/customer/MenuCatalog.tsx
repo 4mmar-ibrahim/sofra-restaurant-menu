@@ -502,6 +502,7 @@ export function MenuCatalog({
                     >
                       {product.imageUrl ? (
                         <Image
+                          unoptimized
                           src={product.imageUrl}
                           alt={locale === "en" ? product.name.en : product.name.ar}
                           fill

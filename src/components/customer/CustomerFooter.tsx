@@ -1,6 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowLeft, Clock, MapPin, Phone, UtensilsCrossed } from "lucide-react";
-import { initialRestaurant } from "@/data/defaults";
+import { usePublicRestaurant } from "@/lib/context/public-settings";
 import { CUSTOMER_NAV_LINKS } from "@/lib/constants/navigation";
 
 const checkoutLinks = [
@@ -12,7 +14,8 @@ const footerLinkClass =
   "inline-flex min-h-11 items-center rounded-md py-2 font-medium text-[#fff8ed] underline-offset-4 hover:text-[#ffd28e] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffd28e]";
 
 export function CustomerFooter() {
-  const { name, description, contact } = initialRestaurant;
+  const restaurant = usePublicRestaurant();
+  const { name, description, contact } = restaurant;
   const siteLinks = CUSTOMER_NAV_LINKS.filter(({ href }) => href !== "/cart");
 
   return (
@@ -48,7 +51,7 @@ export function CustomerFooter() {
             )}
             <li className="flex items-start gap-2.5">
               <Clock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#ffd28e]" />
-              <span>يوميًا من 12 ظهرًا إلى 1:30 بعد منتصف الليل</span>
+              <span>{restaurant.operatingHours.open} – {restaurant.operatingHours.close}</span>
             </li>
           </ul>
         </div>
