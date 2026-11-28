@@ -8,7 +8,7 @@ import {
   validateAndCalculateCouponDiscount,
 } from "@/lib/services/discount-engine";
 import { calculateOrderFinancials } from "@/lib/services/pricing-engine";
-import { getFinancialAndReceiptSettings } from "@/lib/services/financial-settings-service";
+import { usePublicFinancial } from "@/lib/context/public-settings";
 
 export interface UpdateItemPayload {
   quantity?: number;
@@ -225,7 +225,7 @@ export function useCart() {
   }
 
   // System settings lookup for tax & service fee
-  const systemSettings = getFinancialAndReceiptSettings();
+  const systemSettings = usePublicFinancial();
 
   const financials = calculateOrderFinancials({
     subtotal: rawSubtotal,

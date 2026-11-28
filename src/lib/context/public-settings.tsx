@@ -5,13 +5,15 @@ import { initialRestaurant } from "@/data/defaults/restaurant";
 import { initialSettings } from "@/data/defaults/settings";
 import { getGeneralSettings } from "@/lib/services/settings-service";
 import { applyThemeToRoot, loadSavedThemeConfig } from "@/lib/services/theme-service";
-import { loadFinancialAndReceiptSettings } from "@/lib/services/financial-settings-service";
+import { DEFAULT_COMPREHENSIVE_SETTINGS, loadFinancialAndReceiptSettings } from "@/lib/services/financial-settings-service";
 import type { SystemGeneralSettings } from "@/types";
 
 const PublicSettings = createContext<SystemGeneralSettings>(initialSettings.general);
+const PublicFinancial = createContext(DEFAULT_COMPREHENSIVE_SETTINGS);
 
 export function PublicSettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState(initialSettings.general);
+  const [financial, setFinancial] = useState(DEFAULT_COMPREHENSIVE_SETTINGS);
 
   useEffect(() => {
     let active = true;
@@ -28,7 +30,11 @@ export function PublicSettingsProvider({ children }: { children: ReactNode }) {
       }
     }
     refresh();
-    void loadFinancialAndReceiptSettings();
+    function refreshFinancial() {
+      void loadFinancialAndReceiptSettings().then((saved) => { if (active) setFinancial(saved); });
+    }
+    refreshFinancial();
+    window.addEventListener("focus", refreshFinancial);
     void loadSavedThemeConfig().then((theme) => { if (active) applyThemeToRoot(theme); });
     window.addEventListener("sofra-branding-updated", refresh);
     window.addEventListener("focus", refresh);
@@ -36,10 +42,19 @@ export function PublicSettingsProvider({ children }: { children: ReactNode }) {
       active = false;
       window.removeEventListener("sofra-branding-updated", refresh);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("focus", refreshFinancial);
     };
   }, []);
 
-  return <PublicSettings.Provider value={settings}>{children}</PublicSettings.Provider>;
+  return (
+    <PublicSettings.Provider value={settings}>
+      <PublicFinancial.Provider value={financial}>{children}</PublicFinancial.Provider>
+    </PublicSettings.Provider>
+  );
+}
+
+export function usePublicFinancial() {
+  return useContext(PublicFinancial);
 }
 
 export function usePublicSettings() {

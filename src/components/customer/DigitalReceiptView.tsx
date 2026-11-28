@@ -21,9 +21,8 @@ import {
 import { OrderLookup } from "./OrderLookup";
 import type { Order } from "@/types";
 import { getOrderByNumber, getLastPlacedOrder } from "@/lib/services/order-service";
-import { usePublicRestaurant } from "@/lib/context/public-settings";
+import { usePublicFinancial, usePublicRestaurant } from "@/lib/context/public-settings";
 import { initialSettings } from "@/data/defaults/settings";
-import { getFinancialAndReceiptSettings, loadFinancialAndReceiptSettings } from "@/lib/services/financial-settings-service";
 import { getEffectiveFinancialSnapshot } from "@/lib/services/pricing-engine";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
@@ -50,16 +49,9 @@ function DigitalReceiptViewContent({
   const { showToast } = useToast();
   const [order, setOrder] = useState<Order>(initialOrder);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [receiptSettings, setReceiptSettings] = useState(() => getFinancialAndReceiptSettings().receipt);
-  const [paperWidth, setPaperWidth] = useState<"80mm" | "58mm">("80mm");
-
-  useEffect(() => {
-    let active = true;
-    void loadFinancialAndReceiptSettings().then(({ receipt }) => {
-      if (active) { setReceiptSettings(receipt); setPaperWidth(receipt.paperWidth); }
-    });
-    return () => { active = false; };
-  }, []);
+  const { receipt: receiptSettings } = usePublicFinancial();
+  const [paperOverride, setPaperWidth] = useState<"80mm" | "58mm">();
+  const paperWidth = paperOverride ?? receiptSettings.paperWidth;
 
   // Immutable financial snapshot (preserves historical numbers accurately)
   const financialSnapshot = useMemo(() => {
@@ -313,6 +305,7 @@ function DigitalReceiptViewContent({
               </span>
             </div>
 
+            {receiptSettings.headerText && <p>{receiptSettings.headerText}</p>}
             <div className="pt-1.5">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200 text-2xs font-bold tracking-wide border border-amber-500/25">
                 <Receipt className="w-3 h-3 text-amber-600 dark:text-amber-400" />
@@ -340,7 +333,7 @@ function DigitalReceiptViewContent({
               </span>
             </div>
 
-            <div className="flex justify-between items-center">
+            {receiptSettings.showCustomerName && <div className="flex justify-between items-center">
               <span className="text-stone-500 font-medium inline-flex items-center gap-1">
                 <User className="w-3 h-3 text-stone-400" />
                 اسم العميل (Customer):
@@ -348,7 +341,7 @@ function DigitalReceiptViewContent({
               <span className="font-bold text-stone-900 dark:text-stone-100">
                 {order.customerName || "عميل محترم"}
               </span>
-            </div>
+            </div>}
 
             <div className="flex justify-between items-center">
               <span className="text-stone-500 font-medium inline-flex items-center gap-1">
@@ -360,7 +353,7 @@ function DigitalReceiptViewContent({
                   "استلام سفري (Takeaway)"
                 ) : (
                   <>
-                    محلي (Dine-in){order.tableNumber ? ` - طاولة ${order.tableNumber}` : ""}
+                    محلي (Dine-in){receiptSettings.showTableNumber && order.tableNumber ? ` - طاولة ${order.tableNumber}` : ""}
                   </>
                 )}
               </span>
@@ -492,7 +485,7 @@ function DigitalReceiptViewContent({
                 <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline shrink-0" />
               </p>
               <p className="text-2xs text-stone-500">
-                {restaurant.name.ar} • أصل الطعم المصري والضيافة الكريمة
+                {receiptSettings.footerText || restaurant.name.ar}
               </p>
               <p className="text-[10px] font-mono text-stone-400 pt-0.5">
                 Thank you for dining with {restaurant.name.en}!

@@ -3,7 +3,7 @@
  * Specially optimized for Egyptian & Middle Eastern restaurant menus,
  * ingredients, cooking styles, portions, and food descriptions.
  *
- * Works instantly offline via comprehensive culinary dictionary + phonetic transliterator,
+ * Works instantly offline via comprehensive culinary dictionary,
  * with optional online translation fallback.
  */
 
@@ -183,36 +183,6 @@ const CULINARY_DICTIONARY: Record<string, string> = {
   "سفري": "Takeaway",
 };
 
-// Common Arabic stop words to handle gracefully
-const ARABIC_STOP_WORDS = new Set(["في", "من", "على", "إلى", "عن", "مع", "و", "أو", "ال"]);
-
-// Phonetic transliteration table for unmapped Arabic characters
-const ARABIC_PHONETIC_MAP: Record<string, string> = {
-  "ا": "a", "أ": "a", "إ": "e", "آ": "aa", "ب": "b", "ت": "t", "ث": "th",
-  "ج": "g", "ح": "h", "خ": "kh", "د": "d", "ذ": "z", "ر": "r", "ز": "z",
-  "س": "s", "ش": "sh", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "a",
-  "غ": "gh", "ف": "f", "ق": "q", "ك": "k", "ل": "l", "م": "m", "ن": "n",
-  "ه": "h", "و": "w", "ي": "y", "ى": "a", "ة": "a", "ء": "", "ئ": "e", "ؤ": "o",
-  "پ": "p", "چ": "ch", "ڤ": "v",
-};
-
-/**
- * Phonetically transliterates Arabic words when no dictionary match is found.
- */
-function transliterateArabic(word: string): string {
-  const clean = word.replace(/[\u064B-\u065F]/g, ""); // Remove Arabic diacritics
-  let result = "";
-  for (const ch of clean) {
-    if (ARABIC_PHONETIC_MAP[ch] !== undefined) {
-      result += ARABIC_PHONETIC_MAP[ch];
-    } else {
-      result += ch;
-    }
-  }
-  // Capitalize first letter
-  return result ? result.charAt(0).toUpperCase() + result.slice(1) : "";
-}
-
 /**
  * Instant synchronous translation using the Egyptian culinary dictionary & phrasing rules.
  */
@@ -306,7 +276,7 @@ export function translateArabicToEnglishSync(arabicText: string): string {
     } else if (/^\d+$/.test(rawWord)) {
       translatedTokens.push(rawWord);
     } else {
-      // Transliterate unknown word
+      // Leave unknown words in the source language.
       translatedTokens.push(rawWord);
     }
 
