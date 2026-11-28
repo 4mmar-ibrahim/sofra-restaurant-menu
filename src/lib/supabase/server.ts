@@ -2,8 +2,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { isSupabaseConfigured } from "./client";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabasePublicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseServerKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 /**
  * Creates a server-side Supabase client using the Service Role Key (admin privileges)
@@ -14,7 +14,7 @@ export function createServerClient(): SupabaseClient | null {
     return null;
   }
 
-  const key = supabaseServiceRoleKey || supabaseAnonKey;
+  const key = supabaseServerKey || supabasePublicKey;
   if (!key) return null;
 
   return createClient(supabaseUrl!, key, {

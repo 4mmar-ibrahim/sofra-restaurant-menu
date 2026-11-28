@@ -23,12 +23,12 @@ export async function GET() {
       }, { status: 500 });
     }
 
-    const { data, error } = await supabase.from("categories").select("count").limit(1);
+    const { error } = await supabase.from("categories").select("id", { head: true }).limit(1);
 
     if (error) {
       return NextResponse.json({
         status: "connected_with_db_error",
-        message: error.message,
+        message: "Could not reach the catalog database.",
         hint: "Make sure you ran the SQL schema in supabase/schema.sql in your Supabase SQL Editor.",
       }, { status: 500 });
     }
@@ -39,10 +39,10 @@ export async function GET() {
       database: "supabase_postgresql",
       timestamp: new Date().toISOString(),
     });
-  } catch (err: unknown) {
+  } catch {
     return NextResponse.json({
       status: "error",
-      message: err instanceof Error ? err.message : "Unknown error",
+      message: "Database health check failed.",
     }, { status: 500 });
   }
 }
