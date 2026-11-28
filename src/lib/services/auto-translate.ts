@@ -288,6 +288,8 @@ export function translateArabicToEnglishSync(arabicText: string): string {
 }
 
 const culinaryTranslations: Record<string, string> = {
+  "عمار": "Ammar",
+  "عمّار": "Ammar",
   "شوربة العدس": "Lentil Soup",
   "دجاج مشوي على الفحم": "Charcoal-Grilled Chicken",
   "مقبلات": "Appetizers",

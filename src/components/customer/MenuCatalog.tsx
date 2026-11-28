@@ -1,5 +1,7 @@
 "use client";
 
+import { useMenuLabels } from "@/lib/use-menu-labels";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -54,6 +56,10 @@ export function MenuCatalog({
   // Search & Filter State
   const [activeProducts, setActiveProducts] = React.useState<MenuItem[]>(products);
   const [activeCategories, setActiveCategories] = React.useState<MenuCategory[]>(categories);
+  const label = useMenuLabels(locale, [
+    ...activeCategories.map((category) => category.name),
+    ...activeProducts.map((product) => product.name),
+  ]);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [selectedCategory, setSelectedCategory] = React.useState<string>(initialCategory);
@@ -167,13 +173,14 @@ export function MenuCatalog({
         (p) =>
           p.name.ar.toLowerCase().includes(q) ||
           p.name.en.toLowerCase().includes(q) ||
+          label(p.name).toLowerCase().includes(q) ||
           p.description?.ar?.toLowerCase().includes(q) ||
           p.description?.en?.toLowerCase().includes(q)
       );
     }
 
     return result;
-  }, [activeProducts, selectedCategory, activeFilterTab, searchQuery, activePromos]);
+  }, [activeProducts, selectedCategory, activeFilterTab, searchQuery, activePromos, label]);
 
   // Quick Add to Cart Handler
   const handleQuickAdd = (e: React.MouseEvent, product: MenuItem) => {
@@ -198,7 +205,7 @@ export function MenuCatalog({
       title: locale === "en" ? "Added to Cart" : "تمت الإضافة إلى السلة",
       description:
         locale === "en"
-          ? `Added "${product.name.en || product.name.ar}" successfully.`
+          ? `Added "${label(product.name)}" successfully.`
           : `أضيف "${product.name.ar}" بنجاح.`,
       type: "success",
     });
@@ -348,7 +355,7 @@ export function MenuCatalog({
                       : "bg-surface border border-border/80 text-text-secondary hover:text-text-primary hover:border-primary/40"
                   }`}
                 >
-                  <span>{cat.name[locale] || cat.name.ar}</span>
+                  <span>{label(cat.name)}</span>
                   <span
                     className={`text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-mono ${
                       isSelected
@@ -504,7 +511,7 @@ export function MenuCatalog({
                         <Image
                           unoptimized
                           src={product.imageUrl}
-                          alt={locale === "en" ? product.name.en : product.name.ar}
+                          alt={label(product.name)}
                           fill
                           className="object-cover group-hover:scale-105 transition-transform duration-300"
                           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
@@ -559,14 +566,9 @@ export function MenuCatalog({
                           className="block group-hover:text-primary transition-colors"
                         >
                           <h3 className="font-extrabold text-xs sm:text-sm text-text-primary group-hover:text-primary transition-colors leading-snug line-clamp-2 min-h-[2.3rem]">
-                            {locale === "en" ? product.name.en || product.name.ar : product.name.ar}
+                            {label(product.name)}
                           </h3>
                         </Link>
-
-                        {/* Subtitle / Secondary Name */}
-                        <span className="text-[10px] sm:text-xs text-text-muted font-mono block truncate mt-0.5">
-                          {locale === "en" ? product.name.ar : product.name.en}
-                        </span>
 
                         {product.calories && (
                           <div className="text-text-muted text-[10px] sm:text-xs flex items-center gap-1 mt-1">

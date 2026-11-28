@@ -1,5 +1,7 @@
 "use client";
 
+import { useMenuLabels } from "@/lib/use-menu-labels";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -54,6 +56,7 @@ export function CartView() {
     applyCoupon,
     removeCoupon,
   } = useCart();
+  const label = useMenuLabels(locale, items.map(({ item }) => item.name));
 
   const { showToast } = useToast();
 
@@ -365,16 +368,9 @@ export function CartView() {
                       <div className="space-y-1.5 flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
                           <h2 className="font-black text-text-primary text-base sm:text-lg leading-snug truncate">
-                            {locale === "en"
-                              ? cartItem.item.name.en || cartItem.item.name.ar
-                              : cartItem.item.name.ar}
+                            {label(cartItem.item.name)}
                           </h2>
                         </div>
-                        <p className="text-2xs sm:text-xs text-text-muted font-mono">
-                          {locale === "en"
-                            ? cartItem.item.name.ar
-                            : cartItem.item.name.en}
-                        </p>
 
                         {/* Selected Variant Badge */}
                         {cartItem.selectedVariant && (

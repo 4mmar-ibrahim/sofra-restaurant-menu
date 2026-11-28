@@ -1,5 +1,7 @@
 "use client";
 
+import { useMenuLabels } from "@/lib/use-menu-labels";
+
 import React, { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,7 +38,7 @@ import { useTranslation } from "@/lib/i18n";
 
 interface ProductCustomizerProps {
   product: MenuItem;
-  categoryName?: string;
+  categoryName?: MenuItem["name"];
   categorySlug?: string;
 }
 
@@ -51,6 +53,13 @@ export function ProductCustomizer({
   const { addItem } = useCart();
   const { showToast } = useToast();
   const { t, locale } = useTranslation();
+  const label = useMenuLabels(locale, [
+    product.name,
+    product.description,
+    categoryName,
+    ...(product.variants ?? []).map((variant) => variant.name),
+    ...(product.modifiers ?? []).flatMap((group) => [group.name, ...group.options.map((option) => option.name)]),
+  ]);
 
   // Keep product in sync with client-side updates (e.g. price change in Admin)
   React.useEffect(() => {
@@ -130,16 +139,16 @@ export function ProductCustomizer({
         if (opt) {
           list.push({
             modifierId: group.id,
-            modifierName: locale === "en" ? group.name.en || group.name.ar : group.name.ar,
+            modifierName: label(group.name),
             optionId: opt.id,
-            optionName: locale === "en" ? opt.name.en || opt.name.ar : opt.name.ar,
+            optionName: label(opt.name),
             price: opt.price,
           });
         }
       }
     }
     return list;
-  }, [product.modifiers, selectedModifiers, locale]);
+  }, [product.modifiers, selectedModifiers, label]);
 
   const modifierPrices = useMemo(
     () => activeSelectedModifiersList.map((m) => m.price),
@@ -264,7 +273,7 @@ export function ProductCustomizer({
     const variantPayload = selectedVariant
       ? {
           id: selectedVariant.id,
-          name: locale === "en" ? selectedVariant.name.en || selectedVariant.name.ar : selectedVariant.name.ar,
+          name: label(selectedVariant.name),
           price: selectedVariant.price,
         }
       : undefined;
@@ -282,7 +291,7 @@ export function ProductCustomizer({
       title: locale === "en" ? "Added to Cart" : "تمت الإضافة إلى السلة",
       description:
         locale === "en"
-          ? `Added (${quantity}) × ${product.name.en || product.name.ar} to your order`
+          ? `Added (${quantity}) × ${label(product.name)} to your order`
           : `تم إضافة (${quantity}) × ${product.name.ar} إلى طلبك`,
       type: "success",
     });
@@ -323,13 +332,13 @@ export function ProductCustomizer({
               href={categorySlug ? `/menu/${categorySlug}` : "/menu"}
               className="hover:text-primary transition-colors"
             >
-              {categoryName}
+              {label(categoryName)}
             </Link>
           </>
         )}
         <ChevronRight className={`w-3.5 h-3.5 ${locale === "ar" ? "rotate-180" : ""} text-text-muted shrink-0`} />
         <span className="text-text-primary font-bold truncate max-w-[200px]">
-          {locale === "en" ? product.name.en || product.name.ar : product.name.ar}
+          {label(product.name)}
         </span>
       </nav>
 
@@ -343,7 +352,7 @@ export function ProductCustomizer({
               <Image
                 unoptimized
                 src={images[activeImageIndex]}
-                alt={locale === "en" ? product.name.en || product.name.ar : product.name.ar}
+                alt={label(product.name)}
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 40vw"
@@ -463,7 +472,7 @@ export function ProductCustomizer({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
-                  {categoryName && <Badge variant="outline">{categoryName}</Badge>}
+                  {categoryName && <Badge variant="outline">{label(categoryName)}</Badge>}
                   {product.isFeatured && (
                     <Badge variant="default" className="gap-1">
                       <Sparkles className="w-3 h-3" />
@@ -472,11 +481,8 @@ export function ProductCustomizer({
                   )}
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-black text-text-primary leading-tight">
-                  {locale === "en" ? product.name.en || product.name.ar : product.name.ar}
+                  {label(product.name)}
                 </h1>
-                <p className="text-xs sm:text-sm text-text-muted mt-1 font-mono">
-                  {locale === "en" ? product.name.ar : product.name.en}
-                </p>
               </div>
 
               {/* Price Tag */}
@@ -504,9 +510,7 @@ export function ProductCustomizer({
 
             {/* Description */}
             <p className="text-sm sm:text-base text-text-secondary leading-relaxed pt-2">
-              {locale === "en"
-                ? product.description?.en || product.description?.ar
-                : product.description?.ar || product.description?.en}
+              {label(product.description)}
             </p>
           </div>
 
@@ -548,10 +552,7 @@ export function ProductCustomizer({
                         </div>
                         <div>
                           <p className="text-sm font-bold text-text-primary">
-                            {locale === "en" ? v.name.en || v.name.ar : v.name.ar}
-                          </p>
-                          <p className="text-xs text-text-muted font-mono">
-                            {locale === "en" ? v.name.ar : v.name.en}
+                            {label(v.name)}
                           </p>
                         </div>
                       </div>
@@ -595,12 +596,9 @@ export function ProductCustomizer({
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="text-sm font-black text-text-primary">
-                            {groupIndex + 2}. {locale === "en" ? group.name.en || group.name.ar : group.name.ar}
+                            {groupIndex + 2}. {label(group.name)}
                           </h3>
                         </div>
-                        <p className="text-xs text-text-muted mt-0.5 font-mono">
-                          {locale === "en" ? group.name.ar : group.name.en}
-                        </p>
                       </div>
 
                       <div className="text-xs text-text-secondary font-medium">
@@ -668,7 +666,7 @@ export function ProductCustomizer({
                               </div>
                               <div className="truncate">
                                 <span className="text-xs sm:text-sm font-bold block truncate">
-                                  {locale === "en" ? opt.name.en || opt.name.ar : opt.name.ar}
+                                  {label(opt.name)}
                                 </span>
                               </div>
                             </div>

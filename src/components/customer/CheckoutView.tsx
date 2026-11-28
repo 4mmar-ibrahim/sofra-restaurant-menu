@@ -1,5 +1,7 @@
 "use client";
 
+import { useMenuLabels } from "@/lib/use-menu-labels";
+
 import React, { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -65,6 +67,7 @@ export function CheckoutView() {
     removeCoupon,
     clearCart,
   } = useCart();
+  const label = useMenuLabels(locale, items.map(({ item }) => item.name));
   const { showToast } = useToast();
 
   // Dynamic Settings from settings-service
@@ -771,7 +774,7 @@ export function CheckoutView() {
                           </div>
                           <div className="truncate">
                             <span className="font-bold text-text-primary block truncate">
-                              {locale === "en" ? cartItem.item.name.en || cartItem.item.name.ar : cartItem.item.name.ar}
+                              {label(cartItem.item.name)}
                             </span>
                             <span className="text-2xs text-text-muted font-mono">
                               {cartItem.quantity} ×{" "}

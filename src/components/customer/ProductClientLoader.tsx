@@ -62,7 +62,7 @@ export function ProductClientLoader({ id }: { id: string }) {
   return (
     <ProductCustomizer
       product={product}
-      categoryName={category?.name.ar}
+      categoryName={category?.name}
       categorySlug={category?.id}
     />
   );
