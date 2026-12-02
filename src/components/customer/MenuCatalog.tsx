@@ -8,6 +8,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   Search,
+  ChevronDown,
   Plus,
   Sparkles,
   Flame,
@@ -294,32 +295,28 @@ export function MenuCatalog({
       </div>
 
       <div className="border-y border-border bg-surface">
-        <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-3 py-2 sm:px-6 lg:px-8 xl:flex-row xl:items-start xl:justify-between">
-          <div role="group" aria-label={locale === "en" ? "Menu categories" : "أقسام المنيو"} className="flex min-w-0 flex-wrap items-center gap-1.5">
-            {[{ id: "all", name: t.allCategories, imageUrl: undefined, count: activeProducts.length }, ...activeCategories.map((category) => ({
-              id: category.id,
-              name: label(category.name),
-              imageUrl: category.imageUrl,
-              count: activeProducts.filter((product) => product.categoryId === category.id).length,
-            }))].map((category) => {
-              const selected = selectedCategory === category.id && activeFilterTab === "all";
-              return (
-                <button
-                  key={category.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => { setSelectedCategory(category.id); setActiveFilterTab("all"); }}
-                  className={`inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-text-primary hover:bg-surface-secondary"}`}
-                >
-                  {category.imageUrl && <Image src={category.imageUrl} alt="" width={20} height={20} unoptimized className="size-5 shrink-0 rounded object-cover" />}
-                  <span className="min-w-0 break-words text-start">{category.name}</span>
-                  <span className={`shrink-0 rounded px-1 text-[10px] tabular-nums ${selected ? "bg-black/15" : "bg-surface-secondary text-text-secondary"}`}>{category.count}</span>
-                </button>
-              );
-            })}
+        <div className="mx-auto grid max-w-7xl gap-2 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-6 lg:px-8">
+          <div className="relative min-w-0">
+            <select
+              aria-label={locale === "en" ? "Menu categories" : "أقسام المنيو"}
+              value={selectedCategory}
+              onChange={(event) => {
+                setSelectedCategory(event.target.value);
+                setActiveFilterTab("all");
+              }}
+              className="block min-h-11 w-full min-w-0 appearance-none truncate rounded-xl border border-border bg-surface-secondary py-2 ps-3 pe-9 text-sm font-bold text-text-primary focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <option value="all">{t.allCategories} ({activeProducts.length})</option>
+              {activeCategories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {label(category.name)} ({activeProducts.filter((product) => product.categoryId === category.id).length})
+                </option>
+              ))}
+            </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary" />
           </div>
 
-          <div role="group" aria-label={locale === "en" ? "Quick filters" : "فلاتر سريعة"} className="grid grid-cols-3 divide-x rtl:divide-x-reverse divide-border rounded-xl border border-border bg-surface-secondary p-0.5 text-xs font-bold xl:shrink-0 xl:divide-x-0">
+          <div role="group" aria-label={locale === "en" ? "Quick filters" : "فلاتر سريعة"} className="grid grid-cols-3 divide-x rtl:divide-x-reverse divide-border rounded-xl border border-border bg-surface-secondary p-0.5 text-xs font-bold sm:divide-x-0">
             {[
               { id: "bestseller" as const, name: t.bestSellers, Icon: Flame },
               { id: "offers" as const, name: t.offers, Icon: Tag },
@@ -336,7 +333,7 @@ export function MenuCatalog({
                     setActiveFilterTab(selected ? "all" : filter);
                     setSelectedCategory("all");
                   }}
-                  className={`flex min-h-9 min-w-0 items-center justify-center gap-1 rounded-[9px] px-1.5 py-1 text-center leading-tight sm:px-3 ${selected ? "bg-surface text-primary shadow-xs" : "text-text-secondary hover:text-text-primary"}`}
+                  className={`flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-[9px] px-1.5 py-1 text-center leading-tight sm:px-3 ${selected ? "bg-surface text-primary shadow-xs" : "text-text-secondary hover:text-text-primary"}`}
                 >
                   <Icon aria-hidden="true" className="size-3 shrink-0" />
                   <span>{name}</span>
@@ -348,7 +345,7 @@ export function MenuCatalog({
       </div>
 
       {/* 3. Product Cards Grid */}
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-4">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-2 sm:space-y-3">
         <div className="flex items-center justify-between text-xs text-text-muted">
           <span>
             {searchQuery
