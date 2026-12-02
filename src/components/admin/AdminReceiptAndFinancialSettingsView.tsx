@@ -662,7 +662,7 @@ export function AdminReceiptAndFinancialSettingsView({
                         className="rounded text-amber-600"
                       />
                       <span className="font-medium text-stone-800 dark:text-stone-200">
-                        إظهار رمز QR التشفيري المعتمد
+                        إظهار رمز QR لفتح المنيو
                       </span>
                     </label>
 
@@ -1708,48 +1708,14 @@ export function AdminReceiptAndFinancialSettingsView({
                 </div>
               </div>
 
-              {/* QR Code (ZATCA / Verification) */}
+              {/* Menu QR */}
               {settings.receipt.showQrCode && (
                 <div className="pt-1 pb-2 text-center space-y-1.5 flex flex-col items-center">
-                  <div className="p-2 border border-stone-800 rounded bg-white inline-block">
-                    <svg
-                      className="w-24 h-24 text-stone-900"
-                      viewBox="0 0 100 100"
-                      fill="currentColor"
-                    >
-                      {/* Authentic QR Visual Pattern */}
-                      <rect x="10" y="10" width="25" height="25" />
-                      <rect x="15" y="15" width="15" height="15" fill="#fff" />
-                      <rect x="19" y="19" width="7" height="7" />
-                      <rect x="65" y="10" width="25" height="25" />
-                      <rect x="70" y="15" width="15" height="15" fill="#fff" />
-                      <rect x="74" y="19" width="7" height="7" />
-                      <rect x="10" y="65" width="25" height="25" />
-                      <rect x="15" y="70" width="15" height="15" fill="#fff" />
-                      <rect x="19" y="74" width="7" height="7" />
-                      <rect x="42" y="15" width="6" height="6" />
-                      <rect x="50" y="25" width="6" height="6" />
-                      <rect x="42" y="35" width="6" height="6" />
-                      <rect x="25" y="45" width="6" height="6" />
-                      <rect x="35" y="45" width="6" height="6" />
-                      <rect x="45" y="45" width="10" height="10" />
-                      <rect x="65" y="45" width="6" height="6" />
-                      <rect x="75" y="45" width="6" height="6" />
-                      <rect x="42" y="65" width="6" height="6" />
-                      <rect x="52" y="65" width="6" height="6" />
-                      <rect x="65" y="65" width="6" height="6" />
-                      <rect x="75" y="65" width="6" height="6" />
-                      <rect x="52" y="75" width="6" height="6" />
-                      <rect x="65" y="75" width="6" height="6" />
-                      <rect x="42" y="82" width="6" height="6" />
-                      <rect x="62" y="82" width="6" height="6" />
-                      <rect x="75" y="82" width="6" height="6" />
-                    </svg>
-                  </div>
+                  <Image src="/api/menu-qr" alt="رمز QR لفتح المنيو" width={112} height={112} unoptimized />
                   <p className="text-[9px] text-stone-500 uppercase tracking-wider">
                     {previewLanguage === "en"
-                      ? "Scan to Verify Receipt"
-                      : "امسح الرمز للتحقق من الفاتورة"}
+                      ? "Scan to open the menu"
+                      : "امسح الرمز لفتح المنيو"}
                   </p>
                 </div>
               )}

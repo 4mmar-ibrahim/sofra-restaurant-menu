@@ -24,7 +24,7 @@ function persistTables(list: DiningTable[]) {
 /**
  * Retrieves all dining tables synchronized with live orders occupancy.
  */
-export async function getTables(): Promise<DiningTable[]> {
+async function getSavedTables(): Promise<DiningTable[]> {
   let baseList: DiningTable[] = [...inMemoryTables];
 
   if (typeof window !== "undefined") {
@@ -32,7 +32,7 @@ export async function getTables(): Promise<DiningTable[]> {
       const raw = localStorage.getItem(TABLES_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           baseList = parsed;
           inMemoryTables = parsed;
         }
@@ -42,8 +42,17 @@ export async function getTables(): Promise<DiningTable[]> {
     }
   }
 
-  const shared = await readSharedList<DiningTable>("restaurant_tables").catch(() => undefined);
-  if (shared) baseList = shared;
+  return (await readSharedList<DiningTable>("restaurant_tables")) ?? baseList;
+}
+
+export async function getOrderableTables() {
+  return (await getSavedTables())
+    .filter((table) => table.isActive)
+    .map(({ id, tableNumber, name }) => ({ id, tableNumber, name }));
+}
+
+export async function getTables(): Promise<DiningTable[]> {
+  const baseList = await getSavedTables();
 
   // Cross-reference with live orders to reflect real-time occupancy
   try {
@@ -87,8 +96,8 @@ export async function saveTable(
 
   // 1. Table Number Validation
   const cleanNumber = (data.tableNumber || "").trim().toUpperCase();
-  if (!cleanNumber) {
-    return { success: false, error: "رقم الطاولة مطلوب (مثال: T-01)." };
+  if (!cleanNumber || cleanNumber.length > 30) {
+    return { success: false, error: "اكتب رقم طاولة من 1 إلى 30 حرفًا (مثال: T-01)." };
   }
 
   // Check duplicate table number
@@ -112,7 +121,7 @@ export async function saveTable(
   const section = (data.section || "الصالة الرئيسية").trim();
 
   // Build target QR code URL
-  const qrTargetUrl = `${window.location.origin}/menu?table=${encodeURIComponent(cleanNumber)}`;
+  const qrTargetUrl = `${window.location.origin}/menu?${new URLSearchParams({ table: cleanNumber })}`;
 
   const finalizedTable: DiningTable = {
     id: data.id || `tbl-${Date.now()}`,

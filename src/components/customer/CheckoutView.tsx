@@ -21,12 +21,11 @@ import {
   ChevronRight,
   ArrowRight,
   MapPin,
-  Truck,
   CheckCircle2,
   RotateCcw,
 } from "lucide-react";
 import type { OrderType } from "@/types";
-import { useCart } from "@/lib/context/cart-context";
+import { TABLE_QR_SESSION_KEY, useCart } from "@/lib/context/cart-context";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,7 +33,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { initialSettings } from "@/data/defaults/settings";
-import { initialTables } from "@/data/defaults/tables";
+import { getOrderableTables } from "@/lib/services/table-service";
 import { getGeneralSettings } from "@/lib/services/settings-service";
 import type { SystemGeneralSettings } from "@/types/restaurant";
 import { createMockOrder } from "@/lib/services/order-service";
@@ -94,22 +93,44 @@ export function CheckoutView() {
   const isPhoneRequired = generalSettings.requireCustomerPhone ?? true;
   const isTableOrderingEnabled = generalSettings.enableTableOrdering ?? true;
 
-  // Auto-detect table from URL query (?table=T-04 or ?table=4)
   const tableParam = searchParams.get("table");
-  const initialTable = tableParam
-    ? tableParam.toUpperCase().startsWith("T-")
-      ? tableParam.toUpperCase()
-      : `T-${tableParam.padStart(2, "0")}`
-    : "";
-  const initialIsQr = Boolean(tableParam);
-
-  // Form State
+  const [tables, setTables] = useState<Awaited<ReturnType<typeof getOrderableTables>>>([]);
+  const [tableStatus, setTableStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [tableNumber, setTableNumber] = useState("");
+  const [qrTable, setQrTable] = useState("");
   const [address, setAddress] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
-  const [tableNumber, setTableNumber] = useState(initialTable);
-  const [isQrDetected] = useState(initialIsQr);
   const [orderNotes, setOrderNotes] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    let requestedTable = tableParam;
+    try {
+      requestedTable ??= sessionStorage.getItem(TABLE_QR_SESSION_KEY);
+    } catch {
+      // A direct link can still supply a table.
+    }
+
+    getOrderableTables().then((list) => {
+      if (!active) return;
+      const number = requestedTable?.trim().toUpperCase();
+      const matchedTable = list.find((table) => table.tableNumber === number)
+        ?? (/^\d{1,2}$/.test(number ?? "")
+          ? list.find((table) => table.tableNumber === `T-${number?.padStart(2, "0")}`)
+          : undefined);
+      setTables(list);
+      setTableNumber(matchedTable?.tableNumber ?? "");
+      setQrTable(matchedTable?.tableNumber ?? "");
+      setTableStatus("ready");
+    }).catch(() => {
+      if (active) setTableStatus("error");
+    });
+    return () => { active = false; };
+  }, [tableParam]);
+
+  const tableSelectionBlocked = orderType === "dine_in" && isTableOrderingEnabled
+    && (tableStatus !== "ready" || tables.length === 0);
 
   // Saved Profile Indicator State
   const [hasSavedProfile, setHasSavedProfile] = useState(false);
@@ -228,13 +249,9 @@ export function CheckoutView() {
     }
 
     if (orderType === "dine_in" && isTableOrderingEnabled) {
-      if (!tableNumber.trim()) {
+      if (!tables.some((table) => table.tableNumber === tableNumber)) {
         newErrors.tableNumber = locale === "en" ? "Please select your table number" : "يرجى تحديد رقم الطاولة لتقديم الطلب إليك";
       }
-    }
-
-    if (orderType === "delivery" && !address.trim()) {
-      newErrors.address = english ? "Enter your delivery address." : "اكتب عنوان التوصيل.";
     }
 
     setErrors(newErrors);
@@ -425,17 +442,16 @@ export function CheckoutView() {
               <CardContent className="p-4 sm:p-5 space-y-4">
                 <fieldset className="min-w-0">
                   <legend className="mb-3 text-base font-black text-text-primary">{english ? "How would you like your order?" : "طريقة استلام الطلب"}</legend>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     {([
                       { id: "dine_in", title: english ? "Dine in" : "داخل المطعم", Icon: Utensils },
-                      { id: "takeaway", title: english ? "Takeaway" : "تيك أواي", Icon: ShoppingBag },
-                      { id: "delivery", title: english ? "Delivery" : "دليفري", Icon: Truck },
+                      { id: "takeaway", title: english ? "Takeaway / Delivery" : "تيك أواي / دليفري", Icon: ShoppingBag },
                     ] as const).map(({ id, title, Icon }) => (
                       <label key={id} className="relative min-w-0 cursor-pointer">
                         <input type="radio" name="order-type" value={id} checked={orderType === id}
                           onChange={() => {
                             setOrderType(id);
-                            setErrors((previous) => ({ ...previous, address: "", tableNumber: "" }));
+                            setErrors((previous) => ({ ...previous, tableNumber: "" }));
                           }}
                           className="peer sr-only" />
                         <span className="flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-secondary p-2 text-center text-xs font-bold text-text-primary peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-primary sm:text-sm">
@@ -457,7 +473,7 @@ export function CheckoutView() {
                         <QrCode className="w-3.5 h-3.5 text-primary" />
                         <span>{t.tableNumber}:</span>
                       </label>
-                      {isQrDetected && (
+                      {qrTable && qrTable === tableNumber && (
                         <Badge variant="success" className="text-2xs py-0 gap-1">
                           <CheckCircle2 className="w-3 h-3" />
                           {locale === "en" ? "Detected via QR Code" : "تم التعرف عبر رمز QR"}
@@ -468,6 +484,7 @@ export function CheckoutView() {
                     <select
                       id="table-select"
                       value={tableNumber}
+                      disabled={tableSelectionBlocked}
                       aria-invalid={Boolean(errors.tableNumber)}
                       onChange={(event) => {
                         setTableNumber(event.target.value);
@@ -475,12 +492,16 @@ export function CheckoutView() {
                       }}
                       className="min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-text-primary focus-visible:outline-2 focus-visible:outline-primary"
                     >
-                      <option value="">{english ? "Select your table" : "اختار رقم الطاولة"}</option>
-                      {initialTable && !initialTables.some((table) => table.tableNumber === initialTable) && (
-                        <option value={initialTable}>{initialTable}</option>
-                      )}
-                      {initialTables.map((table) => (
-                        <option key={table.id} value={table.tableNumber}>{table.tableNumber}</option>
+                      <option value="">
+                        {tableStatus === "loading" ? (english ? "Loading tables…" : "جاري تحميل الطاولات…")
+                          : tableStatus === "error" ? (english ? "Could not load tables. Refresh to retry." : "تعذّر تحميل الطاولات. حدّث الصفحة للمحاولة.")
+                          : tables.length ? (english ? "Select your table" : "اختار رقم الطاولة")
+                          : (english ? "No active tables" : "لا توجد طاولات مفعّلة")}
+                      </option>
+                      {tables.map((table) => (
+                        <option key={table.id} value={table.tableNumber}>
+                          {table.name ? `${table.tableNumber} · ${table.name}` : table.tableNumber}
+                        </option>
                       ))}
                     </select>
 
@@ -493,12 +514,6 @@ export function CheckoutView() {
                   </div>
                 )}
 
-                {orderType === "takeaway" && generalSettings.address && (
-                  <p className="flex items-start gap-2 rounded-xl bg-surface-secondary p-3 text-sm text-text-secondary">
-                    <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-                    <span>{english ? "Pickup from" : "الاستلام من"} {generalSettings.address}</span>
-                  </p>
-                )}
               </CardContent>
             </Card>
 
@@ -612,20 +627,13 @@ export function CheckoutView() {
                     <div className="space-y-1.5 sm:col-span-2">
                       <label htmlFor="customer-address" className="flex items-center gap-1.5 text-sm font-bold text-text-primary">
                         <MapPin aria-hidden="true" className="size-4 text-primary" />
-                        {orderType === "delivery"
-                          ? (english ? "Delivery address" : "عنوان التوصيل")
-                          : (english ? "Address (optional)" : "العنوان (اختياري)")}
+                        {english ? "Delivery address (optional)" : "عنوان التوصيل (اختياري)"}
                       </label>
                       <Textarea id="customer-address" autoComplete="street-address" rows={2} maxLength={250}
-                        value={address} aria-invalid={Boolean(errors.address)}
-                        aria-describedby={errors.address ? "address-error" : undefined}
+                        value={address}
                         placeholder={english ? "Area, street and building number" : "المنطقة، الشارع ورقم العمارة"}
-                        onChange={(event) => {
-                          setAddress(event.target.value);
-                          setErrors((previous) => ({ ...previous, address: "" }));
-                        }}
-                        className={`text-base ${errors.address ? "border-danger" : ""}`} />
-                      {errors.address && <p id="address-error" className="text-sm text-danger">{errors.address}</p>}
+                        onChange={(event) => setAddress(event.target.value)}
+                        className="text-base" />
                     </div>
                   )}
 
@@ -823,7 +831,7 @@ export function CheckoutView() {
                 {/* Primary Confirm Order Button (Desktop) */}
                 <Button
                   type="submit"
-                  disabled={isSubmitting || !isRestaurantOpen}
+                  disabled={isSubmitting || !isRestaurantOpen || tableSelectionBlocked}
                   isLoading={isSubmitting}
                   size="lg"
                   className="hidden w-full lg:inline-flex py-4 rounded-xl font-bold text-base gap-2 shadow-sm bg-primary text-white hover:bg-primary-hover active:scale-[0.98] transition-all cursor-pointer"
@@ -851,7 +859,7 @@ export function CheckoutView() {
 
             <Button
               type="submit"
-              disabled={isSubmitting || !isRestaurantOpen}
+              disabled={isSubmitting || !isRestaurantOpen || tableSelectionBlocked}
               isLoading={isSubmitting}
               className="py-3 px-6 rounded-xl font-bold text-sm gap-2 shadow-sm bg-primary text-white hover:bg-primary-hover active:scale-[0.98]"
             >

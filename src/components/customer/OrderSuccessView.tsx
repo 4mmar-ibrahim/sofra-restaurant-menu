@@ -169,7 +169,7 @@ function OrderSuccessContent({ order }: { order: Order }) {
               <div className="flex items-center gap-2">
                 {order?.type && order.type !== "dine_in" ? (
                   <span className="font-bold text-text-primary">
-                    {order.type === "delivery" ? "دليفري" : "تيك أواي"}
+                    {order.type === "delivery" ? "دليفري" : "تيك أواي / دليفري"}
                   </span>
                 ) : (
                   <div className="flex items-center gap-2">

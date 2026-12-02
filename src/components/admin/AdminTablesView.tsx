@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useId } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   QrCode,
   Plus,
@@ -81,11 +82,15 @@ export function AdminTablesView() {
         setTables(list);
         setIsLoading(false);
       }
+    }).catch(() => {
+      if (!isMounted) return;
+      setIsLoading(false);
+      showToast({ title: "تعذّر تحميل الطاولات", description: "حدّث الصفحة للمحاولة مرة تانية.", type: "error" });
     });
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [showToast]);
 
   // Filtered Tables
   const filteredTables = useMemo(() => {
@@ -640,8 +645,24 @@ export function AdminTablesView() {
 
       {/* 5. QR CODE PREVIEW & PRINT MODAL */}
       {selectedQrTable && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="relative w-full max-w-md bg-surface border border-border rounded-3xl shadow-xl overflow-hidden my-6">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto print:backdrop-filter-none print:overflow-visible">
+          <style>{`
+            @media print {
+              body * { visibility: hidden !important; }
+              .table-print-card, .table-print-card * { visibility: visible !important; }
+              .table-print-card {
+                position: fixed;
+                top: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 75mm;
+                background: white !important;
+                box-shadow: none !important;
+              }
+              .table-print-card * { color: black !important; }
+            }
+          `}</style>
+          <div className="relative w-full max-w-md bg-surface border border-border rounded-3xl shadow-xl overflow-hidden my-6 print:overflow-visible">
             <div className="flex items-center justify-between p-4 border-b border-border bg-surface-secondary/40">
               <div className="flex items-center gap-2">
                 <QrCode className="w-4 h-4 text-primary" />
@@ -660,7 +681,7 @@ export function AdminTablesView() {
 
             <div className="p-6 text-center space-y-5">
               {/* Printable Table Stand Graphic */}
-              <div className="p-6 rounded-3xl bg-surface border-2 border-primary/30 shadow-md space-y-4 max-w-xs mx-auto text-center">
+              <div className="table-print-card p-6 rounded-3xl bg-surface border-2 border-primary/30 shadow-md space-y-4 max-w-xs mx-auto text-center">
                 <div className="space-y-1">
                   <span className="text-3xs font-extrabold uppercase tracking-widest text-primary block">
                     مطعم سفرة الأصالة
@@ -673,62 +694,21 @@ export function AdminTablesView() {
                   </span>
                 </div>
 
-                {/* Simulated High-Res SVG QR Code Matrix */}
-                <div className="w-44 h-44 mx-auto p-3 bg-white rounded-2xl shadow-inner border border-stone-200 flex flex-col items-center justify-center relative">
-                  <svg
-                    viewBox="0 0 100 100"
-                    className="w-full h-full text-stone-900"
-                    fill="currentColor"
-                  >
-                    {/* Corner Position Detection Patterns */}
-                    <rect x="5" y="5" width="26" height="26" rx="3" fill="#1c1917" />
-                    <rect x="9" y="9" width="18" height="18" rx="2" fill="#ffffff" />
-                    <rect x="13" y="13" width="10" height="10" rx="1.5" fill="#d97706" />
-
-                    <rect x="69" y="5" width="26" height="26" rx="3" fill="#1c1917" />
-                    <rect x="73" y="9" width="18" height="18" rx="2" fill="#ffffff" />
-                    <rect x="77" y="13" width="10" height="10" rx="1.5" fill="#d97706" />
-
-                    <rect x="5" y="69" width="26" height="26" rx="3" fill="#1c1917" />
-                    <rect x="9" y="73" width="18" height="18" rx="2" fill="#ffffff" />
-                    <rect x="13" y="77" width="10" height="10" rx="1.5" fill="#d97706" />
-
-                    {/* Matrix Cells */}
-                    <rect x="36" y="8" width="5" height="5" />
-                    <rect x="44" y="14" width="5" height="5" />
-                    <rect x="54" y="8" width="5" height="5" />
-                    <rect x="40" y="24" width="5" height="5" />
-                    <rect x="48" y="28" width="5" height="5" />
-                    <rect x="56" y="22" width="5" height="5" />
-                    <rect x="10" y="38" width="5" height="5" />
-                    <rect x="22" y="44" width="5" height="5" />
-                    <rect x="32" y="38" width="5" height="5" />
-                    <rect x="44" y="40" width="12" height="12" rx="3" fill="#d97706" />
-                    <rect x="60" y="38" width="5" height="5" />
-                    <rect x="72" y="44" width="5" height="5" />
-                    <rect x="84" y="38" width="5" height="5" />
-                    <rect x="10" y="54" width="5" height="5" />
-                    <rect x="22" y="58" width="5" height="5" />
-                    <rect x="34" y="52" width="5" height="5" />
-                    <rect x="62" y="54" width="5" height="5" />
-                    <rect x="74" y="58" width="5" height="5" />
-                    <rect x="86" y="52" width="5" height="5" />
-                    <rect x="36" y="72" width="5" height="5" />
-                    <rect x="46" y="78" width="5" height="5" />
-                    <rect x="56" y="72" width="5" height="5" />
-                    <rect x="40" y="86" width="5" height="5" />
-                    <rect x="52" y="88" width="5" height="5" />
-                    <rect x="64" y="82" width="5" height="5" />
-                    <rect x="78" y="86" width="5" height="5" />
-                  </svg>
-                </div>
+                <Image
+                  src={`/api/menu-qr?${new URLSearchParams({ table: selectedQrTable.tableNumber })}`}
+                  alt={`رمز المنيو للطاولة ${selectedQrTable.tableNumber}`}
+                  width={176}
+                  height={176}
+                  unoptimized
+                  className="mx-auto rounded-xl bg-white"
+                />
 
                 <div className="space-y-1">
                   <p className="text-2xs font-bold text-text-primary">
                     امسح الكود بكاميرا هاتفك المحمول
                   </p>
                   <p className="text-3xs text-text-muted">
-                    لتصفح المنيو والطلب والدفع المباشر من طاولتك
+                    لتصفح المنيو والطلب من طاولتك
                   </p>
                 </div>
               </div>
@@ -739,7 +719,7 @@ export function AdminTablesView() {
                   رابط المنيو الرقمي المجهز لهذه الطاولة:
                 </span>
                 <span className="text-2xs font-mono text-primary break-all block" dir="ltr">
-                  {selectedQrTable.qrCodeUrl}
+                  {new URL(`/menu?${new URLSearchParams({ table: selectedQrTable.tableNumber })}`, window.location.origin).href}
                 </span>
               </div>
 
@@ -748,7 +728,7 @@ export function AdminTablesView() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => handleCopyQrUrl(selectedQrTable.qrCodeUrl)}
+                  onClick={() => handleCopyQrUrl(new URL(`/menu?${new URLSearchParams({ table: selectedQrTable.tableNumber })}`, window.location.origin).href)}
                   className="text-xs gap-1.5"
                 >
                   {isCopiedQrUrl ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}

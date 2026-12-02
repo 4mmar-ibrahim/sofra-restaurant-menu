@@ -546,7 +546,7 @@ export function AdminOrderDetailsView({ initialOrder }: AdminOrderDetailsViewPro
                   ) : order.type === "takeaway" ? (
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-bold text-xs">
                       <ShoppingBag className="w-3.5 h-3.5" />
-                      <span>تيك أواي</span>
+                      <span>تيك أواي / دليفري</span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs">

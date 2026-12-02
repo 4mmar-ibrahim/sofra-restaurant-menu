@@ -363,7 +363,7 @@ export function AdminOrdersView() {
       case "takeaway":
         return {
           icon: <ShoppingBag className="w-3.5 h-3.5 text-amber-500" />,
-          label: "تيك أواي",
+          label: "تيك أواي / دليفري",
         };
       case "delivery":
         return {
@@ -475,7 +475,7 @@ export function AdminOrdersView() {
               >
                 <option value="all">كافة أنواع الطلبات</option>
                 <option value="dine_in">صالة / طاولات</option>
-                <option value="takeaway">تيك أواي</option>
+                <option value="takeaway">تيك أواي / دليفري</option>
                 <option value="delivery">دليفري</option>
               </select>
             </div>
@@ -528,7 +528,7 @@ export function AdminOrdersView() {
               )}
               {typeFilter !== "all" && (
                 <span className="px-2 py-0.5 rounded-md bg-surface-secondary text-text-primary font-bold">
-                  النوع: {typeFilter === "dine_in" ? "صالة" : typeFilter === "takeaway" ? "تيك أواي" : "دليفري"}
+                  النوع: {typeFilter === "dine_in" ? "صالة" : typeFilter === "takeaway" ? "تيك أواي / دليفري" : "دليفري"}
                 </span>
               )}
               {dateFilter !== "all" && (
@@ -1014,7 +1014,7 @@ export function AdminOrdersView() {
                   {selectedOrder.type === "dine_in"
                     ? `صالة (طاولة ${selectedOrder.tableNumber || "01"})`
                     : selectedOrder.type === "takeaway"
-                    ? "تيك أواي"
+                    ? "تيك أواي / دليفري"
                     : "دليفري"}
                 </span>
               </div>

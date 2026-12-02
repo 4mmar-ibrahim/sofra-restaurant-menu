@@ -350,8 +350,8 @@ function DigitalReceiptViewContent({
                 نوع الخدمة (Service):
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100">
-                {order.type === "takeaway" ? (
-                  "استلام سفري (Takeaway)"
+                {order.type !== "dine_in" ? (
+                  order.type === "delivery" ? "دليفري" : "تيك أواي / دليفري"
                 ) : (
                   <>
                     محلي (Dine-in){receiptSettings.showTableNumber && order.tableNumber ? ` - طاولة ${order.tableNumber}` : ""}
