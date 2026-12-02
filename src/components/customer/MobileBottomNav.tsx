@@ -22,12 +22,13 @@ import { useTranslation } from "@/lib/i18n";
 import { Drawer } from "@/components/ui/drawer";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getSessionOrders, getOrderStatusBadge } from "@/lib/services/order-service";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getTelephoneHref } from "@/lib/utils";
 import { usePublicRestaurant } from "@/lib/context/public-settings";
 import type { Order } from "@/types";
 
 export function MobileBottomNav() {
   const restaurant = usePublicRestaurant();
+  const hotline = getTelephoneHref(restaurant.contact.phone);
   const pathname = usePathname();
   const { totalItems } = useCart();
   const { t, locale, toggleLocale } = useTranslation();
@@ -302,8 +303,8 @@ export function MobileBottomNav() {
           </button>
 
           {/* Hotline Quick Call */}
-          <a
-            href={`tel:${restaurant.contact.phone}`}
+          {hotline && (<a
+            href={hotline}
             className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-border bg-surface hover:bg-surface-secondary transition-colors text-start"
           >
             <div className="flex items-center gap-3">
@@ -320,7 +321,7 @@ export function MobileBottomNav() {
               </div>
             </div>
             <ChevronRight className={`w-4 h-4 text-text-muted ${locale === "ar" ? "rotate-180" : ""}`} />
-          </a>
+          </a>)}
 
           {/* About Us */}
           <Link

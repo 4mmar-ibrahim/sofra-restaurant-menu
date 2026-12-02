@@ -32,10 +32,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { initialSettings } from "@/data/defaults/settings";
 import { getOrderableTables } from "@/lib/services/table-service";
-import { getGeneralSettings } from "@/lib/services/settings-service";
-import type { SystemGeneralSettings } from "@/types/restaurant";
+import { usePublicFinancial, usePublicSettings } from "@/lib/context/public-settings";
 import { createMockOrder } from "@/lib/services/order-service";
 import { recordPromotionUsage } from "@/lib/services/discount-engine";
 import { formatCurrency } from "@/lib/utils";
@@ -54,7 +52,15 @@ export function CheckoutView() {
   const searchParams = useSearchParams();
   const { t, locale } = useTranslation();
   const english = locale === "en";
-  const [orderType, setOrderType] = useState<OrderType>("dine_in");
+  const generalSettings = usePublicSettings();
+  const financialSettings = usePublicFinancial();
+  const { enableDineIn, enableTakeaway, enableDelivery } = generalSettings.orderingSettings;
+  const enableOffPremise = enableTakeaway || enableDelivery;
+  const [selectedType, setOrderType] = useState<"dine_in" | "takeaway">("dine_in");
+  const [address, setAddress] = useState("");
+  const isDineIn = enableDineIn && (selectedType === "dine_in" || !enableOffPremise);
+  const orderType: OrderType = isDineIn ? "dine_in"
+    : enableDelivery && (!enableTakeaway || Boolean(address.trim())) ? "delivery" : "takeaway";
   const {
     items,
     totalItems,
@@ -72,23 +78,10 @@ export function CheckoutView() {
   const label = useMenuLabels(locale, items.map(({ item }) => item.name));
   const { showToast } = useToast();
 
-  // Dynamic Settings from settings-service
-  const [generalSettings, setGeneralSettings] = useState<SystemGeneralSettings>(initialSettings.general);
-
-  useEffect(() => {
-    let isMounted = true;
-    getGeneralSettings().then((res) => {
-      if (isMounted) setGeneralSettings(res);
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
   const isTemporarilyClosed = Boolean(generalSettings.operatingHours?.isTemporarilyClosed);
   const isAcceptingOrders = generalSettings.orderingSettings?.isAcceptingOrders ?? true;
   const isRestaurantOpen =
-    Boolean(generalSettings.operatingHours?.isOpen) && !isTemporarilyClosed && isAcceptingOrders;
+    Boolean(generalSettings.operatingHours?.isOpen) && !isTemporarilyClosed && isAcceptingOrders && (enableDineIn || enableOffPremise);
   const minOrderValue = generalSettings.orderingSettings?.minOrderValue ?? 0;
   const isPhoneRequired = generalSettings.requireCustomerPhone ?? true;
   const isTableOrderingEnabled = generalSettings.enableTableOrdering ?? true;
@@ -98,7 +91,6 @@ export function CheckoutView() {
   const [tableStatus, setTableStatus] = useState<"loading" | "ready" | "error">("loading");
   const [tableNumber, setTableNumber] = useState("");
   const [qrTable, setQrTable] = useState("");
-  const [address, setAddress] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [orderNotes, setOrderNotes] = useState("");
@@ -254,6 +246,10 @@ export function CheckoutView() {
       }
     }
 
+    if (orderType === "delivery" && !address.trim()) {
+      newErrors.address = english ? "Enter the delivery address." : "اكتب عنوان التوصيل.";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -335,7 +331,7 @@ export function CheckoutView() {
         type: orderType,
         tableNumber: orderType === "dine_in" ? tableNumber : undefined,
         notes: [
-          orderType !== "dine_in" && address.trim() ? `العنوان: ${address.trim()}` : "",
+          orderType === "delivery" && address.trim() ? `العنوان: ${address.trim()}` : "",
           orderNotes.trim(),
         ].filter(Boolean).join("\n") || undefined,
         items,
@@ -344,7 +340,7 @@ export function CheckoutView() {
         serviceFee,
         tax,
         total,
-      });
+      }, financialSettings);
 
       // Record coupon usage if applied
       if (appliedCoupon?.code) {
@@ -445,10 +441,12 @@ export function CheckoutView() {
                   <div className="grid grid-cols-2 gap-2">
                     {([
                       { id: "dine_in", title: english ? "Dine in" : "داخل المطعم", Icon: Utensils },
-                      { id: "takeaway", title: english ? "Takeaway / Delivery" : "تيك أواي / دليفري", Icon: ShoppingBag },
-                    ] as const).map(({ id, title, Icon }) => (
+                      { id: "takeaway", title: enableTakeaway && enableDelivery
+                        ? (english ? "Takeaway / Delivery" : "تيك أواي / دليفري")
+                        : enableTakeaway ? (english ? "Takeaway" : "تيك أواي") : (english ? "Delivery" : "دليفري"), Icon: ShoppingBag },
+                    ] as const).filter(({ id }) => id === "dine_in" ? enableDineIn : enableOffPremise).map(({ id, title, Icon }) => (
                       <label key={id} className="relative min-w-0 cursor-pointer">
-                        <input type="radio" name="order-type" value={id} checked={orderType === id}
+                        <input type="radio" name="order-type" value={id} checked={isDineIn ? id === "dine_in" : id === "takeaway"}
                           onChange={() => {
                             setOrderType(id);
                             setErrors((previous) => ({ ...previous, tableNumber: "" }));
@@ -623,17 +621,25 @@ export function CheckoutView() {
                     )}
                   </div>
 
-                  {orderType !== "dine_in" && (
+                  {!isDineIn && enableDelivery && (
                     <div className="space-y-1.5 sm:col-span-2">
                       <label htmlFor="customer-address" className="flex items-center gap-1.5 text-sm font-bold text-text-primary">
                         <MapPin aria-hidden="true" className="size-4 text-primary" />
-                        {english ? "Delivery address (optional)" : "عنوان التوصيل (اختياري)"}
+                        {enableTakeaway
+                          ? (english ? "Delivery address (optional)" : "عنوان التوصيل (اختياري)")
+                          : (english ? "Delivery address" : "عنوان التوصيل")}
                       </label>
                       <Textarea id="customer-address" autoComplete="street-address" rows={2} maxLength={250}
                         value={address}
+                        aria-invalid={Boolean(errors.address)}
+                        aria-describedby={errors.address ? "address-error" : undefined}
                         placeholder={english ? "Area, street and building number" : "المنطقة، الشارع ورقم العمارة"}
-                        onChange={(event) => setAddress(event.target.value)}
+                        onChange={(event) => {
+                          setAddress(event.target.value);
+                          setErrors((previous) => ({ ...previous, address: "" }));
+                        }}
                         className="text-base" />
+                      {errors.address && <p id="address-error" className="text-sm text-danger">{errors.address}</p>}
                     </div>
                   )}
 

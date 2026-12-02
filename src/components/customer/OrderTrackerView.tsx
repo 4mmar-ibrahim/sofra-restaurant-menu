@@ -23,12 +23,11 @@ import {
 import { OrderLookup } from "./OrderLookup";
 import type { Order, OrderStatus } from "@/types";
 import { getOrderByNumber, getLastPlacedOrder } from "@/lib/services/order-service";
-import { usePublicRestaurant } from "@/lib/context/public-settings";
-import { initialSettings } from "@/data/defaults/settings";
+import { usePublicRestaurant, usePublicSettings } from "@/lib/context/public-settings";
 import { useToast } from "@/components/ui/toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, getTelephoneHref } from "@/lib/utils";
 
 interface OrderTrackerViewProps {
   initialOrder: Order;
@@ -111,6 +110,8 @@ function OrderTrackerViewContent({
   orderNumber,
 }: OrderTrackerViewProps) {
   const restaurant = usePublicRestaurant();
+  const { tagline } = usePublicSettings();
+  const hotline = getTelephoneHref(restaurant.contact.phone);
   const { showToast } = useToast();
 
   const [order, setOrder] = useState<Order>(initialOrder);
@@ -251,7 +252,7 @@ function OrderTrackerViewContent({
               {restaurant.name.ar}
             </span>
             <span className="text-2xs text-text-muted">
-              {initialSettings.general.tagline.ar}
+              {tagline.ar}
             </span>
           </div>
         </div>
@@ -283,13 +284,13 @@ function OrderTrackerViewContent({
                 </div>
 
                 <div className="pt-3 border-t border-danger/20 flex flex-wrap items-center gap-3">
-                  <a
-                    href={`tel:${restaurant.contact.phone}`}
+                  {hotline && (<a
+                    href={hotline}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-danger text-white text-xs font-bold hover:bg-danger/90 transition-colors shadow-2xs"
                   >
                     <Phone className="w-3.5 h-3.5" />
                     <span>الاتصال بالمطعم ({restaurant.contact.phone})</span>
-                  </a>
+                  </a>)}
 
                   <Link
                     href="/menu"

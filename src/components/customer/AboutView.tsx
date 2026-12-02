@@ -271,13 +271,13 @@ export function AboutView() {
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-3.5 rounded-xl bg-surface border border-border">
+            {restaurant.contact.phone && (<div className="flex items-start gap-3 p-3.5 rounded-xl bg-surface border border-border">
               <Phone className="w-4 h-4 text-primary shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold text-text-primary block">الحجوزات والاستفسارات:</span>
                 <span className="text-text-secondary font-mono" dir="ltr">{restaurant.contact.phone}</span>
               </div>
-            </div>
+            </div>)}
           </div>
         </CardContent>
       </Card>

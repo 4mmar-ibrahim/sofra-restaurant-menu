@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft, Clock, MapPin, Phone, UtensilsCrossed } from "lucide-react";
+import { getTelephoneHref } from "@/lib/utils";
 import { usePublicRestaurant } from "@/lib/context/public-settings";
 import { CUSTOMER_NAV_LINKS } from "@/lib/constants/navigation";
 
@@ -15,6 +16,7 @@ const footerLinkClass =
 
 export function CustomerFooter() {
   const restaurant = usePublicRestaurant();
+  const hotline = getTelephoneHref(restaurant.contact.phone);
   const { name, description, contact } = restaurant;
   const siteLinks = CUSTOMER_NAV_LINKS.filter(({ href }) => href !== "/cart");
 
@@ -41,10 +43,10 @@ export function CustomerFooter() {
                 <span>{contact.address}</span>
               </li>
             )}
-            {contact.phone && (
+            {hotline && (
               <li className="flex items-center gap-2.5">
                 <Phone aria-hidden="true" className="size-4 shrink-0 text-[#ffd28e]" />
-                <a dir="ltr" href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`} className={footerLinkClass}>
+                <a dir="ltr" href={hotline} className={footerLinkClass}>
                   {contact.phone}
                 </a>
               </li>

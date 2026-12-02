@@ -25,7 +25,16 @@ function CaptureTableQr() {
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
-    useCartStore.getState().syncPromotions();
+    function refreshPromotions() {
+      if (document.visibilityState === "visible") void useCartStore.getState().syncPromotions();
+    }
+    refreshPromotions();
+    window.addEventListener("focus", refreshPromotions);
+    document.addEventListener("visibilitychange", refreshPromotions);
+    return () => {
+      window.removeEventListener("focus", refreshPromotions);
+      document.removeEventListener("visibilitychange", refreshPromotions);
+    };
   }, []);
 
   return (

@@ -22,7 +22,6 @@ import { OrderLookup } from "./OrderLookup";
 import type { Order } from "@/types";
 import { getOrderByNumber, getLastPlacedOrder } from "@/lib/services/order-service";
 import { usePublicFinancial, usePublicRestaurant } from "@/lib/context/public-settings";
-import { initialSettings } from "@/data/defaults/settings";
 import { getEffectiveFinancialSnapshot } from "@/lib/services/pricing-engine";
 import { useToast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
@@ -49,7 +48,7 @@ function DigitalReceiptViewContent({
   const { showToast } = useToast();
   const [order, setOrder] = useState<Order>(initialOrder);
   const [copiedLink, setCopiedLink] = useState(false);
-  const { receipt: receiptSettings } = usePublicFinancial();
+  const { receipt: receiptSettings, taxes, localization } = usePublicFinancial();
   const receiptLogo = receiptSettings.logoUrl?.startsWith("data:image/") ? receiptSettings.logoUrl : restaurant.branding.logoUrl;
   const [paperOverride, setPaperWidth] = useState<"80mm" | "58mm">();
   const paperWidth = paperOverride ?? receiptSettings.paperWidth;
@@ -57,10 +56,10 @@ function DigitalReceiptViewContent({
   // Immutable financial snapshot (preserves historical numbers accurately)
   const financialSnapshot = useMemo(() => {
     return getEffectiveFinancialSnapshot(order, {
-      taxRate: initialSettings.general.taxRate || 14,
-      currency: initialSettings.general.currency || "EGP",
+      taxRate: taxes.rate,
+      currency: localization.currencyCode,
     });
-  }, [order]);
+  }, [order, taxes.rate, localization.currencyCode]);
 
   // Client-side hydration lookup & live sync for dynamically placed orders
   useEffect(() => {
@@ -300,10 +299,10 @@ function DigitalReceiptViewContent({
                 <MapPin className="w-3 h-3 text-amber-600/80 shrink-0" />
                 {restaurant.contact.address}
               </span>
-              <span className="inline-flex items-center gap-1 font-mono">
+              {restaurant.contact.phone && (<span className="inline-flex items-center gap-1 font-mono">
                 <Phone className="w-3 h-3 text-amber-600/80 shrink-0" />
                 {restaurant.contact.phone}
-              </span>
+              </span>)}
             </div>
 
             {receiptSettings.headerText && <p>{receiptSettings.headerText}</p>}

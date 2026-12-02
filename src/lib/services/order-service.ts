@@ -303,12 +303,14 @@ export function getLastPlacedOrder(): Order | undefined {
 /**
  * Creates a mock order, prepends to mock store and saves to localStorage.
  */
-export async function createMockOrder(payload: CreateOrderPayload): Promise<Order> {
+export async function createMockOrder(
+  payload: CreateOrderPayload,
+  settings = getFinancialAndReceiptSettings(),
+): Promise<Order> {
   const uniqueId = payload.id ?? `ord-${crypto.randomUUID()}`;
   const orderNumber = payload.orderNumber ?? `ORD-${uniqueId.slice(4).replaceAll("-", "").slice(0, 12).toUpperCase()}`;
   const now = new Date().toISOString();
 
-  const settings = getFinancialAndReceiptSettings();
   const financials = calculateOrderFinancials({
     subtotal: payload.subtotal,
     discountTotal: payload.discount || 0,

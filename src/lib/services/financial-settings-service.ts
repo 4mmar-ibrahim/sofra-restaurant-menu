@@ -237,10 +237,6 @@ export async function saveFinancialAndReceiptSettings(
     initialSettings.general.restaurantName = merged.receipt.restaurantName;
     initialRestaurant.name = merged.receipt.restaurantName;
   }
-  if (merged.receipt.phone) {
-    initialSettings.general.phone = merged.receipt.phone;
-    initialRestaurant.contact.phone = merged.receipt.phone;
-  }
   if (merged.receipt.address?.ar) {
     initialSettings.general.address = merged.receipt.address.ar;
   }

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { initialRestaurant } from "@/data/defaults/restaurant";
 import { initialSettings } from "@/data/defaults/settings";
+import { readStorefrontSettings } from "@/lib/supabase/storefront-settings";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { getGeneralSettings } from "@/lib/services/settings-service";
 import { getThemeCssVariables, loadSavedThemeConfig, type SavedThemeConfig } from "@/lib/services/theme-service";
@@ -24,35 +25,48 @@ export function PublicSettingsProvider({ children, initial }: {
   useEffect(() => {
     let active = true;
     let version = 0;
-    function refresh(event?: Event) {
+    async function refresh() {
       const request = ++version;
-      const current = (event as CustomEvent<SystemGeneralSettings> | undefined)?.detail;
-      if (current?.restaurantName) {
-        setSettings(current);
-      } else {
-        void getGeneralSettings().then((saved) => {
-          if (active && version === request) setSettings(saved);
-        }).catch(() => {});
+      try {
+        const saved = isSupabaseConfigured()
+          ? await readStorefrontSettings()
+          : await Promise.all([getGeneralSettings(), loadSavedThemeConfig(), loadFinancialAndReceiptSettings()])
+              .then(([general, theme, financial]) => ({ general, theme, financial }));
+        if (!active || request !== version || !saved) return;
+        setSettings(saved.general);
+        setTheme(saved.theme);
+        setFinancial(saved.financial);
+      } catch {
+        // Keep the last successfully loaded settings.
       }
     }
-    function refreshFinancial() {
-      void loadFinancialAndReceiptSettings().then((saved) => { if (active) setFinancial(saved); });
+    function onStorage(event: StorageEvent) {
+      if (event.key === null || event.key === "sofra_general_settings_v2"
+        || event.key === "sofra_restaurant_active_theme_v2"
+        || event.key === "sofra_receipt_financial_settings_v2") void refresh();
     }
-    function refreshTheme() {
-      void loadSavedThemeConfig().then((saved) => { if (active) setTheme(saved); });
+    function refreshWhenVisible() {
+      if (document.visibilityState === "visible") void refresh();
     }
-    refreshFinancial();
-    if (!isSupabaseConfigured()) { refresh(); refreshTheme(); }
-    window.addEventListener("focus", refreshFinancial);
-    window.addEventListener("focus", refreshTheme);
-    window.addEventListener("sofra-branding-updated", refresh);
+    if (!isSupabaseConfigured()) void refresh();
+    const timer = window.setInterval(refreshWhenVisible, 30_000);
     window.addEventListener("focus", refresh);
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("sofra-branding-updated", refresh);
+    window.addEventListener("sofra-financial-settings-updated", refreshFinancial);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    function refreshFinancial(event: Event) {
+      const saved = (event as CustomEvent<typeof DEFAULT_COMPREHENSIVE_SETTINGS>).detail;
+      if (saved) setFinancial(saved);
+    }
     return () => {
       active = false;
-      window.removeEventListener("sofra-branding-updated", refresh);
+      window.clearInterval(timer);
       window.removeEventListener("focus", refresh);
-      window.removeEventListener("focus", refreshFinancial);
-      window.removeEventListener("focus", refreshTheme);
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("sofra-branding-updated", refresh);
+      window.removeEventListener("sofra-financial-settings-updated", refreshFinancial);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, []);
 

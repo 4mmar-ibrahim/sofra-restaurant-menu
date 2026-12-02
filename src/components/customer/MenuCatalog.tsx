@@ -125,28 +125,42 @@ export function MenuCatalog({
 
   const [catalogStatus, setCatalogStatus] = React.useState<"loading" | "ready" | "error">("loading");
 
-  // Load active promotions, settings and client-side updated products/categories
   React.useEffect(() => {
     let isMounted = true;
-    getPromotions().then((list) => {
-      if (isMounted) {
-        const now = new Date();
-        const active = list.filter((p) => p.isActive && new Date(p.endDate) >= now);
-        setActivePromos(active);
-      }
-    });
-    Promise.all([getActiveCategories(), getCustomerMenuProducts()]).then(([cats, prods]) => {
-      if (isMounted) {
+    let request = 0;
+    let hasLoaded = false;
+
+    async function refreshCatalog() {
+      if (document.visibilityState === "hidden") return;
+      const version = ++request;
+      try {
+        const [cats, prods, promos] = await Promise.all([
+          getActiveCategories(), getCustomerMenuProducts(), getPromotions(),
+        ]);
+        if (!isMounted || version !== request) return;
         const activeIds = new Set(cats.map((category) => category.id));
         setActiveProducts(prods.filter((product) => activeIds.has(product.categoryId)));
         setActiveCategories(cats);
+        setSelectedCategory((selected) => activeIds.has(selected) ? selected : "all");
+        const now = new Date();
+        setActivePromos(promos.filter((promotion) => promotion.isActive && new Date(promotion.endDate) >= now));
         setCatalogStatus("ready");
+        hasLoaded = true;
+      } catch {
+        if (isMounted && version === request && !hasLoaded) setCatalogStatus("error");
       }
-    }).catch(() => {
-      if (isMounted) setCatalogStatus("error");
-    });
+    }
+
+    void refreshCatalog();
+    const timer = window.setInterval(refreshCatalog, 30_000);
+    const events = ["focus", "sofra-products-updated", "sofra-categories-updated"];
+    events.forEach((event) => window.addEventListener(event, refreshCatalog));
+    document.addEventListener("visibilitychange", refreshCatalog);
     return () => {
       isMounted = false;
+      window.clearInterval(timer);
+      events.forEach((event) => window.removeEventListener(event, refreshCatalog));
+      document.removeEventListener("visibilitychange", refreshCatalog);
     };
   }, []);
 

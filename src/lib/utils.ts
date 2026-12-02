@@ -9,6 +9,13 @@ export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
+export function getTelephoneHref(phone?: string): string | undefined {
+  const number = phone?.trim().replace(/[٠-٩۰-۹]/g, (digit) =>
+    String(digit.charCodeAt(0) - (digit <= "٩" ? 0x660 : 0x6f0))
+  ).replace(/[^+\d]/g, "");
+  return number && /^\+?\d+$/.test(number) ? `tel:${number}` : undefined;
+}
+
 /**
  * Formats numbers into currency string according to Egyptian Pound standard.
  * Automatically adapts between "ج.م" and "EGP" based on active locale.

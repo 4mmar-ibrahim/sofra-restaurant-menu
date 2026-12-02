@@ -4,6 +4,8 @@ import { translateArabicToEnglish } from "@/lib/services/auto-translate";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { getGeneralSettings } from "@/lib/services/settings-service";
 import {
   Printer,
   Globe,
@@ -63,12 +65,15 @@ export function AdminReceiptAndFinancialSettingsView({
     useState<ComprehensiveReceiptAndFinancialSettings>(DEFAULT_COMPREHENSIVE_SETTINGS);
   const [isSaving, setIsSaving] = useState(false);
 
+  const [restaurantPhone, setRestaurantPhone] = useState("");
+
   // Preview Specific Overrides
   const [previewWidth, setPreviewWidth] = useState<"80mm" | "58mm">("80mm");
   const [previewLanguage, setPreviewLanguage] = useState<"ar" | "en">("ar");
 
   // Load from local storage asynchronously (React 19 compliant)
   useEffect(() => {
+    void getGeneralSettings().then((general) => setRestaurantPhone(general.phone));
     loadFinancialAndReceiptSettings().then((loaded) => {
       setSettings(loaded);
       setInitialSettings(loaded);
@@ -499,23 +504,11 @@ export function AdminReceiptAndFinancialSettingsView({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="block font-semibold text-stone-700 dark:text-stone-300">
-                      هاتف الفاتورة وخدمة العملاء
-                    </label>
-                    <input
-                      type="text"
-                      value={settings.receipt.phone || ""}
-                      onChange={(e) =>
-                        setSettings({
-                          ...settings,
-                          receipt: {
-                            ...settings.receipt,
-                            phone: e.target.value,
-                          },
-                        })
-                      }
-                      className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 font-mono text-left"
-                    />
+                    <p className="font-semibold text-stone-700 dark:text-stone-300">هاتف المطعم على الفاتورة</p>
+                    {restaurantPhone && <p dir="ltr" className="text-right font-mono">{restaurantPhone}</p>}
+                    <Link href="/admin/settings/general" className="inline-block py-2 text-primary underline">
+                      تعديل رقم الهاتف من الإعدادات العامة
+                    </Link>
                   </div>
                 </div>
 
@@ -1553,7 +1546,7 @@ export function AdminReceiptAndFinancialSettingsView({
 
                 <p className="text-[11px] text-stone-700">
                   {previewLanguage === "en" ? "Phone: " : "هاتف: "}
-                  {settings.receipt.phone}
+                  {restaurantPhone}
                 </p>
 
                 {/* Tax Registration Number */}

@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   MessageSquare,
 } from "lucide-react";
+import { getTelephoneHref } from "@/lib/utils";
 import { usePublicRestaurant } from "@/lib/context/public-settings";
 import { useToast } from "@/components/ui/toast";
 import { Card, CardContent } from "@/components/ui/card";
@@ -26,6 +27,7 @@ import { Badge } from "@/components/ui/badge";
 
 export function ContactView() {
   const restaurant = usePublicRestaurant();
+  const hotline = getTelephoneHref(restaurant.contact.phone);
   const { showToast } = useToast();
 
   const [name, setName] = useState("");
@@ -37,7 +39,7 @@ export function ContactView() {
   const [isSuccess, setIsSuccess] = useState(false);
 
   // Clean phone for WhatsApp link
-  const rawWhatsapp = restaurant.contact.whatsapp;
+  const rawWhatsapp = restaurant.contact.whatsapp ?? "";
   const cleanWhatsapp = rawWhatsapp.replace(/\D/g, "");
   const whatsappUrl = `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
     "السلام عليكم، أود الاستفسار بخصوص مطعم سفرة الأصالة"
@@ -113,8 +115,8 @@ export function ContactView() {
       {/* Top 3 Direct Contact Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Phone */}
-        <a
-          href={`tel:${restaurant.contact.phone}`}
+        {hotline && (<a
+          href={hotline}
           className="p-5 rounded-2xl bg-surface border border-border hover:border-primary/50 hover:shadow-xs transition-all group flex flex-col justify-between"
         >
           <div className="flex items-center justify-between pb-3">
@@ -132,10 +134,10 @@ export function ContactView() {
               {restaurant.contact.phone}
             </span>
           </div>
-        </a>
+        </a>)}
 
         {/* WhatsApp */}
-        <a
+        {cleanWhatsapp && (<a
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -156,7 +158,7 @@ export function ContactView() {
               {restaurant.contact.whatsapp}
             </span>
           </div>
-        </a>
+        </a>)}
 
         {/* Email */}
         {restaurant.contact.email && (
