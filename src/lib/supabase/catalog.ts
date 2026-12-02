@@ -14,7 +14,11 @@ export async function readCatalog(table: "categories" | "products") {
   const { data, error } = await client.from(table).select("*");
   if (error) throw new Error("تعذّر تحميل بيانات المنيو.");
   return data.map((row) => {
-    if (row.menu_data) return row.menu_data;
+    if (row.menu_data) {
+      return table === "products"
+        ? { ...row.menu_data, isAvailable: row.is_available ?? row.menu_data.isAvailable ?? true }
+        : row.menu_data;
+    }
     const common = {
       id: row.id,
       name: { ar: row.name_ar, en: row.name_en },

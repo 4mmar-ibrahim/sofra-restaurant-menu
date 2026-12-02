@@ -48,7 +48,7 @@ export async function POST(req: Request) {
       description_en: body.descriptionEn || null,
       base_price: Number(body.basePrice),
       image_url: body.imageUrl || null,
-      is_available: body.isAvailable ?? true,
+      is_available: true,
       is_featured: body.isFeatured ?? false,
       preparation_time_minutes: Number(body.preparationTimeMinutes || 15),
       calories: body.calories ? Number(body.calories) : null,

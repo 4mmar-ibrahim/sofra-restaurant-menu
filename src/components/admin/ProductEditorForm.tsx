@@ -11,7 +11,6 @@ import {
   Trash2,
   Image as ImageIcon,
   CheckCircle2,
-  Clock,
   Flame,
   Star,
   Sparkles,
@@ -154,12 +153,6 @@ export function ProductEditorForm({
     initialProduct?.isBestSeller ?? false
   );
   const [isNew, setIsNew] = useState<boolean>(initialProduct?.isNew ?? false);
-  const [prepTimeMinutes, setPrepTimeMinutes] = useState<number | string>(
-    initialProduct?.prepTimeMinutes ?? 20
-  );
-  const [calories, setCalories] = useState<number | string>(
-    initialProduct?.calories ?? 450
-  );
   const [allergens, setAllergens] = useState<string[]>(
     initialProduct?.allergens || []
   );
@@ -405,13 +398,11 @@ export function ProductEditorForm({
         galleryImages: galleryImages.filter((img) => img.trim().length > 0),
         variants: translatedVariants.length > 0 ? translatedVariants : undefined,
         modifiers: translatedModifiers.length > 0 ? translatedModifiers : undefined,
-        isAvailable,
+        isAvailable: isEditing ? isAvailable : true,
         isVisible,
         isFeatured,
         isBestSeller,
         isNew,
-        prepTimeMinutes: prepTimeMinutes !== "" ? Number(prepTimeMinutes) : 20,
-        calories: calories !== "" ? Number(calories) : undefined,
         allergens: allergens.length > 0 ? allergens : undefined,
         orderIndex: initialProduct?.orderIndex || 1,
       };
@@ -739,13 +730,13 @@ export function ProductEditorForm({
             <CardHeader className="p-5 border-b border-border">
               <CardTitle className="text-sm font-bold text-text-primary flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-primary" />
-                <span>إعدادات التوافر، الظهور، والسعرات</span>
+                <span>إعدادات التوفر والظهور</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="p-5 sm:p-6 space-y-4 text-xs text-right">
               {/* Toggles Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-secondary/70 border border-border cursor-pointer">
+                {isEditing && <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-secondary/70 border border-border cursor-pointer">
                   <input
                     type="checkbox"
                     checked={isAvailable}
@@ -756,7 +747,7 @@ export function ProductEditorForm({
                     <span className="font-bold text-text-primary block">متوفر للطلب المباشر</span>
                     <span className="text-2xs text-text-muted">إذا تم إلغاؤه يظهر الصنف كـ &quot;نفد من المخزون&quot;</span>
                   </div>
-                </label>
+                </label>}
 
                 <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-secondary/70 border border-border cursor-pointer">
                   <input
@@ -818,41 +809,6 @@ export function ProductEditorForm({
                     <span className="text-2xs text-text-muted">إظهار شارة جديد لجذب انتباه الزبائن</span>
                   </div>
                 </label>
-              </div>
-
-              {/* Prep Time & Calories */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border/60">
-                <div className="space-y-1">
-                  <label htmlFor="prodPrepTime" className="font-bold text-text-primary flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-primary" />
-                    <span>وقت التحضير التقديري (بالدقائق)</span>
-                  </label>
-                  <input
-                    id="prodPrepTime"
-                    type="number"
-                    min={1}
-                    value={prepTimeMinutes}
-                    onChange={(e) => setPrepTimeMinutes(e.target.value)}
-                    placeholder="مثال: 20"
-                    className="w-full p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary font-mono outline-hidden"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label htmlFor="prodCalories" className="font-bold text-text-primary flex items-center gap-1.5">
-                    <Flame className="w-3.5 h-3.5 text-primary" />
-                    <span>السعرات الحرارية التقريبية</span>
-                  </label>
-                  <input
-                    id="prodCalories"
-                    type="number"
-                    min={0}
-                    value={calories}
-                    onChange={(e) => setCalories(e.target.value)}
-                    placeholder="مثال: 450"
-                    className="w-full p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary font-mono outline-hidden"
-                  />
-                </div>
               </div>
 
               {/* Allergens Selector */}
@@ -1229,7 +1185,7 @@ export function ProductEditorForm({
                     <span className="font-bold text-primary">
                       {selectedCatObj?.name.ar ?? ""}
                     </span>
-                    {calories ? <span>{calories} سعرة</span> : null}
+
                   </div>
 
                   <h3 className="font-black text-sm text-text-primary leading-tight">
@@ -1268,11 +1224,6 @@ export function ProductEditorForm({
                         </span>
                       )}
                     </div>
-
-                    <span className="text-2xs text-text-muted font-bold flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      <span>{prepTimeMinutes || 20} دقيقة</span>
-                    </span>
                   </div>
                 </div>
               </div>

@@ -85,7 +85,7 @@ export async function createProduct(product: Omit<MenuItem, "id">): Promise<Menu
     ...product,
     id: `prod-${Date.now()}`,
     isVisible: product.isVisible ?? true,
-    isAvailable: product.isAvailable ?? true,
+    isAvailable: true,
     orderIndex: product.orderIndex || (all.length > 0 ? Math.max(...all.map((p) => p.orderIndex)) + 1 : 1),
     createdAt: now,
     updatedAt: now,
