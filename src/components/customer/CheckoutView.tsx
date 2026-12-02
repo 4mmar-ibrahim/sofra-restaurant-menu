@@ -406,7 +406,7 @@ export function CheckoutView() {
   // MAIN CHECKOUT VIEW (Single Step, Unified, Payment Eliminated)
   // ----------------------------------------------------
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-5 pb-28 sm:px-6 lg:pb-10">
+    <div className="w-full min-w-0 flex-1 px-2 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-3 sm:pt-4 lg:px-4 lg:pb-8 2xl:px-6">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-4 sm:px-6">
         <div>
           <Link href="/cart" className="mb-1 inline-flex text-sm font-bold text-primary hover:underline">
@@ -430,15 +430,15 @@ export function CheckoutView() {
 
       <form onSubmit={handleSubmitOrder}>
         {/* Main 2-Column Responsive Layout */}
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-6">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,34%)] lg:gap-4 2xl:gap-5">
           {/* Main Column: Order Type & Customer Details */}
-          <div className="min-w-0 space-y-4 lg:col-span-7">
+          <div className="min-w-0 space-y-3 lg:space-y-4">
             {/* 1. Order Type Selection (Dine In vs Takeaway) */}
             <Card className="border-border/80 bg-surface shadow-xs">
-              <CardContent className="p-4 sm:p-5 space-y-4">
+              <CardContent className="space-y-4 p-4 sm:p-5 xl:p-6">
                 <fieldset className="min-w-0">
                   <legend className="mb-3 text-base font-black text-text-primary">{english ? "How would you like your order?" : "طريقة استلام الطلب"}</legend>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 sm:gap-3">
                     {([
                       { id: "dine_in", title: english ? "Dine in" : "داخل المطعم", Icon: Utensils },
                       { id: "takeaway", title: enableTakeaway && enableDelivery
@@ -488,7 +488,7 @@ export function CheckoutView() {
                         setTableNumber(event.target.value);
                         setErrors((previous) => ({ ...previous, tableNumber: "" }));
                       }}
-                      className="min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                      className="min-h-12 w-full rounded-xl border border-border bg-surface px-3 text-base text-text-primary focus-visible:outline-2 focus-visible:outline-primary"
                     >
                       <option value="">
                         {tableStatus === "loading" ? (english ? "Loading tables…" : "جاري تحميل الطاولات…")
@@ -517,7 +517,7 @@ export function CheckoutView() {
 
             {/* 2. Customer Information (Clean fields, auto-save, no 'إجباري' text) */}
             <Card className="border-border/80 bg-surface shadow-xs">
-              <CardContent className="p-4 sm:p-5 space-y-5">
+              <CardContent className="space-y-5 p-4 sm:p-5 xl:p-6">
                 <div className="flex items-center justify-between pb-3 border-b border-border/80">
                   <h2 className="text-base font-black text-text-primary">{t.customerInfo}</h2>
                 </div>
@@ -566,7 +566,7 @@ export function CheckoutView() {
                           setErrors((prev) => ({ ...prev, customerName: "" }));
                         }
                       }}
-                      className={`min-h-11 text-base ${errors.customerName ? "border-danger focus:ring-danger" : ""}`}
+                      className={`min-h-12 text-base ${errors.customerName ? "border-danger focus:ring-danger" : ""}`}
                     />
                     {errors.customerName && (
                       <p className="text-2xs text-danger font-bold flex items-center gap-1 pt-0.5">
@@ -608,7 +608,7 @@ export function CheckoutView() {
                             setErrors((prev) => ({ ...prev, customerPhone: "" }));
                           }
                         }}
-                        className={`min-h-11 text-start text-base ${
+                        className={`min-h-12 text-start text-base ${
                           errors.customerPhone ? "border-danger focus:ring-danger" : ""
                         }`}
                       />
@@ -629,7 +629,7 @@ export function CheckoutView() {
                           ? (english ? "Delivery address (optional)" : "عنوان التوصيل (اختياري)")
                           : (english ? "Delivery address" : "عنوان التوصيل")}
                       </label>
-                      <Textarea id="customer-address" autoComplete="street-address" rows={2} maxLength={250}
+                      <Textarea id="customer-address" autoComplete="street-address" rows={3} maxLength={250}
                         value={address}
                         aria-invalid={Boolean(errors.address)}
                         aria-describedby={errors.address ? "address-error" : undefined}
@@ -672,9 +672,9 @@ export function CheckoutView() {
           </div>
 
           {/* Sidebar Column: Order Summary & Confirmation */}
-          <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+          <div className="min-w-0 lg:sticky lg:top-20">
             <Card className="border-border/80 bg-surface overflow-hidden shadow-xs">
-              <CardContent className="p-4 sm:p-5 space-y-4">
+              <CardContent className="space-y-4 p-4 sm:p-5 xl:p-6">
                 <div className="flex items-center justify-between pb-3 border-b border-border">
                   <h3 className="text-sm sm:text-base font-black text-text-primary flex items-center gap-2">
                     <ShoppingBag className="w-4 h-4 text-primary" />
@@ -852,8 +852,8 @@ export function CheckoutView() {
         </div>
 
         {/* Mobile Sticky Bottom Confirmation Bar */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-border p-3.5 px-4 shadow-lg safe-bottom">
-          <div className="max-w-md mx-auto flex items-center justify-between gap-4">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-lg backdrop-blur-md sm:px-3 lg:hidden">
+          <div className="flex w-full min-w-0 items-center justify-between gap-2 px-1 sm:gap-4">
             <div>
               <span className="text-2xs text-text-muted block">
                 {locale === "en" ? "Total Due:" : "الإجمالي المطلوب:"}
@@ -867,7 +867,7 @@ export function CheckoutView() {
               type="submit"
               disabled={isSubmitting || !isRestaurantOpen || tableSelectionBlocked}
               isLoading={isSubmitting}
-              className="py-3 px-6 rounded-xl font-bold text-sm gap-2 shadow-sm bg-primary text-white hover:bg-primary-hover active:scale-[0.98]"
+              className="min-h-11 shrink-0 gap-1.5 rounded-xl bg-primary px-3 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary-hover sm:px-6"
             >
               <Receipt className="w-4 h-4" />
               <span>{locale === "en" ? "Confirm Order" : "تأكيد الطلب"}</span>

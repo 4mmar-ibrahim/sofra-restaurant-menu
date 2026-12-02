@@ -56,10 +56,13 @@ export function MobileBottomNav() {
     };
   }, [refreshOrders]);
 
+  // Checkout has its own fixed confirmation bar.
+  if (pathname === "/checkout") return null;
+
   // Determine active item
   const isHomeActive = pathname === "/" || pathname === "/welcome";
   const isMenuActive = pathname.startsWith("/menu") || pathname.startsWith("/product");
-  const isCartActive = pathname === "/cart" || pathname === "/checkout";
+  const isCartActive = pathname === "/cart";
 
   return (
     <>
