@@ -3,15 +3,32 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingBag, Globe, Shield, PhoneCall, UtensilsCrossed } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ShoppingBag, Globe, PhoneCall, Search, UtensilsCrossed, X } from "lucide-react";
 import { CUSTOMER_NAV_LINKS } from "@/lib/constants/navigation";
 import { usePublicSettings } from "@/lib/context/public-settings";
+import { SearchInput } from "@/components/ui/search-input";
+import { useMenuSearch } from "@/lib/context/menu-search";
 import { useCart } from "@/lib/context/cart-context";
 import { useTranslation } from "@/lib/i18n";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 export function CustomerHeader() {
   const { totalItems } = useCart();
+  const router = useRouter();
+  const pathname = usePathname();
+  const isMenuPage = pathname === "/menu" || pathname.startsWith("/menu/");
+  const menuSearch = useMenuSearch();
+  const [showSearch, setIsSearchOpen] = React.useState(false);
+  const isSearchOpen = isMenuPage && showSearch;
+  const searchButton = React.useRef<HTMLButtonElement>(null);
+  const searchPanelId = React.useId();
+
+  function closeSearch() {
+    menuSearch?.setSearchQuery("");
+    setIsSearchOpen(false);
+    searchButton.current?.focus();
+  }
   const { t, locale, toggleLocale } = useTranslation();
   const settings = usePublicSettings();
   const logoUrl = settings.branding?.logoUrl;
@@ -35,7 +52,7 @@ export function CustomerHeader() {
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-surface/90 border-b border-border transition-colors">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2.5">
         {/* Restaurant Identity & Logo */}
-        <Link href="/menu" className="flex items-center gap-2.5 group shrink-0 min-w-0">
+        <Link href="/menu" className="flex items-center gap-2.5 group min-w-0">
           <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-border shadow-subtle shrink-0 bg-surface flex items-center justify-center">
             {logoUrl && failedLogo !== logoUrl ? (
               <Image
@@ -76,12 +93,12 @@ export function CustomerHeader() {
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden md:flex shrink-0 items-center gap-1">
           {CUSTOMER_NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-text-secondary hover:text-primary hover:bg-surface-secondary transition-colors"
+              className="whitespace-nowrap px-2 py-1.5 rounded-xl text-xs font-semibold lg:px-3.5 text-text-secondary hover:text-primary hover:bg-surface-secondary transition-colors"
             >
               {getNavTitle(link.href, link.title)}
             </Link>
@@ -89,7 +106,27 @@ export function CustomerHeader() {
         </nav>
 
         {/* Header Actions: Language Switcher, Cart, Contact, Admin */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {menuSearch && (
+            <button
+              ref={searchButton}
+              type="button"
+              aria-label={locale === "en" ? "Search dishes" : "البحث في المنيو"}
+              aria-expanded={isSearchOpen}
+              aria-controls={isSearchOpen ? searchPanelId : undefined}
+              onClick={() => {
+                if (isSearchOpen) {
+                  closeSearch();
+                  return;
+                }
+                setIsSearchOpen(true);
+                if (!isMenuPage) router.push("/menu");
+              }}
+              className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-surface text-primary hover:bg-surface-secondary aria-expanded:border-primary"
+            >
+              <Search aria-hidden="true" className="size-4" />
+            </button>
+          )}
           {/* Language Switcher */}
           <button
             type="button"
@@ -128,6 +165,35 @@ export function CustomerHeader() {
           </Link>
         </div>
       </div>
+      {menuSearch && isSearchOpen && (
+        <div
+          id={searchPanelId}
+          role="search"
+          aria-label={locale === "en" ? "Menu search" : "البحث في المنيو"}
+          className="mx-auto flex max-w-7xl items-center gap-2 px-3.5 pb-2 sm:px-6 lg:px-8"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") closeSearch();
+          }}
+        >
+          <SearchInput
+            autoFocus
+            value={menuSearch.searchQuery}
+            onChange={(event) => menuSearch.setSearchQuery(event.target.value)}
+            onClear={() => menuSearch.setSearchQuery("")}
+            aria-label={t.searchPlaceholder}
+            placeholder={t.searchPlaceholder}
+            className="min-h-11 text-base"
+          />
+          <button
+            type="button"
+            onClick={closeSearch}
+            aria-label={locale === "en" ? "Close search" : "إغلاق البحث"}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-text-secondary hover:bg-surface-secondary"
+          >
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+      )}
     </header>
   );
 }

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import type { MenuItem, MenuCategory, Promotion } from "@/types";
 import { getPromotions } from "@/lib/services/discount-engine";
+import { useMenuSearch } from "@/lib/context/menu-search";
 import { usePublicSettings } from "@/lib/context/public-settings";
 import { getCustomerMenuProducts } from "@/lib/services/product-service";
 import { getActiveCategories } from "@/lib/services/category-service";
@@ -31,7 +32,6 @@ import { useCart } from "@/lib/context/cart-context";
 import { useTranslation } from "@/lib/i18n";
 import {
   Button,
-  SearchInput,
   EmptyState,
   useToast,
 } from "@/components/ui";
@@ -59,8 +59,9 @@ export function MenuCatalog({
     ...activeCategories.map((category) => category.name),
     ...activeProducts.map((product) => product.name),
   ]);
-  const [searchQuery, setSearchQuery] = React.useState("");
-  const [isSearchOpen, setIsSearchOpen] = React.useState(false);
+  const menuSearch = useMenuSearch();
+  const searchQuery = menuSearch?.searchQuery ?? "";
+  const setSearchQuery = menuSearch?.setSearchQuery;
   const [selectedCategory, setSelectedCategory] = React.useState<string>(initialCategory);
   const [activeFilterTab, setActiveFilterTab] = React.useState<
     "all" | "bestseller" | "offers" | "new"
@@ -213,75 +214,18 @@ export function MenuCatalog({
 
   return (
     <div className="w-full space-y-3 sm:space-y-4 pb-24 text-start">
-      {/* 1. Ultra-Compact Header & Search Toggle */}
+      {/* 1. Menu Title */}
       <div className="bg-surface/80 border-b border-border/70 py-2 sm:py-3">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-3">
-            {/* Title & Egyptian Identity */}
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="text-base sm:text-lg shrink-0">🇪🇬</span>
-              <div className="min-w-0">
-                <h1 className="text-sm sm:text-base font-black text-text-primary tracking-tight font-serif truncate">
-                  {t.menuTitle}
-                </h1>
-                <p className="text-[11px] sm:text-xs text-text-muted truncate hidden sm:block">
-                  {t.menuSubtitle}
-                </p>
-              </div>
-            </div>
-
-            {/* Quick Search Icon Button */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsSearchOpen((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border shadow-2xs ${
-                  isSearchOpen || searchQuery.trim()
-                    ? "bg-primary text-white border-primary shadow-xs"
-                    : "bg-surface border-border/80 text-text-secondary hover:text-text-primary hover:border-primary/50"
-                }`}
-                title={locale === "en" ? "Search dishes" : "البحث في الوجبات"}
-                aria-label={locale === "en" ? "Search dishes" : "البحث في الوجبات"}
-                aria-expanded={isSearchOpen}
-              >
-                <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                <span className="text-2xs sm:text-xs font-bold">
-                  {locale === "en" ? "Search" : "بحث"}
-                </span>
-              </button>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="shrink-0 text-base sm:text-lg">🇪🇬</span>
+            <div className="min-w-0">
+              <h1 className="truncate font-serif text-sm font-black tracking-tight text-text-primary sm:text-base">
+                {t.menuTitle}
+              </h1>
+              <p className="hidden truncate text-xs text-text-muted sm:block">{t.menuSubtitle}</p>
             </div>
           </div>
-
-          {/* Expandable Search Input Bar (Toggled when user clicks search icon) */}
-          {isSearchOpen && (
-            <div className="pt-2.5 animate-in fade-in slide-in-from-top-2 duration-200">
-              <div className="relative flex items-center gap-2 max-w-xl mx-auto">
-                <div className="flex-1">
-                  <SearchInput
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onClear={() => {
-                      setSearchQuery("");
-                    }}
-                    autoFocus
-                    aria-label={t.searchPlaceholder}
-                    placeholder={t.searchPlaceholder}
-                    className="py-2 bg-surface border-primary/50 focus:border-primary shadow-xs text-xs rounded-xl w-full"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setIsSearchOpen(false);
-                  }}
-                  className="px-2.5 py-1.5 rounded-xl text-text-muted hover:text-text-primary hover:bg-surface-secondary text-xs font-bold shrink-0 transition-colors cursor-pointer"
-                >
-                  {locale === "en" ? "Cancel" : "إلغاء"}
-                </button>
-              </div>
-            </div>
-          )}
 
           {/* Temporary Closure Notice if applicable */}
           {(!restaurantSettings.orderingSettings.isAcceptingOrders ||
@@ -361,7 +305,7 @@ export function MenuCatalog({
             <button
               type="button"
               onClick={() => {
-                setSearchQuery("");
+                setSearchQuery?.("");
                 setSelectedCategory("all");
                 setActiveFilterTab("all");
               }}
@@ -391,7 +335,7 @@ export function MenuCatalog({
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    setSearchQuery("");
+                    setSearchQuery?.("");
                     setSelectedCategory("all");
                     setActiveFilterTab("all");
                   }}

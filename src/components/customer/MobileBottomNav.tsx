@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Home,
   UtensilsCrossed,
   Clock,
   ShoppingBag,
@@ -68,7 +67,7 @@ export function MobileBottomNav() {
         aria-label="التنقل السفلي للهاتف"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-md border-t border-border shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1 items-center">
+        <div className="grid grid-cols-4 h-16 max-w-lg mx-auto px-1 items-center">
           {/* 1. Menu */}
           <Link
             href="/menu"
@@ -138,28 +137,7 @@ export function MobileBottomNav() {
             </span>
           </Link>
 
-          {/* 4. About */}
-          <Link
-            href="/about"
-            className={`flex flex-col items-center justify-center py-1 transition-all group ${
-              pathname === "/about"
-                ? "text-primary font-bold"
-                : "text-text-muted hover:text-text-primary"
-            }`}
-          >
-            <div className="relative p-1">
-              <Home
-                className={`w-5 h-5 transition-transform duration-200 ${
-                  pathname === "/about" ? "scale-110 stroke-[2.5]" : "group-hover:scale-105"
-                }`}
-              />
-            </div>
-            <span className="text-[10px] leading-tight mt-0.5 truncate max-w-full">
-              {t.navAbout}
-            </span>
-          </Link>
-
-          {/* 5. More */}
+          {/* 4. More */}
           <button
             type="button"
             onClick={() => setIsMoreOpen(true)}

@@ -6,6 +6,7 @@ import { CustomerHeader } from "@/components/customer/CustomerHeader";
 import { CustomerFooter } from "@/components/customer/CustomerFooter";
 import { MobileBottomNav } from "@/components/customer/MobileBottomNav";
 import { PlatformSplashScreen } from "@/components/customer/PlatformSplashScreen";
+import { MenuSearchProvider } from "@/lib/context/menu-search";
 import { CartProvider } from "@/lib/context/cart-context";
 import { ToastProvider } from "@/components/ui";
 
@@ -18,10 +19,12 @@ async function CustomerStorefront({ children }: { children: ReactNode }) {
       <CartProvider>
         <ToastProvider>
           <PlatformSplashScreen />
-          <CustomerHeader />
-          <main id="main-content" className="flex-1 flex flex-col pb-20 md:pb-0">
-            {children}
-          </main>
+          <MenuSearchProvider>
+            <CustomerHeader />
+            <main id="main-content" className="flex-1 flex flex-col pb-20 md:pb-0">
+              {children}
+            </main>
+          </MenuSearchProvider>
           <CustomerFooter />
           <Suspense fallback={null}><MobileBottomNav /></Suspense>
         </ToastProvider>
