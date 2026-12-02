@@ -100,7 +100,7 @@ export const translations = {
     checkoutTitle: "تأكيد وإتمام الطلب",
     diningOption: "نوع الطلب",
     dineIn: "تناول داخل المطعم (صالة)",
-    takeaway: "استلام من المطعم (تيك أواي)",
+    takeaway: "تيك أواي",
     tableNumber: "رقم الطاولة",
     selectTable: "اختر طاولتك",
     customerInfo: "بيانات العميل",

@@ -92,6 +92,8 @@ export function MenuCatalog({
     });
   };
 
+  const [catalogStatus, setCatalogStatus] = React.useState<"loading" | "ready" | "error">("loading");
+
   // Load active promotions, settings and client-side updated products/categories
   React.useEffect(() => {
     let isMounted = true;
@@ -107,7 +109,10 @@ export function MenuCatalog({
         const activeIds = new Set(cats.map((category) => category.id));
         setActiveProducts(prods.filter((product) => activeIds.has(product.categoryId)));
         setActiveCategories(cats);
+        setCatalogStatus("ready");
       }
+    }).catch(() => {
+      if (isMounted) setCatalogStatus("error");
     });
     return () => {
       isMounted = false;
@@ -348,7 +353,7 @@ export function MenuCatalog({
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 space-y-2 sm:space-y-3">
         <div className="flex items-center justify-between text-xs text-text-muted">
           <span>
-            {searchQuery
+            {catalogStatus !== "ready" ? null : searchQuery
               ? `${t.searchResultsFor} "${searchQuery}": ${filteredProducts.length} ${t.dishesCount}`
               : `${t.showing} ${filteredProducts.length} ${t.of} ${activeProducts.length} ${t.dishesCount}`}
           </span>
@@ -367,7 +372,11 @@ export function MenuCatalog({
           )}
         </div>
 
-        {filteredProducts.length === 0 ? (
+        {catalogStatus !== "ready" ? (
+          <p role="status" className="rounded-xl border border-border bg-surface p-5 text-center text-sm font-medium text-text-secondary">
+            {catalogStatus === "loading" ? (locale === "en" ? "Loading menu…" : "جاري تحميل الأصناف…") : (locale === "en" ? "Could not load the menu. Refresh to try again." : "تعذّر تحميل الأصناف. حدّث الصفحة للمحاولة مرة تانية.")}
+          </p>
+        ) : filteredProducts.length === 0 ? (
           <EmptyState
             icon={<Search className="w-6 h-6 text-text-muted" />}
             title={t.noResultsTitle}

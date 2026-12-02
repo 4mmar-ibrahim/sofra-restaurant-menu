@@ -205,7 +205,7 @@ export const useCartStore = create<CartStoreState>()(
  * Unified Cart Hook that computes financials and exposes cart actions
  * with complete backward compatibility.
  */
-export function useCart() {
+export function useCart(orderType: Parameters<typeof calculateOrderFinancials>[0]["orderType"] = "dine_in") {
   const store = useCartStore();
 
   const totalItems = store.items.reduce((sum, it) => sum + it.quantity, 0);
@@ -230,7 +230,7 @@ export function useCart() {
   const financials = calculateOrderFinancials({
     subtotal: rawSubtotal,
     discountTotal: discount,
-    orderType: "dine_in",
+    orderType,
     taxSettings: systemSettings.taxes,
     serviceFeeSettings: systemSettings.serviceFee,
     roundingSettings: systemSettings.rounding,

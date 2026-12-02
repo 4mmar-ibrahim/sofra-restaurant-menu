@@ -363,12 +363,12 @@ export function AdminOrdersView() {
       case "takeaway":
         return {
           icon: <ShoppingBag className="w-3.5 h-3.5 text-amber-500" />,
-          label: "سفري / استلام",
+          label: "تيك أواي",
         };
       case "delivery":
         return {
           icon: <Truck className="w-3.5 h-3.5 text-emerald-500" />,
-          label: "توصيل منزلي",
+          label: "دليفري",
         };
     }
   };
@@ -475,8 +475,8 @@ export function AdminOrdersView() {
               >
                 <option value="all">كافة أنواع الطلبات</option>
                 <option value="dine_in">صالة / طاولات</option>
-                <option value="takeaway">سفري / استلام</option>
-                <option value="delivery">توصيل منزلي</option>
+                <option value="takeaway">تيك أواي</option>
+                <option value="delivery">دليفري</option>
               </select>
             </div>
 
@@ -528,7 +528,7 @@ export function AdminOrdersView() {
               )}
               {typeFilter !== "all" && (
                 <span className="px-2 py-0.5 rounded-md bg-surface-secondary text-text-primary font-bold">
-                  النوع: {typeFilter === "dine_in" ? "صالة" : typeFilter === "takeaway" ? "سفري" : "توصيل"}
+                  النوع: {typeFilter === "dine_in" ? "صالة" : typeFilter === "takeaway" ? "تيك أواي" : "دليفري"}
                 </span>
               )}
               {dateFilter !== "all" && (
@@ -1014,8 +1014,8 @@ export function AdminOrdersView() {
                   {selectedOrder.type === "dine_in"
                     ? `صالة (طاولة ${selectedOrder.tableNumber || "01"})`
                     : selectedOrder.type === "takeaway"
-                    ? "استلام سفري"
-                    : "توصيل"}
+                    ? "تيك أواي"
+                    : "دليفري"}
                 </span>
               </div>
               <div>
@@ -1055,7 +1055,7 @@ export function AdminOrdersView() {
                 )}
                 {selectedOrder.notes && (
                   <div className="sm:col-span-2 p-2 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 font-medium">
-                    ملاحظات: {selectedOrder.notes}
+                    ملاحظات: <span className="whitespace-pre-line">{selectedOrder.notes}</span>
                   </div>
                 )}
               </div>

@@ -66,6 +66,8 @@ export function AdminProductsView() {
   const [productToDelete, setProductToDelete] = useState<MenuItem | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
+  const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "error">("loading");
+
   // Load initial data
   useEffect(() => {
     let isMounted = true;
@@ -73,7 +75,10 @@ export function AdminProductsView() {
       if (isMounted) {
         setProducts(prods);
         setCategories(cats);
+        setCatalogStatus("ready");
       }
+    }).catch(() => {
+      if (isMounted) setCatalogStatus("error");
     });
     return () => {
       isMounted = false;
@@ -428,7 +433,11 @@ export function AdminProductsView() {
       </Card>
 
       {/* Products Content */}
-      {filteredProducts.length === 0 ? (
+      {catalogStatus !== "ready" ? (
+          <p role="status" className="rounded-xl border border-border bg-surface p-5 text-center text-sm font-medium text-text-secondary">
+            {catalogStatus === "loading" ? "جاري تحميل الأصناف…" : "تعذّر تحميل الأصناف. حدّث الصفحة للمحاولة مرة تانية."}
+          </p>
+        ) : filteredProducts.length === 0 ? (
         <EmptyState
           icon={<UtensilsCrossed className="w-8 h-8 text-text-muted" />}
           title="لم يتم العثور على أي أطباق"

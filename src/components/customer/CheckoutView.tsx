@@ -20,7 +20,8 @@ import {
   Percent,
   ChevronRight,
   ArrowRight,
-  Clock,
+  MapPin,
+  Truck,
   CheckCircle2,
   RotateCcw,
 } from "lucide-react";
@@ -53,6 +54,8 @@ export function CheckoutView() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t, locale } = useTranslation();
+  const english = locale === "en";
+  const [orderType, setOrderType] = useState<OrderType>("dine_in");
   const {
     items,
     totalItems,
@@ -66,7 +69,7 @@ export function CheckoutView() {
     applyCoupon,
     removeCoupon,
     clearCart,
-  } = useCart();
+  } = useCart(orderType);
   const label = useMenuLabels(locale, items.map(({ item }) => item.name));
   const { showToast } = useToast();
 
@@ -101,7 +104,7 @@ export function CheckoutView() {
   const initialIsQr = Boolean(tableParam);
 
   // Form State
-  const [orderType, setOrderType] = useState<OrderType>("dine_in");
+  const [address, setAddress] = useState("");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [tableNumber, setTableNumber] = useState(initialTable);
@@ -230,6 +233,10 @@ export function CheckoutView() {
       }
     }
 
+    if (orderType === "delivery" && !address.trim()) {
+      newErrors.address = english ? "Enter your delivery address." : "اكتب عنوان التوصيل.";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -310,7 +317,10 @@ export function CheckoutView() {
         customerPhone: customerPhone.trim() || undefined,
         type: orderType,
         tableNumber: orderType === "dine_in" ? tableNumber : undefined,
-        notes: orderNotes.trim() || undefined,
+        notes: [
+          orderType !== "dine_in" && address.trim() ? `العنوان: ${address.trim()}` : "",
+          orderNotes.trim(),
+        ].filter(Boolean).join("\n") || undefined,
         items,
         subtotal,
         discount,
@@ -383,34 +393,13 @@ export function CheckoutView() {
   // MAIN CHECKOUT VIEW (Single Step, Unified, Payment Eliminated)
   // ----------------------------------------------------
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-      {/* Breadcrumb Navigation */}
-      <nav
-        aria-label="مسار التنقل"
-        className="flex items-center gap-1.5 text-xs text-text-secondary"
-      >
-        <Link href="/" className="hover:text-primary transition-colors">
-          {locale === "en" ? "Home" : "الرئيسية"}
-        </Link>
-        <ChevronRight className={`w-3.5 h-3.5 ${locale === "ar" ? "rotate-180" : ""} text-text-muted shrink-0`} />
-        <Link href="/cart" className="hover:text-primary transition-colors">
-          {t.cartTitle}
-        </Link>
-        <ChevronRight className={`w-3.5 h-3.5 ${locale === "ar" ? "rotate-180" : ""} text-text-muted shrink-0`} />
-        <span className="text-text-primary font-bold">{t.checkoutTitle}</span>
-      </nav>
-
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
+    <div className="mx-auto max-w-6xl px-4 pt-5 pb-28 sm:px-6 lg:pb-10">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-4 sm:px-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-text-primary">
-            {t.checkoutTitle}
-          </h1>
-          <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            {locale === "en"
-              ? "Review your order details and specify your dining preference to submit directly to the kitchen."
-              : "راجع تفاصيل طلبك وحدد نوع الاستلام لتأكيد إرسال الطلب مباشرة إلى طهاة المطبخ"}
-          </p>
+          <Link href="/cart" className="mb-1 inline-flex text-sm font-bold text-primary hover:underline">
+            {english ? "Back to cart" : "الرجوع للسلة"}
+          </Link>
+          <h1 className="text-2xl font-black text-text-primary sm:text-3xl">{t.checkoutTitle}</h1>
         </div>
 
         {/* Restaurant Status Notice */}
@@ -424,93 +413,40 @@ export function CheckoutView() {
             </span>
           </div>
         )}
-      </div>
+      </header>
 
       <form onSubmit={handleSubmitOrder}>
         {/* Main 2-Column Responsive Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-6">
           {/* Main Column: Order Type & Customer Details */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="min-w-0 space-y-4 lg:col-span-7">
             {/* 1. Order Type Selection (Dine In vs Takeaway) */}
             <Card className="border-border/80 bg-surface shadow-xs">
-              <CardContent className="p-5 sm:p-6 space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-border/80">
-                  <h2 className="text-sm sm:text-base font-black text-text-primary flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-black">
-                      1
-                    </span>
-                    <span>{locale === "en" ? "Dining Option" : "نوع الطلب"}</span>
-                  </h2>
-                  <span className="text-xs text-text-muted">
-                    {locale === "en" ? "Select how you would like to enjoy your meal" : "اختر طريقة استلام طلبك"}
-                  </span>
-                </div>
+              <CardContent className="p-4 sm:p-5 space-y-4">
+                <fieldset className="min-w-0">
+                  <legend className="mb-3 text-base font-black text-text-primary">{english ? "How would you like your order?" : "طريقة استلام الطلب"}</legend>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([
+                      { id: "dine_in", title: english ? "Dine in" : "داخل المطعم", Icon: Utensils },
+                      { id: "takeaway", title: english ? "Takeaway" : "تيك أواي", Icon: ShoppingBag },
+                      { id: "delivery", title: english ? "Delivery" : "دليفري", Icon: Truck },
+                    ] as const).map(({ id, title, Icon }) => (
+                      <label key={id} className="relative min-w-0 cursor-pointer">
+                        <input type="radio" name="order-type" value={id} checked={orderType === id}
+                          onChange={() => {
+                            setOrderType(id);
+                            setErrors((previous) => ({ ...previous, address: "", tableNumber: "" }));
+                          }}
+                          className="peer sr-only" />
+                        <span className="flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-secondary p-2 text-center text-xs font-bold text-text-primary peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-primary sm:text-sm">
+                          <Icon aria-hidden="true" className="size-5" />
+                          {title}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Dine-In Option */}
-                  <button
-                    type="button"
-                    onClick={() => setOrderType("dine_in")}
-                    className={`p-4 rounded-2xl border text-start transition-all cursor-pointer ${
-                      orderType === "dine_in"
-                        ? "border-primary bg-primary/5 ring-2 ring-primary/20 shadow-xs"
-                        : "border-border bg-surface hover:bg-surface-secondary"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          orderType === "dine_in"
-                            ? "bg-primary text-white"
-                            : "bg-surface-secondary text-text-muted"
-                        }`}
-                      >
-                        <Utensils className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <span className="font-bold text-sm text-text-primary block">
-                          {locale === "en" ? "Dine In" : "صالة (داخل المطعم)"}
-                        </span>
-                        <span className="text-2xs text-text-secondary">
-                          {locale === "en" ? "Served hot at your table in the hall" : "تناول الطعام ساخناً داخل صالة المطعم"}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-
-                  {/* Takeaway Option */}
-                  <button
-                    type="button"
-                    onClick={() => setOrderType("takeaway")}
-                    className={`p-4 rounded-2xl border text-start transition-all cursor-pointer ${
-                      orderType === "takeaway"
-                        ? "border-primary bg-primary/5 ring-2 ring-primary/20 shadow-xs"
-                        : "border-border bg-surface hover:bg-surface-secondary"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          orderType === "takeaway"
-                            ? "bg-primary text-white"
-                            : "bg-surface-secondary text-text-muted"
-                        }`}
-                      >
-                        <ShoppingBag className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <span className="font-bold text-sm text-text-primary block">
-                          {locale === "en" ? "Takeaway" : "تيك أواي (استلام)"}
-                        </span>
-                        <span className="text-2xs text-text-secondary">
-                          {locale === "en" ? "Packaged securely for pickup from counter" : "الاستلام بنفسك معبأ من الكاونتر"}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                </div>
-
-                {/* Dine-In: Table Selection (Only when dine_in is active) */}
                 {orderType === "dine_in" && isTableOrderingEnabled && (
                   <div className="space-y-2.5 pt-3 border-t border-border/70 animate-in fade-in">
                     <div className="flex items-center justify-between">
@@ -529,35 +465,24 @@ export function CheckoutView() {
                       )}
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {initialTables.map((tbl) => {
-                        const isSelected = tableNumber === tbl.tableNumber;
-                        return (
-                          <button
-                            key={tbl.id}
-                            type="button"
-                            onClick={() => {
-                              setTableNumber(tbl.tableNumber);
-                              if (errors.tableNumber) {
-                                setErrors((prev) => ({ ...prev, tableNumber: "" }));
-                              }
-                            }}
-                            className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
-                              isSelected
-                                ? "border-primary bg-primary/10 text-primary font-black shadow-xs ring-1 ring-primary/30"
-                                : "border-border bg-surface hover:bg-surface-secondary text-text-secondary"
-                            }`}
-                          >
-                            <span className="block text-sm font-bold font-mono">
-                              {tbl.tableNumber}
-                            </span>
-                            <span className="text-2xs text-text-muted truncate block">
-                              {tbl.section}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <select
+                      id="table-select"
+                      value={tableNumber}
+                      aria-invalid={Boolean(errors.tableNumber)}
+                      onChange={(event) => {
+                        setTableNumber(event.target.value);
+                        setErrors((previous) => ({ ...previous, tableNumber: "" }));
+                      }}
+                      className="min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-base text-text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                    >
+                      <option value="">{english ? "Select your table" : "اختار رقم الطاولة"}</option>
+                      {initialTable && !initialTables.some((table) => table.tableNumber === initialTable) && (
+                        <option value={initialTable}>{initialTable}</option>
+                      )}
+                      {initialTables.map((table) => (
+                        <option key={table.id} value={table.tableNumber}>{table.tableNumber}</option>
+                      ))}
+                    </select>
 
                     {errors.tableNumber && (
                       <p className="text-2xs text-danger font-bold flex items-center gap-1 pt-0.5">
@@ -568,40 +493,20 @@ export function CheckoutView() {
                   </div>
                 )}
 
-                {/* Takeaway Pickup Info Notice */}
-                {orderType === "takeaway" && (
-                  <div className="p-3.5 rounded-xl bg-surface-secondary border border-border text-xs text-text-secondary space-y-1.5 animate-in fade-in">
-                    <div className="flex items-center gap-2 text-text-primary font-bold">
-                      <Clock className="w-4 h-4 text-primary" />
-                      <span>{locale === "en" ? "Pickup Location & Prep Time:" : "عنوان الاستلام ووقت التحضير:"}</span>
-                    </div>
-                    <p className="leading-relaxed">
-                      {locale === "en" ? "Main Branch: " : "الفرع الرئيسي: "}
-                      {generalSettings.address}
-                    </p>
-                    <p className="text-2xs text-primary font-semibold">
-                      {locale === "en"
-                        ? "• Estimated preparation time: 20 - 30 minutes from confirmation."
-                        : "• وقت التحضير المتوقع: 20 - 30 دقيقة من وقت التأكيد."}
-                    </p>
-                  </div>
+                {orderType === "takeaway" && generalSettings.address && (
+                  <p className="flex items-start gap-2 rounded-xl bg-surface-secondary p-3 text-sm text-text-secondary">
+                    <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
+                    <span>{english ? "Pickup from" : "الاستلام من"} {generalSettings.address}</span>
+                  </p>
                 )}
               </CardContent>
             </Card>
 
             {/* 2. Customer Information (Clean fields, auto-save, no 'إجباري' text) */}
             <Card className="border-border/80 bg-surface shadow-xs">
-              <CardContent className="p-5 sm:p-6 space-y-5">
+              <CardContent className="p-4 sm:p-5 space-y-5">
                 <div className="flex items-center justify-between pb-3 border-b border-border/80">
-                  <h2 className="text-sm sm:text-base font-black text-text-primary flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-black">
-                      2
-                    </span>
-                    <span>{t.customerInfo}</span>
-                  </h2>
-                  <span className="text-2xs text-text-muted">
-                    {locale === "en" ? "No account required" : "بدون تسجيل حساب"}
-                  </span>
+                  <h2 className="text-base font-black text-text-primary">{t.customerInfo}</h2>
                 </div>
 
                 {/* Saved Profile Notice & Quick Clear */}
@@ -626,7 +531,7 @@ export function CheckoutView() {
                   </div>
                 )}
 
-                <div className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
                   {/* Customer Name */}
                   <div className="space-y-1.5">
                     <label
@@ -638,6 +543,8 @@ export function CheckoutView() {
                     </label>
                     <Input
                       id="customer-name"
+                      autoComplete="name"
+                      aria-invalid={Boolean(errors.customerName)}
                       placeholder={locale === "en" ? "Enter your name (e.g. Ahmed Hassan)" : "أدخل اسمك الكريم (مثال: أحمد حسن)"}
                       value={customerName}
                       onChange={(e) => {
@@ -646,7 +553,7 @@ export function CheckoutView() {
                           setErrors((prev) => ({ ...prev, customerName: "" }));
                         }
                       }}
-                      className={errors.customerName ? "border-danger focus:ring-danger" : ""}
+                      className={`min-h-11 text-base ${errors.customerName ? "border-danger focus:ring-danger" : ""}`}
                     />
                     {errors.customerName && (
                       <p className="text-2xs text-danger font-bold flex items-center gap-1 pt-0.5">
@@ -668,6 +575,8 @@ export function CheckoutView() {
                     <div className="relative">
                       <Input
                         id="customer-phone"
+                        autoComplete="tel"
+                        aria-invalid={Boolean(errors.customerPhone)}
                         type="tel"
                         inputMode="tel"
                         maxLength={13}
@@ -686,7 +595,7 @@ export function CheckoutView() {
                             setErrors((prev) => ({ ...prev, customerPhone: "" }));
                           }
                         }}
-                        className={`text-right ${
+                        className={`min-h-11 text-start text-base ${
                           errors.customerPhone ? "border-danger focus:ring-danger" : ""
                         }`}
                       />
@@ -697,15 +606,31 @@ export function CheckoutView() {
                         <span>{errors.customerPhone}</span>
                       </p>
                     )}
-                    <p className="text-2xs text-text-muted">
-                      {locale === "en"
-                        ? "Example: 01012345678 • We will send you notifications regarding your order status."
-                        : "مثال: 01012345678 • سنرسل لك إشعاراً عند اكتمال تحضير طلبك."}
-                    </p>
                   </div>
 
+                  {orderType !== "dine_in" && (
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <label htmlFor="customer-address" className="flex items-center gap-1.5 text-sm font-bold text-text-primary">
+                        <MapPin aria-hidden="true" className="size-4 text-primary" />
+                        {orderType === "delivery"
+                          ? (english ? "Delivery address" : "عنوان التوصيل")
+                          : (english ? "Address (optional)" : "العنوان (اختياري)")}
+                      </label>
+                      <Textarea id="customer-address" autoComplete="street-address" rows={2} maxLength={250}
+                        value={address} aria-invalid={Boolean(errors.address)}
+                        aria-describedby={errors.address ? "address-error" : undefined}
+                        placeholder={english ? "Area, street and building number" : "المنطقة، الشارع ورقم العمارة"}
+                        onChange={(event) => {
+                          setAddress(event.target.value);
+                          setErrors((previous) => ({ ...previous, address: "" }));
+                        }}
+                        className={`text-base ${errors.address ? "border-danger" : ""}`} />
+                      {errors.address && <p id="address-error" className="text-sm text-danger">{errors.address}</p>}
+                    </div>
+                  )}
+
                   {/* Additional Notes (Optional) */}
-                  <div className="space-y-1.5 pt-2 border-t border-border/70">
+                  <div className="space-y-1.5 sm:col-span-2">
                     <label
                       htmlFor="order-notes"
                       className="text-xs font-bold text-text-primary flex items-center gap-1.5"
@@ -724,7 +649,7 @@ export function CheckoutView() {
                       maxLength={150}
                       value={orderNotes}
                       onChange={(e) => setOrderNotes(e.target.value)}
-                      className="text-xs resize-none"
+                      className="text-base"
                     />
                   </div>
                 </div>
@@ -735,7 +660,7 @@ export function CheckoutView() {
           {/* Sidebar Column: Order Summary & Confirmation */}
           <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
             <Card className="border-border/80 bg-surface overflow-hidden shadow-xs">
-              <CardContent className="p-5 sm:p-6 space-y-4">
+              <CardContent className="p-4 sm:p-5 space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-border">
                   <h3 className="text-sm sm:text-base font-black text-text-primary flex items-center gap-2">
                     <ShoppingBag className="w-4 h-4 text-primary" />
@@ -901,21 +826,12 @@ export function CheckoutView() {
                   disabled={isSubmitting || !isRestaurantOpen}
                   isLoading={isSubmitting}
                   size="lg"
-                  className="w-full py-4 rounded-xl font-bold text-base gap-2 shadow-sm bg-primary text-white hover:bg-primary-hover active:scale-[0.98] transition-all cursor-pointer"
+                  className="hidden w-full lg:inline-flex py-4 rounded-xl font-bold text-base gap-2 shadow-sm bg-primary text-white hover:bg-primary-hover active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <Receipt className="w-5 h-5" />
                   <span>{locale === "en" ? "Confirm Order" : "تأكيد الطلب"}</span>
                 </Button>
 
-                {/* Direct Guarantee Notice */}
-                <div className="flex items-center justify-center gap-2 pt-2 text-2xs text-text-muted text-center">
-                  <ShieldCheck className="w-4 h-4 text-primary" />
-                  <span>
-                    {locale === "en"
-                      ? "Direct instant ordering to the kitchen with no intermediaries"
-                      : "طلب مباشر فوري إلى المطبخ دون أي وسطاء أو رسوم خفية"}
-                  </span>
-                </div>
               </CardContent>
             </Card>
           </div>

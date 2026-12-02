@@ -106,11 +106,18 @@ export function AdminCategoriesView() {
   const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
+  const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "error">("loading");
+
   // Load categories on client mount
   useEffect(() => {
     let isMounted = true;
     getAllCategories().then((data) => {
-      if (isMounted) setCategories(data);
+      if (isMounted) {
+        setCategories(data);
+        setCatalogStatus("ready");
+      }
+    }).catch(() => {
+      if (isMounted) setCatalogStatus("error");
     });
     return () => {
       isMounted = false;
@@ -447,7 +454,11 @@ export function AdminCategoriesView() {
       </Card>
 
       {/* Categories Content */}
-      {filteredCategories.length === 0 ? (
+      {catalogStatus !== "ready" ? (
+          <p role="status" className="rounded-xl border border-border bg-surface p-5 text-center text-sm font-medium text-text-secondary">
+            {catalogStatus === "loading" ? "جاري تحميل الأقسام…" : "تعذّر تحميل الأقسام. حدّث الصفحة للمحاولة مرة تانية."}
+          </p>
+        ) : filteredCategories.length === 0 ? (
         <EmptyState
           icon={<Layers className="w-8 h-8 text-text-muted" />}
           title="لا توجد أقسام مطابقة"

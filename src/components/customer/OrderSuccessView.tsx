@@ -159,7 +159,7 @@ function OrderSuccessContent({ order }: { order: Order }) {
             {/* Order Type & Table */}
             <div className="flex items-center justify-between py-2.5 border-b border-border/70">
               <span className="text-text-secondary flex items-center gap-2">
-                {order?.type === "takeaway" ? (
+                {order?.type && order.type !== "dine_in" ? (
                   <ShoppingBag className="w-4 h-4 text-primary" />
                 ) : (
                   <Utensils className="w-4 h-4 text-primary" />
@@ -167,9 +167,9 @@ function OrderSuccessContent({ order }: { order: Order }) {
                 <span>نوع الخدمة:</span>
               </span>
               <div className="flex items-center gap-2">
-                {order?.type === "takeaway" ? (
+                {order?.type && order.type !== "dine_in" ? (
                   <span className="font-bold text-text-primary">
-                    استلام سفري (Takeaway)
+                    {order.type === "delivery" ? "دليفري" : "تيك أواي"}
                   </span>
                 ) : (
                   <div className="flex items-center gap-2">
