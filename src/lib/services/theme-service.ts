@@ -20,8 +20,8 @@ const THEME_STORAGE_KEY = "sofra_restaurant_active_theme_v2";
 export const DEFAULT_THEME_CONFIG: SavedThemeConfig = {
   themeId: "warm-classic",
   mode: "light",
-  accentId: "amber-classic",
-  accentHex: "#d97706",
+  accentId: "pomegranate-red",
+  accentHex: "#9e2a2b",
 };
 
 /**
@@ -116,7 +116,7 @@ export async function saveThemeConfig(
 }
 
 /**
- * Resets the theme to default Amber Classic.
+ * Resets the theme to the default storefront palette.
  */
 export async function resetThemeConfig(): Promise<SavedThemeConfig> {
   await saveSetting("theme_config", DEFAULT_THEME_CONFIG);

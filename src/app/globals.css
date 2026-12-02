@@ -349,3 +349,31 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* A light block-print pattern behind storefront content. */
+.customer-menu-paper {
+  position: relative;
+  isolation: isolate;
+}
+
+.customer-menu-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--secondary);
+  mask: url("/assets/menu-paper.svg") repeat;
+  opacity: 0.17;
+}
+
+.customer-scope.dark .customer-menu-paper::before {
+  background-color: var(--text-secondary);
+  opacity: 0.11;
+}
+
+@media print {
+  .customer-menu-paper::before {
+    display: none;
+  }
+}

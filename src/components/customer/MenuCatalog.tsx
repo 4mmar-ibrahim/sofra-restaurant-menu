@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import {
   Search,
   ChevronDown,
+  LayoutGrid,
   Plus,
   Sparkles,
   Flame,
@@ -63,6 +64,35 @@ export function MenuCatalog({
   const searchQuery = menuSearch?.searchQuery ?? "";
   const setSearchQuery = menuSearch?.setSearchQuery;
   const [selectedCategory, setSelectedCategory] = React.useState<string>(initialCategory);
+  const [isCategoryOpen, setIsCategoryOpen] = React.useState(false);
+  const categoryPicker = React.useRef<HTMLDivElement>(null);
+  const categoryTrigger = React.useRef<HTMLButtonElement>(null);
+  const categoryPanelId = React.useId();
+  const currentCategory = activeCategories.find((category) => category.id === selectedCategory);
+  const categoryCounts = new Map<string, number>();
+  for (const product of activeProducts) {
+    categoryCounts.set(product.categoryId, (categoryCounts.get(product.categoryId) ?? 0) + 1);
+  }
+  const categoryOptions = [
+    { id: "all", name: t.allCategories, imageUrl: undefined, count: activeProducts.length },
+    ...activeCategories.map((category) => ({
+      id: category.id,
+      name: label(category.name),
+      imageUrl: category.imageUrl,
+      count: categoryCounts.get(category.id) ?? 0,
+    })),
+  ];
+
+  React.useEffect(() => {
+    if (!isCategoryOpen) return;
+    function closeOnOutsidePress(event: PointerEvent) {
+      if (event.target instanceof Node && !categoryPicker.current?.contains(event.target)) {
+        setIsCategoryOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    return () => document.removeEventListener("pointerdown", closeOnOutsidePress);
+  }, [isCategoryOpen]);
   const [activeFilterTab, setActiveFilterTab] = React.useState<
     "all" | "bestseller" | "offers" | "new"
   >("all");
@@ -245,24 +275,80 @@ export function MenuCatalog({
 
       <div className="border-y border-border bg-surface">
         <div className="mx-auto grid max-w-7xl gap-2 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-6 lg:px-8">
-          <div className="relative min-w-0">
-            <select
-              aria-label={locale === "en" ? "Menu categories" : "أقسام المنيو"}
-              value={selectedCategory}
-              onChange={(event) => {
-                setSelectedCategory(event.target.value);
-                setActiveFilterTab("all");
-              }}
-              className="block min-h-11 w-full min-w-0 appearance-none truncate rounded-xl border border-border bg-surface-secondary py-2 ps-3 pe-9 text-sm font-bold text-text-primary focus-visible:outline-2 focus-visible:outline-primary"
+          <div
+            ref={categoryPicker}
+            className="relative min-w-0"
+            onBlur={(event) => {
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+                setIsCategoryOpen(false);
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && isCategoryOpen) {
+                setIsCategoryOpen(false);
+                categoryTrigger.current?.focus();
+              }
+            }}
+          >
+            <button
+              ref={categoryTrigger}
+              type="button"
+              aria-label={`${locale === "en" ? "Menu categories" : "أقسام المنيو"}: ${currentCategory ? label(currentCategory.name) : t.allCategories}`}
+              aria-expanded={isCategoryOpen}
+              aria-controls={isCategoryOpen ? categoryPanelId : undefined}
+              onClick={() => setIsCategoryOpen((open) => !open)}
+              className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-primary/30 bg-primary-subtle px-2.5 py-1.5 text-start text-text-primary hover:border-primary focus-visible:outline-2 focus-visible:outline-primary"
             >
-              <option value="all">{t.allCategories} ({activeProducts.length})</option>
-              {activeCategories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {label(category.name)} ({activeProducts.filter((product) => product.categoryId === category.id).length})
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden="true" className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary" />
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+                <LayoutGrid aria-hidden="true" className="size-4" />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-sm font-bold">
+                {currentCategory ? label(currentCategory.name) : t.allCategories}
+              </span>
+              <span className="rounded-md bg-surface px-2 py-0.5 text-xs font-semibold text-text-secondary tabular-nums">
+                {currentCategory ? (categoryCounts.get(currentCategory.id) ?? 0) : activeProducts.length}
+              </span>
+              <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-primary transition-transform motion-reduce:transition-none ${isCategoryOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {isCategoryOpen && (
+              <div id={categoryPanelId} className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
+                <div className="border-b border-border bg-surface-secondary px-3 py-2 text-xs font-bold text-text-secondary">
+                  {locale === "en" ? "Menu categories" : "أقسام المنيو"}
+                </div>
+                <ul className="max-h-[min(20rem,48dvh)] space-y-0.5 overflow-y-auto overscroll-contain p-1.5">
+                  {categoryOptions.map((category) => {
+                    const selected = category.id === selectedCategory && activeFilterTab === "all";
+                    return (
+                      <li key={category.id}>
+                        <button
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => {
+                            setSelectedCategory(category.id);
+                            setActiveFilterTab("all");
+                            setIsCategoryOpen(false);
+                            categoryTrigger.current?.focus();
+                          }}
+                          className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary ${selected ? "bg-primary-subtle text-text-primary" : "text-text-primary hover:bg-surface-secondary"}`}
+                        >
+                          {category.imageUrl ? (
+                            <Image src={category.imageUrl} alt="" width={32} height={32} unoptimized className="size-8 shrink-0 rounded-lg object-cover" />
+                          ) : (
+                            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-secondary text-primary">
+                              {category.id === "all" ? <LayoutGrid aria-hidden="true" className="size-4" /> : <UtensilsCrossed aria-hidden="true" className="size-4" />}
+                            </span>
+                          )}
+                          <span className="min-w-0 flex-1 break-words">{category.name}</span>
+                          <span className="shrink-0 rounded-md bg-surface-secondary px-2 py-0.5 text-xs text-text-secondary tabular-nums">{category.count}</span>
+                          {selected && <Check aria-hidden="true" className="size-4 shrink-0 text-primary" />}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
           </div>
 
           <div role="group" aria-label={locale === "en" ? "Quick filters" : "فلاتر سريعة"} className="grid grid-cols-3 divide-x rtl:divide-x-reverse divide-border rounded-xl border border-border bg-surface-secondary p-0.5 text-xs font-bold sm:divide-x-0">
@@ -486,7 +572,7 @@ export function MenuCatalog({
                         type="button"
                         disabled={!product.isAvailable}
                         onClick={(e) => handleDirectOrder(e, product)}
-                        className="h-8 sm:h-9 px-1 sm:px-2 rounded-xl text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 transition-all bg-primary hover:bg-primary-hover text-white shadow-2xs active:scale-[0.98] disabled:opacity-40 cursor-pointer"
+                        className="h-8 sm:h-9 px-1 sm:px-2 rounded-xl text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 transition-all bg-primary hover:bg-primary-hover text-primary-foreground shadow-2xs active:scale-[0.98] disabled:opacity-40 cursor-pointer"
                         title={locale === "en" ? "Order Now" : "اطلب الآن وتأكيد فوري"}
                       >
                         <Zap className="w-3.5 h-3.5 text-amber-300 fill-amber-300 shrink-0" />

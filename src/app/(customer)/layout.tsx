@@ -21,7 +21,7 @@ async function CustomerStorefront({ children }: { children: ReactNode }) {
           <PlatformSplashScreen />
           <MenuSearchProvider>
             <CustomerHeader />
-            <main id="main-content" className="flex-1 flex flex-col pb-20 md:pb-0">
+            <main id="main-content" className="customer-menu-paper flex-1 flex flex-col pb-20 md:pb-0">
               {children}
             </main>
           </MenuSearchProvider>
