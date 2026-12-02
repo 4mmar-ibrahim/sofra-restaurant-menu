@@ -42,33 +42,6 @@ import { Modal } from "@/components/ui/modal";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
 
-const IMAGE_PRESETS = [
-  {
-    name: "مقبلات وشوربات",
-    url: "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    name: "مشاوي ولحوم",
-    url: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    name: "حلويات ومخبوزات",
-    url: "https://images.unsplash.com/photo-1579954115563-e72bf1381629?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    name: "مشروبات وعصائر",
-    url: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    name: "أطباق أرز وبرياني",
-    url: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80",
-  },
-  {
-    name: "سلطات ومقبلات خضراء",
-    url: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80",
-  },
-];
-
 interface FormErrors {
   nameAr?: string;
   nameEn?: string;
@@ -95,7 +68,7 @@ export function AdminCategoriesView() {
     nameEn: "",
     descriptionAr: "",
     descriptionEn: "",
-    imageUrl: IMAGE_PRESETS[0].url,
+    imageUrl: "",
     orderIndex: 1,
     isActive: true,
   });
@@ -175,7 +148,7 @@ export function AdminCategoriesView() {
       nameEn: "",
       descriptionAr: "",
       descriptionEn: "",
-      imageUrl: IMAGE_PRESETS[0].url,
+      imageUrl: "",
       orderIndex: nextOrder,
       isActive: true,
     });
@@ -191,7 +164,7 @@ export function AdminCategoriesView() {
       nameEn: cat.name.en,
       descriptionAr: cat.description?.ar || "",
       descriptionEn: cat.description?.en || "",
-      imageUrl: cat.imageUrl || IMAGE_PRESETS[0].url,
+      imageUrl: cat.imageUrl || "",
       orderIndex: cat.orderIndex,
       isActive: cat.isActive,
     });
@@ -845,17 +818,18 @@ export function AdminCategoriesView() {
           {/* Image Upload & URL Selection */}
           <div className="space-y-3 pt-2 border-t border-border/60">
             <div className="flex items-center justify-between">
-              <label htmlFor="catImageUrl" className="font-bold text-text-primary block text-xs">
+              <label htmlFor="catImageFile" className="font-bold text-text-primary block text-xs">
                 صورة الغلاف للقسم
               </label>
               <span className="text-2xs text-text-muted font-normal">
-                رفع من جهازك أو وضع رابط أو اختيار سريع
+                ارفع الصورة من جهازك
               </span>
             </div>
 
             {/* Hidden native file input */}
             <input
               ref={fileInputRef}
+              id="catImageFile"
               type="file"
               accept="image/*"
               onChange={handleCatImageUpload}
@@ -910,39 +884,6 @@ export function AdminCategoriesView() {
                     )}
                   </div>
 
-                  <input
-                    id="catImageUrl"
-                    type="url"
-                    value={formData.imageUrl}
-                    onChange={(e) => setFormData((p) => ({ ...p, imageUrl: e.target.value }))}
-                    placeholder="أو الصق رابط الصورة المباشر هنا (https://...)"
-                    dir="ltr"
-                    className="w-full p-2.5 rounded-xl bg-surface border border-border focus:border-primary text-text-primary text-2xs outline-hidden font-mono shadow-2xs"
-                  />
-                </div>
-              </div>
-
-              {/* Quick Image Presets */}
-              <div className="pt-2 border-t border-border/40">
-                <span className="text-2xs text-text-muted font-medium flex items-center gap-1 mb-1.5">
-                  <Sparkles className="w-3 h-3 text-primary" />
-                  <span>نماذج صور سريعة:</span>
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {IMAGE_PRESETS.map((preset, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setFormData((p) => ({ ...p, imageUrl: preset.url }))}
-                      className={`px-2.5 py-1 rounded-xl text-2xs border transition-all cursor-pointer ${
-                        formData.imageUrl === preset.url
-                          ? "bg-primary text-white border-primary font-bold shadow-2xs"
-                          : "bg-surface text-text-secondary border-border hover:bg-surface-secondary"
-                      }`}
-                    >
-                      {preset.name}
-                    </button>
-                  ))}
                 </div>
               </div>
             </div>

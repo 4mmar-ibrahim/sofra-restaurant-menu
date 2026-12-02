@@ -54,36 +54,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/toast";
 
-const LOGO_PRESETS = [
-  {
-    name: "شعار سفرة الكلاسيكي",
-    url: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=300&q=80",
-  },
-  {
-    name: "شعار ذهبي ملكي",
-    url: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=300&q=80",
-  },
-  {
-    name: "شعار ضيافة عصرية",
-    url: "https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=300&q=80",
-  },
-];
-
-const COVER_PRESETS = [
-  {
-    name: "صالة المطعم العائلية الفاخرة",
-    url: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1400&q=85",
-  },
-  {
-    name: "طاولات خارجية وأجواء ليلية",
-    url: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1400&q=85",
-  },
-  {
-    name: "مشاوي وطهي مباشر على الجمر",
-    url: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1400&q=85",
-  },
-];
-
 const WEEK_DAYS = [
   "السبت",
   "الأحد",
@@ -128,7 +98,7 @@ export function AdminGeneralSettingsView() {
   };
 
   // Logo File Upload Handler (Converts image to base64 Data URL)
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>, field: "logoUrl" | "coverUrl" = "logoUrl") => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -150,14 +120,14 @@ export function AdminGeneralSettingsView() {
               ...prev,
               branding: {
                 ...prev.branding,
-                logoUrl: base64,
+                [field]: base64,
               },
             }
           : null
       );
       showToast({
-        title: "تم تحميل الشعار بنجاح",
-        description: "تم تحديث الشعار في المعاينة. اضغط 'حفظ كافة التغييرات' للاعتماد.",
+        title: "تم تحميل الصورة",
+        description: "تم تحديث الصورة في المعاينة. اضغط 'حفظ كافة التغييرات' للاعتماد.",
         type: "success",
       });
     };
@@ -506,7 +476,7 @@ export function AdminGeneralSettingsView() {
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
-                onChange={handleLogoUpload}
+                onChange={(event) => handleLogoUpload(event)}
                 className="hidden"
               />
 
@@ -753,31 +723,6 @@ export function AdminGeneralSettingsView() {
                     </div>
                   </div>
 
-                  {/* Logo URL alternative input */}
-                  <div className="space-y-1">
-                    <label className="font-bold text-text-primary block text-2xs">
-                      أو أدخل رابط الشعار المباشر (URL):
-                    </label>
-                    <input
-                      type="url"
-                      value={formSettings.branding?.logoUrl || ""}
-                      onChange={(e) =>
-                        setFormSettings((p) =>
-                          p
-                            ? {
-                                ...p,
-                                branding: {
-                                  ...p.branding,
-                                  logoUrl: e.target.value,
-                                },
-                              }
-                            : null
-                        )
-                      }
-                      placeholder="https://example.com/logo.png"
-                      className="w-full p-2.5 rounded-xl bg-surface-secondary/50 border border-border text-text-primary font-mono text-2xs"
-                    />
-                  </div>
                 </CardContent>
               </Card>
 
@@ -963,153 +908,25 @@ export function AdminGeneralSettingsView() {
                   />
                 </div>
 
-                {/* Logo Image URL & Presets */}
-                <div className="space-y-2 pt-3 border-t border-border/60">
-                  <label className="font-bold text-text-primary flex items-center justify-between">
-                    <span>رابط شعار المطعم (Logo)</span>
-                    <span className="text-2xs text-text-muted font-normal">أيقونة أو صورة دائرية</span>
-                  </label>
-
-                  <div className="flex items-center gap-3">
-                    <div className="relative w-14 h-14 rounded-2xl overflow-hidden bg-surface-secondary border border-border shrink-0">
-                      {formSettings.branding?.logoUrl ? (
-                        <Image
-                          src={formSettings.branding.logoUrl}
-                          alt="شعار المطعم"
-                          fill
-                          sizes="56px"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <UtensilsCrossed className="w-6 h-6 text-text-muted m-auto" />
+                <section className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2" aria-label="صور الهوية">
+                  {([
+                    ["logoUrl", "شعار المطعم"],
+                    ["coverUrl", "صورة الغلاف"],
+                  ] as const).map(([field, title]) => (
+                    <div key={field} className="space-y-2 rounded-xl border border-border p-3">
+                      <h3 className="font-bold text-text-primary">{title}</h3>
+                      {formSettings.branding?.[field] && (
+                        <Image unoptimized src={formSettings.branding[field] || ""} alt={title} width={104} height={56} className="h-14 w-auto rounded-lg object-contain" />
+                      )}
+                      <input type="file" accept="image/*" aria-label={`رفع ${title} من الجهاز`} onChange={(event) => handleLogoUpload(event, field)} className="max-w-full text-xs text-text-primary file:me-2 file:rounded-md file:border file:border-border file:bg-surface-secondary file:px-2 file:py-1.5 file:text-text-primary" />
+                      {formSettings.branding?.[field] && (
+                        <Button type="button" size="sm" variant="outline" onClick={() => setFormSettings((current) => current ? { ...current, branding: { ...current.branding, [field]: "" } } : current)}>
+                          إزالة الصورة
+                        </Button>
                       )}
                     </div>
-                    <input
-                      type="url"
-                      value={formSettings.branding?.logoUrl || ""}
-                      onChange={(e) =>
-                        setFormSettings((p) =>
-                          p
-                            ? {
-                                ...p,
-                                branding: {
-                                  ...p.branding,
-                                  logoUrl: e.target.value,
-                                },
-                              }
-                            : null
-                        )
-                      }
-                      placeholder="https://images.unsplash.com/..."
-                      dir="ltr"
-                      className="flex-1 p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary text-2xs outline-hidden"
-                    />
-                  </div>
-
-                  {/* Logo Presets */}
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    <span className="text-2xs text-text-muted font-medium flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-primary" />
-                      <span>نماذج شعارات جاهزة:</span>
-                    </span>
-                    {LOGO_PRESETS.map((preset, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() =>
-                          setFormSettings((p) =>
-                            p
-                              ? {
-                                  ...p,
-                                  branding: {
-                                    ...p.branding,
-                                    logoUrl: preset.url,
-                                  },
-                                }
-                              : null
-                          )
-                        }
-                        className="px-2 py-1 rounded-lg text-2xs border border-border bg-surface-secondary hover:bg-surface text-text-secondary cursor-pointer"
-                      >
-                        {preset.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Cover Image URL & Presets */}
-                <div className="space-y-2 pt-3 border-t border-border/60">
-                  <label className="font-bold text-text-primary flex items-center justify-between">
-                    <span>صورة الغلاف والبانر الرئيسي (Cover Banner)</span>
-                    <span className="text-2xs text-text-muted font-normal">صورة أفقية عريضة</span>
-                  </label>
-
-                  <div className="flex items-center gap-3">
-                    <div className="relative w-24 h-14 rounded-xl overflow-hidden bg-surface-secondary border border-border shrink-0">
-                      {formSettings.branding?.coverUrl ? (
-                        <Image
-                          src={formSettings.branding.coverUrl}
-                          alt="صورة الغلاف"
-                          fill
-                          sizes="96px"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <Building2 className="w-6 h-6 text-text-muted m-auto" />
-                      )}
-                    </div>
-                    <input
-                      type="url"
-                      value={formSettings.branding?.coverUrl || ""}
-                      onChange={(e) =>
-                        setFormSettings((p) =>
-                          p
-                            ? {
-                                ...p,
-                                branding: {
-                                  ...p.branding,
-                                  coverUrl: e.target.value,
-                                },
-                              }
-                            : null
-                        )
-                      }
-                      placeholder="https://images.unsplash.com/..."
-                      dir="ltr"
-                      className="flex-1 p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary text-2xs outline-hidden"
-                    />
-                  </div>
-
-                  {/* Cover Presets */}
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    <span className="text-2xs text-text-muted font-medium flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-primary" />
-                      <span>نماذج أغلفة مطعم:</span>
-                    </span>
-                    {COVER_PRESETS.map((preset, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() =>
-                          setFormSettings((p) =>
-                            p
-                              ? {
-                                  ...p,
-                                  branding: {
-                                    ...p.branding,
-                                    coverUrl: preset.url,
-                                  },
-                                }
-                              : null
-                          )
-                        }
-                        className="px-2 py-1 rounded-lg text-2xs border border-border bg-surface-secondary hover:bg-surface text-text-secondary cursor-pointer"
-                      >
-                        {preset.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                  ))}
+                </section>
               </CardContent>
             </Card>
               <Card className="border-border/80 bg-surface shadow-xs">

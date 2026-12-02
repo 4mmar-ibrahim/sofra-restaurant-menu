@@ -293,110 +293,54 @@ export function MenuCatalog({
         </div>
       </div>
 
-      {/* 2. Unified Sticky Categories & Filters Navigation */}
-      <div className="sticky top-16 z-30 bg-surface/95 backdrop-blur-md border-b border-border shadow-xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          {/* Horizontal Categories Ribbon - Full width, smooth touch scroll on mobile */}
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-2.5 px-1 touch-pan-x">
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory("all");
-                setActiveFilterTab("all");
-              }}
-              aria-pressed={selectedCategory === "all" && activeFilterTab === "all"}
-              className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer shadow-2xs ${
-                selectedCategory === "all" && activeFilterTab === "all"
-                  ? "bg-primary text-white shadow-xs scale-[1.02]"
-                  : "bg-surface border border-border/80 text-text-secondary hover:text-text-primary hover:border-primary/40"
-              }`}
-            >
-              {t.allCategories} ({activeProducts.length})
-            </button>
-
-            {activeCategories.map((cat) => {
-              const count = activeProducts.filter((p) => p.categoryId === cat.id).length;
-              const isSelected = selectedCategory === cat.id && activeFilterTab === "all";
-
+      <div className="border-y border-border bg-surface">
+        <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-3 py-2 sm:px-6 lg:px-8 xl:flex-row xl:items-start xl:justify-between">
+          <div role="group" aria-label={locale === "en" ? "Menu categories" : "أقسام المنيو"} className="flex min-w-0 flex-wrap items-center gap-1.5">
+            {[{ id: "all", name: t.allCategories, count: activeProducts.length }, ...activeCategories.map((category) => ({
+              id: category.id,
+              name: label(category.name),
+              count: activeProducts.filter((product) => product.categoryId === category.id).length,
+            }))].map((category) => {
+              const selected = selectedCategory === category.id && activeFilterTab === "all";
               return (
                 <button
-                  key={cat.id}
+                  key={category.id}
                   type="button"
-                  onClick={() => {
-                    setSelectedCategory(cat.id);
-                    setActiveFilterTab("all");
-                  }}
-                  aria-pressed={isSelected}
-                  className={`px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold shrink-0 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs ${
-                    isSelected
-                      ? "bg-primary text-white shadow-xs scale-[1.02]"
-                      : "bg-surface border border-border/80 text-text-secondary hover:text-text-primary hover:border-primary/40"
-                  }`}
+                  aria-pressed={selected}
+                  onClick={() => { setSelectedCategory(category.id); setActiveFilterTab("all"); }}
+                  className={`inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-text-primary hover:bg-surface-secondary"}`}
                 >
-                  <span>{label(cat.name)}</span>
-                  <span
-                    className={`text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-mono ${
-                      isSelected
-                        ? "bg-white/25 text-white"
-                        : "bg-surface-secondary border border-border/50 text-text-muted"
-                    }`}
-                  >
-                    {count}
-                  </span>
+                  <span className="min-w-0 break-words text-start">{category.name}</span>
+                  <span className={`shrink-0 rounded px-1 text-[10px] tabular-nums ${selected ? "bg-black/15" : "bg-surface-secondary text-text-secondary"}`}>{category.count}</span>
                 </button>
               );
             })}
+          </div>
 
-            <div className="h-6 w-px bg-border shrink-0 mx-1" />
-
-            {/* Special Filter Pills */}
-            <button
-              type="button"
-              onClick={() => {
-                setActiveFilterTab(activeFilterTab === "bestseller" ? "all" : "bestseller");
-                setSelectedCategory("all");
-              }}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer shadow-2xs ${
-                activeFilterTab === "bestseller"
-                  ? "bg-amber-600 text-white shadow-xs scale-[1.02]"
-                  : "bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20"
-              }`}
-            >
-              <Flame className="w-3.5 h-3.5 text-amber-500" />
-              <span>{t.bestSellers}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveFilterTab(activeFilterTab === "offers" ? "all" : "offers");
-                setSelectedCategory("all");
-              }}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer shadow-2xs ${
-                activeFilterTab === "offers"
-                  ? "bg-emerald-600 text-white shadow-xs scale-[1.02]"
-                  : "bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20"
-              }`}
-            >
-              <Tag className="w-3.5 h-3.5 text-emerald-500" />
-              <span>{t.offers}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setActiveFilterTab(activeFilterTab === "new" ? "all" : "new");
-                setSelectedCategory("all");
-              }}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold shrink-0 transition-all cursor-pointer shadow-2xs ${
-                activeFilterTab === "new"
-                  ? "bg-primary text-white shadow-xs scale-[1.02]"
-                  : "bg-surface border border-border/80 text-text-secondary hover:text-text-primary hover:border-primary/40"
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-primary" />
-              <span>{t.newItems}</span>
-            </button>
+          <div role="group" aria-label={locale === "en" ? "Quick filters" : "فلاتر سريعة"} className="grid grid-cols-3 divide-x rtl:divide-x-reverse divide-border rounded-xl border border-border bg-surface-secondary p-0.5 text-xs font-bold xl:shrink-0 xl:divide-x-0">
+            {[
+              { id: "bestseller" as const, name: t.bestSellers, Icon: Flame },
+              { id: "offers" as const, name: t.offers, Icon: Tag },
+              { id: "new" as const, name: t.newItems, Icon: Sparkles },
+            ].map(({ id, name, Icon }) => {
+              const filter = id;
+              const selected = activeFilterTab === filter;
+              return (
+                <button
+                  key={filter}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => {
+                    setActiveFilterTab(selected ? "all" : filter);
+                    setSelectedCategory("all");
+                  }}
+                  className={`flex min-h-9 min-w-0 items-center justify-center gap-1 rounded-[9px] px-1.5 py-1 text-center leading-tight sm:px-3 ${selected ? "bg-surface text-primary shadow-xs" : "text-text-secondary hover:text-text-primary"}`}
+                >
+                  <Icon aria-hidden="true" className="size-3 shrink-0" />
+                  <span>{name}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -40,21 +40,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 
-const LOGO_PRESETS = [
-  {
-    name: "شعار سفرة الكلاسيكي",
-    url: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=300&q=80",
-  },
-  {
-    name: "شعار ذهبي فاخر",
-    url: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=300&q=80",
-  },
-  {
-    name: "شعار مقهى ومخبوزات",
-    url: "https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=300&q=80",
-  },
-];
-
 type ActiveTab = "receipt" | "localization" | "taxes" | "rounding";
 
 interface AdminReceiptAndFinancialSettingsViewProps {
@@ -421,37 +406,33 @@ export function AdminReceiptAndFinancialSettingsView({
                     </div>
                     <div className="flex-1 space-y-1">
                       <input
-                        type="text"
-                        value={settings.receipt.logoUrl || ""}
-                        onChange={(e) =>
-                          setSettings({
-                            ...settings,
-                            receipt: { ...settings.receipt, logoUrl: e.target.value },
-                          })
-                        }
-                        placeholder="رابط الشعار المباشر (https://...)"
-                        className="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-xs font-mono"
+                        type="file"
+                        accept="image/*"
+                        aria-label="رفع شعار الفاتورة من الجهاز"
+                        onChange={(event) => {
+                          const file = event.currentTarget.files?.[0];
+                          event.currentTarget.value = "";
+                          if (!file) return;
+                          if (!file.type.startsWith("image/") || file.size > 3 * 1024 * 1024) {
+                            showToast({ title: "اختار صورة أصغر من 3 ميجابايت", type: "error" });
+                            return;
+                          }
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result !== "string") return;
+                            const logoUrl = reader.result;
+                            setSettings((current) => ({ ...current, receipt: { ...current.receipt, logoUrl } }));
+                          };
+                          reader.onerror = () => showToast({ title: "تعذّر رفع الصورة", type: "error" });
+                          reader.readAsDataURL(file);
+                        }}
+                        className="max-w-full text-xs text-text-primary file:me-2 file:rounded-lg file:border file:border-border file:bg-surface-secondary file:px-2 file:py-2 file:text-text-primary"
                       />
                     </div>
                   </div>
 
                   {/* Logo Presets */}
                   <div className="flex flex-wrap gap-2 pt-1">
-                    {LOGO_PRESETS.map((p) => (
-                      <button
-                        key={p.url}
-                        type="button"
-                        onClick={() =>
-                          setSettings({
-                            ...settings,
-                            receipt: { ...settings.receipt, logoUrl: p.url },
-                          })
-                        }
-                        className="px-2.5 py-1 rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 text-stone-600 dark:text-stone-400 text-2xs hover:border-amber-500 transition-colors"
-                      >
-                        {p.name}
-                      </button>
-                    ))}
                     <button
                       type="button"
                       onClick={() =>

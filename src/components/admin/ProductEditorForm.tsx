@@ -37,33 +37,6 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/toast";
 import { formatCurrency } from "@/lib/utils";
 
-const SAMPLE_IMAGE_PRESETS = [
-  {
-    name: "مشاوي مشكلة فاخرة",
-    url: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "حمص باللحم والصنوبر",
-    url: "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "كبسة لحم حائلي",
-    url: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "فتوش وسلطة شامية",
-    url: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "كنافة نابلسية بالجبن",
-    url: "https://images.unsplash.com/photo-1579954115563-e72bf1381629?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    name: "عصير برتقال ورمان طازج",
-    url: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80",
-  },
-];
-
 const ALLERGEN_OPTIONS = [
   "غلوتين (قمح)",
   "مكسرات",
@@ -106,7 +79,6 @@ export function ProductEditorForm({
   const [imageUrl, setImageUrl] = useState<string>(
     initialProduct?.imageUrl ?? ""
   );
-  const [galleryInput, setGalleryInput] = useState<string>("");
   const [galleryImages, setGalleryImages] = useState<string[]>(
     initialProduct?.galleryImages || []
   );
@@ -213,13 +185,6 @@ export function ProductEditorForm({
   };
 
   // Add Gallery Image URL
-  const handleAddGalleryImage = () => {
-    if (galleryInput.trim()) {
-      setGalleryImages((prev) => [...prev, galleryInput.trim()]);
-      setGalleryInput("");
-    }
-  };
-
   const handleRemoveGalleryImage = (index: number) => {
     setGalleryImages((prev) => prev.filter((_, idx) => idx !== index));
   };
@@ -706,43 +671,6 @@ export function ProductEditorForm({
                         )}
                       </div>
 
-                      {/* Direct URL Input */}
-                      <div className="relative">
-                        <input
-                          id="prodImageUrl"
-                          type="url"
-                          value={imageUrl.startsWith("data:") ? "" : imageUrl}
-                          onChange={(e) => setImageUrl(e.target.value)}
-                          placeholder="https://"
-                          aria-label="رابط صورة الصنف"
-                          dir="ltr"
-                          className="w-full p-2.5 rounded-xl bg-surface border border-border focus:border-primary text-text-primary text-xs outline-hidden shadow-2xs font-mono"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Quick Presets */}
-                  <div className="pt-2 border-t border-border/40">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-2xs text-text-muted font-medium flex items-center gap-1">
-                        <Sparkles className="w-3 h-3 text-primary" />
-                        <span>نماذج صور سريعة:</span>
-                      </span>
-                      {SAMPLE_IMAGE_PRESETS.map((preset, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setImageUrl(preset.url)}
-                          className={`px-2.5 py-1 rounded-xl text-2xs border transition-all cursor-pointer ${
-                            imageUrl === preset.url
-                              ? "bg-primary text-white border-primary font-bold shadow-2xs"
-                              : "bg-surface text-text-secondary border-border hover:bg-surface-secondary hover:text-text-primary"
-                          }`}
-                        >
-                          {preset.name}
-                        </button>
-                      ))}
                     </div>
                   </div>
                 </div>
@@ -780,26 +708,6 @@ export function ProductEditorForm({
                     <span>رفع صورة إضافية</span>
                   </Button>
 
-                  <div className="flex min-w-0 flex-1 items-center gap-2">
-                    <input
-                      type="url"
-                      value={galleryInput}
-                      onChange={(e) => setGalleryInput(e.target.value)}
-                      placeholder="أو أدخل رابط صورة إضافية (https://...)"
-                      dir="ltr"
-                      className="min-w-0 flex-1 p-2.5 rounded-xl bg-surface-secondary border border-border focus:border-primary text-text-primary text-2xs outline-hidden"
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleAddGalleryImage}
-                      className="rounded-xl font-bold gap-1 text-xs shrink-0 cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>إضافة رابط</span>
-                    </Button>
-                  </div>
                 </div>
 
                 {galleryImages.length > 0 && (

@@ -50,6 +50,7 @@ function DigitalReceiptViewContent({
   const [order, setOrder] = useState<Order>(initialOrder);
   const [copiedLink, setCopiedLink] = useState(false);
   const { receipt: receiptSettings } = usePublicFinancial();
+  const receiptLogo = receiptSettings.logoUrl?.startsWith("data:image/") ? receiptSettings.logoUrl : restaurant.branding.logoUrl;
   const [paperOverride, setPaperWidth] = useState<"80mm" | "58mm">();
   const paperWidth = paperOverride ?? receiptSettings.paperWidth;
 
@@ -271,10 +272,10 @@ function DigitalReceiptViewContent({
           {/* Header Section */}
           <div className="text-center space-y-2.5 border-b-2 border-dashed border-stone-300 dark:border-stone-700 pb-5">
             <div className="relative w-14 h-14 rounded-2xl overflow-hidden bg-amber-50 dark:bg-stone-800 border-2 border-amber-500/20 mx-auto flex items-center justify-center shadow-2xs">
-              {restaurant.branding.logoUrl ? (
+              {receiptLogo ? (
                 <Image
                   unoptimized
-                  src={restaurant.branding.logoUrl}
+                  src={receiptLogo}
                   alt={restaurant.name.ar}
                   fill
                   sizes="56px"
