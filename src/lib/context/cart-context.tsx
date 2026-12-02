@@ -7,10 +7,7 @@ export { useCart, useCartStore };
 
 export const TABLE_QR_SESSION_KEY = "sofra_table_qr";
 
-/**
- * Backward compatibility wrapper for existing CartProvider usage.
- */
-export function CartProvider({ children }: { children: React.ReactNode }) {
+function CaptureTableQr() {
   const table = useSearchParams().get("table")?.trim();
 
   React.useEffect(() => {
@@ -23,9 +20,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [table]);
 
+  return null;
+}
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     useCartStore.getState().syncPromotions();
   }, []);
 
-  return <>{children}</>;
+  return (
+    <>
+      <React.Suspense fallback={null}><CaptureTableQr /></React.Suspense>
+      {children}
+    </>
+  );
 }
