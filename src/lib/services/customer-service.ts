@@ -1,3 +1,4 @@
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Customer } from "@/types/customer";
 import type { Order } from "@/types/order";
 import { initialCustomers } from "@/data/defaults/customers";
@@ -27,6 +28,11 @@ export async function updateCustomerNotes(
 ): Promise<{ success: boolean }> {
   if (typeof window === "undefined") return { success: true };
   try {
+    const client = getSupabaseBrowserClient();
+    if (client) {
+      const { error } = await client.from("customer_notes").upsert({ customer_id: customerIdOrPhone, notes });
+      if (error) return { success: false };
+    }
     const map = getStoredNotesMap();
     map[customerIdOrPhone] = notes;
     localStorage.setItem(CUSTOMER_NOTES_STORAGE_KEY, JSON.stringify(map));
@@ -45,6 +51,13 @@ export async function updateCustomerNotes(
 export async function getCustomers(): Promise<Customer[]> {
   const orders = await getOrders();
   const notesMap = getStoredNotesMap();
+  if (typeof window !== "undefined") {
+    const client = getSupabaseBrowserClient();
+    if (client) {
+      const { data } = await client.from("customer_notes").select("customer_id, notes");
+      for (const note of data ?? []) notesMap[note.customer_id] = note.notes;
+    }
+  }
 
   // Map to hold aggregated customers by normalized key (phone or name)
   const customerMap = new Map<string, {

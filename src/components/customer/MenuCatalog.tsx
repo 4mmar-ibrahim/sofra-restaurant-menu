@@ -296,9 +296,10 @@ export function MenuCatalog({
       <div className="border-y border-border bg-surface">
         <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-3 py-2 sm:px-6 lg:px-8 xl:flex-row xl:items-start xl:justify-between">
           <div role="group" aria-label={locale === "en" ? "Menu categories" : "أقسام المنيو"} className="flex min-w-0 flex-wrap items-center gap-1.5">
-            {[{ id: "all", name: t.allCategories, count: activeProducts.length }, ...activeCategories.map((category) => ({
+            {[{ id: "all", name: t.allCategories, imageUrl: undefined, count: activeProducts.length }, ...activeCategories.map((category) => ({
               id: category.id,
               name: label(category.name),
+              imageUrl: category.imageUrl,
               count: activeProducts.filter((product) => product.categoryId === category.id).length,
             }))].map((category) => {
               const selected = selectedCategory === category.id && activeFilterTab === "all";
@@ -310,6 +311,7 @@ export function MenuCatalog({
                   onClick={() => { setSelectedCategory(category.id); setActiveFilterTab("all"); }}
                   className={`inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold ${selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-text-primary hover:bg-surface-secondary"}`}
                 >
+                  {category.imageUrl && <Image src={category.imageUrl} alt="" width={20} height={20} unoptimized className="size-5 shrink-0 rounded object-cover" />}
                   <span className="min-w-0 break-words text-start">{category.name}</span>
                   <span className={`shrink-0 rounded px-1 text-[10px] tabular-nums ${selected ? "bg-black/15" : "bg-surface-secondary text-text-secondary"}`}>{category.count}</span>
                 </button>
