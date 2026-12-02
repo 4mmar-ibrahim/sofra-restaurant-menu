@@ -1,5 +1,7 @@
 "use client";
 
+import { useWebpUpload } from "@/lib/use-webp-upload";
+
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -60,6 +62,7 @@ export function ProductEditorForm({
 }: ProductEditorFormProps) {
   const router = useRouter();
   const { showToast } = useToast();
+  const { convertUpload, isConvertingImage } = useWebpUpload();
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
@@ -85,58 +88,14 @@ export function ProductEditorForm({
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const galleryFileInputRef = React.useRef<HTMLInputElement | null>(null);
 
-  // Upload Main Image from device (converts to base64 Data URL)
-  const handleMainImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 5 * 1024 * 1024) {
-      showToast({
-        title: "حجم الملف كبير",
-        description: "يرجى اختيار صورة بحجم أقل من 5 ميجابايت.",
-        type: "error",
-      });
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64 = event.target?.result as string;
-      setImageUrl(base64);
-      showToast({
-        title: "تم رفع صورة الطبق",
-        description: "تم تحميل الصورة بنجاح وتحديث المعاينة الفورية.",
-        type: "success",
-      });
-    };
-    reader.readAsDataURL(file);
+  const handleMainImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const webp = await convertUpload(event.currentTarget, 1400);
+    if (webp) setImageUrl(webp);
   };
 
-  // Upload Additional Gallery Image from device
-  const handleGalleryImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 5 * 1024 * 1024) {
-      showToast({
-        title: "حجم الملف كبير",
-        description: "يرجى اختيار صورة بحجم أقل من 5 ميجابايت.",
-        type: "error",
-      });
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64 = event.target?.result as string;
-      setGalleryImages((prev) => [...prev, base64]);
-      showToast({
-        title: "تمت إضافة صورة للمعرض",
-        description: "أضيفت الصورة بنجاح إلى صور المعرض الإضافية للطبق.",
-        type: "success",
-      });
-    };
-    reader.readAsDataURL(file);
+  const handleGalleryImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const webp = await convertUpload(event.currentTarget, 1200);
+    if (webp) setGalleryImages((previous) => [...previous, webp]);
   };
 
   // Configuration & Status
@@ -361,6 +320,7 @@ export function ProductEditorForm({
   // Handle Form Submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isConvertingImage) return;
 
     if (!validateForm()) {
       showToast({
@@ -470,7 +430,7 @@ export function ProductEditorForm({
           <Button type="button" variant="outline" onClick={() => router.push("/admin/products")} disabled={isSubmitting} className="min-h-11 rounded-lg">
             إلغاء
           </Button>
-          <Button type="submit" variant="primary" isLoading={isSubmitting} className="min-h-11 flex-1 gap-2 rounded-lg px-4 font-bold sm:flex-none">
+          <Button type="submit" variant="primary" isLoading={isSubmitting || isConvertingImage} className="min-h-11 flex-1 gap-2 rounded-lg px-4 font-bold sm:flex-none">
             <Save className="size-4" aria-hidden="true" />
             {isEditing ? "حفظ التغييرات" : "إضافة الصنف"}
           </Button>
@@ -606,6 +566,7 @@ export function ProductEditorForm({
                   type="file"
                   accept="image/*"
                   onChange={handleMainImageUpload}
+                  disabled={isConvertingImage}
                   className="hidden"
                 />
 
@@ -684,6 +645,7 @@ export function ProductEditorForm({
                   type="file"
                   accept="image/*"
                   onChange={handleGalleryImageUpload}
+                  disabled={isConvertingImage}
                   className="hidden"
                 />
 

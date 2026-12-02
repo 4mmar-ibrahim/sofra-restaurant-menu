@@ -1,5 +1,7 @@
 "use client";
 
+import { useWebpUpload } from "@/lib/use-webp-upload";
+
 import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import {
@@ -68,6 +70,7 @@ type SettingsTab = "openingScreen" | "identity" | "contact" | "hours" | "orderin
 
 export function AdminGeneralSettingsView() {
   const { showToast } = useToast();
+  const { convertUpload, isConvertingImage } = useWebpUpload();
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const [activeTab, setActiveTab] = useState<SettingsTab>("openingScreen");
@@ -78,60 +81,18 @@ export function AdminGeneralSettingsView() {
   const [previewLanguage, setPreviewLanguage] = useState<"ar" | "en">("ar");
   const [isPreviewingSplash, setIsPreviewingSplash] = useState<boolean>(false);
 
-  const handleBrowserIconUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = "";
-    if (!file) return;
-    const mimeType = file.type || (file.name.toLowerCase().endsWith(".ico") ? "image/x-icon" : "");
-    if (!["image/png", "image/jpeg", "image/webp", "image/gif", "image/x-icon", "image/vnd.microsoft.icon"].includes(mimeType) || file.size > 256 * 1024) {
-      showToast({ title: "اختار صورة PNG أو JPG أو WebP أو GIF أو ICO بحجم أقصاه 256 كيلوبايت", type: "error" });
-      return;
+  const handleBrowserIconUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const webp = await convertUpload(event.currentTarget, 128, 256 * 1024);
+    if (webp) {
+      setFormSettings((current) => current ? { ...current, branding: { ...current.branding, browserIconUrl: webp } } : current);
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== "string") return;
-      const icon = reader.result;
-      setFormSettings((current) => current ? { ...current, branding: { ...current.branding, browserIconUrl: icon } } : current);
-    };
-    reader.onerror = () => showToast({ title: "تعذّر قراءة صورة الأيقونة", type: "error" });
-    reader.readAsDataURL(file.slice(0, file.size, mimeType));
   };
 
-  // Logo File Upload Handler (Converts image to base64 Data URL)
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>, field: "logoUrl" | "coverUrl" = "logoUrl") => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 3 * 1024 * 1024) {
-      showToast({
-        title: "حجم الملف كبير",
-        description: "يرجى اختيار صورة بحجم أقل من 3 ميجابايت.",
-        type: "error",
-      });
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64 = event.target?.result as string;
-      setFormSettings((prev) =>
-        prev
-          ? {
-              ...prev,
-              branding: {
-                ...prev.branding,
-                [field]: base64,
-              },
-            }
-          : null
-      );
-      showToast({
-        title: "تم تحميل الصورة",
-        description: "تم تحديث الصورة في المعاينة. اضغط 'حفظ كافة التغييرات' للاعتماد.",
-        type: "success",
-      });
-    };
-    reader.readAsDataURL(file);
+  const handleLogoUpload = async (event: React.ChangeEvent<HTMLInputElement>, field: "logoUrl" | "coverUrl" = "logoUrl") => {
+    const webp = await convertUpload(event.currentTarget, field === "coverUrl" ? 1600 : 512, 3 * 1024 * 1024);
+    if (!webp) return;
+    setFormSettings((current) => current ? { ...current, branding: { ...current.branding, [field]: webp } } : current);
+    showToast({ title: "الصورة جاهزة للحفظ بصيغة WebP", type: "success" });
   };
 
   // Remove Restaurant Logo (Reverts to graceful fallback icon)
@@ -230,6 +191,7 @@ export function AdminGeneralSettingsView() {
   // Save Settings
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isConvertingImage) return;
 
     const [finalNameEn, finalWelcomeEn, finalTaglineEn, finalDescEn, translatedAddress] = await Promise.all([
       translateArabicToEnglish(formSettings.restaurantName.ar),
@@ -358,7 +320,7 @@ export function AdminGeneralSettingsView() {
             type="button"
             variant="primary"
             onClick={handleSave}
-            isLoading={isSaving}
+            isLoading={isSaving || isConvertingImage}
             className="rounded-xl font-bold gap-1.5 px-5 shadow-2xs"
           >
             <Save className="w-4 h-4" />
@@ -387,7 +349,7 @@ export function AdminGeneralSettingsView() {
               size="sm"
               variant="primary"
               onClick={handleSave}
-              isLoading={isSaving}
+              isLoading={isSaving || isConvertingImage}
               className="h-7 text-2xs px-3 font-bold"
             >
               حفظ الآن
@@ -804,7 +766,7 @@ export function AdminGeneralSettingsView() {
                     type="button"
                     variant="primary"
                     onClick={handleSave}
-                    isLoading={isSaving}
+                    isLoading={isSaving || isConvertingImage}
                     disabled={!hasUnsavedChanges}
                     className="rounded-xl font-bold gap-1.5 text-xs px-5 shadow-xs cursor-pointer"
                   >
@@ -918,7 +880,7 @@ export function AdminGeneralSettingsView() {
                       {formSettings.branding?.[field] && (
                         <Image unoptimized src={formSettings.branding[field] || ""} alt={title} width={104} height={56} className="h-14 w-auto rounded-lg object-contain" />
                       )}
-                      <input type="file" accept="image/*" aria-label={`رفع ${title} من الجهاز`} onChange={(event) => handleLogoUpload(event, field)} className="max-w-full text-xs text-text-primary file:me-2 file:rounded-md file:border file:border-border file:bg-surface-secondary file:px-2 file:py-1.5 file:text-text-primary" />
+                      <input type="file" accept="image/*" disabled={isConvertingImage} aria-label={`رفع ${title} من الجهاز`} onChange={(event) => handleLogoUpload(event, field)} className="max-w-full text-xs text-text-primary file:me-2 file:rounded-md file:border file:border-border file:bg-surface-secondary file:px-2 file:py-1.5 file:text-text-primary" />
                       {formSettings.branding?.[field] && (
                         <Button type="button" size="sm" variant="outline" onClick={() => setFormSettings((current) => current ? { ...current, branding: { ...current.branding, [field]: "" } } : current)}>
                           إزالة الصورة
@@ -939,7 +901,7 @@ export function AdminGeneralSettingsView() {
                     {(formSettings.branding?.browserIconUrl || formSettings.branding?.logoUrl) && (
                       <Image unoptimized src={formSettings.branding.browserIconUrl || formSettings.branding.logoUrl || ""} alt="معاينة أيقونة التبويب" width={36} height={36} className="size-9 rounded-md object-contain" />
                     )}
-                    <input type="file" aria-label="رفع أيقونة تبويب المتصفح" accept="image/png,image/jpeg,image/webp,image/gif,image/x-icon,image/vnd.microsoft.icon,.ico" onChange={handleBrowserIconUpload} className="max-w-full text-sm text-text-primary file:me-2 file:rounded-lg file:border file:border-border file:bg-surface-secondary file:px-3 file:py-2 file:text-text-primary" />
+                    <input type="file" aria-label="رفع أيقونة تبويب المتصفح" accept="image/png,image/jpeg,image/webp,image/gif,image/x-icon,image/vnd.microsoft.icon,.ico" onChange={handleBrowserIconUpload} disabled={isConvertingImage} className="max-w-full text-sm text-text-primary file:me-2 file:rounded-lg file:border file:border-border file:bg-surface-secondary file:px-3 file:py-2 file:text-text-primary" />
                     {formSettings.branding?.browserIconUrl && (
                       <Button type="button" variant="outline" onClick={() => setFormSettings((current) => current ? { ...current, branding: { ...current.branding, browserIconUrl: "" } } : current)}>
                         استخدام شعار المطعم

@@ -1,5 +1,7 @@
 "use client";
 
+import { useWebpUpload } from "@/lib/use-webp-upload";
+
 import React, { useState, useEffect, useMemo, useTransition } from "react";
 import Image from "next/image";
 import {
@@ -50,6 +52,7 @@ interface FormErrors {
 
 export function AdminCategoriesView() {
   const { showToast } = useToast();
+  const { convertUpload, isConvertingImage } = useWebpUpload();
   const [, startTransition] = useTransition();
 
   // State
@@ -75,31 +78,9 @@ export function AdminCategoriesView() {
   const [errors, setErrors] = useState<FormErrors>({});
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
-  // Upload Category Cover Image from device
-  const handleCatImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 5 * 1024 * 1024) {
-      showToast({
-        title: "حجم الملف كبير",
-        description: "يرجى اختيار صورة بحجم أقل من 5 ميجابايت.",
-        type: "error",
-      });
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64 = event.target?.result as string;
-      setFormData((prev) => ({ ...prev, imageUrl: base64 }));
-      showToast({
-        title: "تم رفع صورة القسم",
-        description: "تم تحميل الصورة بنجاح.",
-        type: "success",
-      });
-    };
-    reader.readAsDataURL(file);
+  const handleCatImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const webp = await convertUpload(event.currentTarget, 560);
+    if (webp) setFormData((previous) => ({ ...previous, imageUrl: webp }));
   };
 
   // Delete Confirmation State
@@ -206,6 +187,7 @@ export function AdminCategoriesView() {
   // Handle Form Submission (Create or Update)
   const handleSubmitForm = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isConvertingImage) return;
     if (!validateForm()) return;
 
     setIsSubmitting(true);
@@ -772,7 +754,7 @@ export function AdminCategoriesView() {
               type="button"
               variant="primary"
               size="sm"
-              isLoading={isSubmitting}
+              isLoading={isSubmitting || isConvertingImage}
               onClick={handleSubmitForm}
               className="font-bold"
             >
@@ -844,6 +826,7 @@ export function AdminCategoriesView() {
               type="file"
               accept="image/*"
               onChange={handleCatImageUpload}
+              disabled={isConvertingImage}
               className="hidden"
             />
 

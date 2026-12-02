@@ -1,5 +1,7 @@
 "use client";
 
+import { useWebpUpload } from "@/lib/use-webp-upload";
+
 import { translateArabicToEnglish } from "@/lib/services/auto-translate";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
@@ -52,6 +54,7 @@ export function AdminReceiptAndFinancialSettingsView({
   initialTab = "receipt",
 }: AdminReceiptAndFinancialSettingsViewProps) {
   const { showToast } = useToast();
+  const { convertUpload, isConvertingImage } = useWebpUpload();
   const printAreaRef = useRef<HTMLDivElement>(null);
 
   // Active Tab
@@ -288,7 +291,7 @@ export function AdminReceiptAndFinancialSettingsView({
             type="button"
             size="sm"
             onClick={handleSaveSettings}
-            disabled={!hasChanges || isSaving}
+            disabled={!hasChanges || isSaving || isConvertingImage}
             className="text-xs bg-amber-600 hover:bg-amber-700 text-white font-bold gap-1.5 shadow-sm"
           >
             {isSaving ? (
@@ -414,22 +417,10 @@ export function AdminReceiptAndFinancialSettingsView({
                         type="file"
                         accept="image/*"
                         aria-label="رفع شعار الفاتورة من الجهاز"
-                        onChange={(event) => {
-                          const file = event.currentTarget.files?.[0];
-                          event.currentTarget.value = "";
-                          if (!file) return;
-                          if (!file.type.startsWith("image/") || file.size > 3 * 1024 * 1024) {
-                            showToast({ title: "اختار صورة أصغر من 3 ميجابايت", type: "error" });
-                            return;
-                          }
-                          const reader = new FileReader();
-                          reader.onload = () => {
-                            if (typeof reader.result !== "string") return;
-                            const logoUrl = reader.result;
-                            setSettings((current) => ({ ...current, receipt: { ...current.receipt, logoUrl } }));
-                          };
-                          reader.onerror = () => showToast({ title: "تعذّر رفع الصورة", type: "error" });
-                          reader.readAsDataURL(file);
+                        disabled={isConvertingImage}
+                        onChange={async (event) => {
+                          const logoUrl = await convertUpload(event.currentTarget, 384, 3 * 1024 * 1024);
+                          if (logoUrl) setSettings((current) => ({ ...current, receipt: { ...current.receipt, logoUrl } }));
                         }}
                         className="max-w-full text-xs text-text-primary file:me-2 file:rounded-lg file:border file:border-border file:bg-surface-secondary file:px-2 file:py-2 file:text-text-primary"
                       />
