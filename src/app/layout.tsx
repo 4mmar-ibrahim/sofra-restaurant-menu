@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.shortName}`,
   },
   description: siteConfig.description,
+  icons: { icon: "/site-icon?v=1" },
 };
 
 export const viewport: Viewport = {

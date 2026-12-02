@@ -11,6 +11,7 @@ export interface WelcomeMessageSettings {
 
 export interface RestaurantBranding {
   logoUrl?: string;
+  browserIconUrl?: string;
   coverUrl?: string;
   primaryColor?: string;
   accentColor?: string;

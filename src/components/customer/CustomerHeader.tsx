@@ -5,10 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ShoppingBag, Globe, Shield, PhoneCall, UtensilsCrossed } from "lucide-react";
 import { CUSTOMER_NAV_LINKS } from "@/lib/constants/navigation";
-import { initialRestaurant } from "@/data/defaults";
-import { initialSettings } from "@/data/defaults/settings";
-import { getGeneralSettings } from "@/lib/services/settings-service";
-import type { SystemGeneralSettings } from "@/types/restaurant";
+import { usePublicSettings } from "@/lib/context/public-settings";
 import { useCart } from "@/lib/context/cart-context";
 import { useTranslation } from "@/lib/i18n";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -16,45 +13,10 @@ import { StatusBadge } from "@/components/ui/status-badge";
 export function CustomerHeader() {
   const { totalItems } = useCart();
   const { t, locale, toggleLocale } = useTranslation();
-  const [settings, setSettings] = React.useState<SystemGeneralSettings>(initialSettings.general);
-  const [logoFailed, setLogoFailed] = React.useState(false);
-
-  React.useEffect(() => {
-    let isMounted = true;
-    const fetchSettings = () => {
-      getGeneralSettings().then((res) => {
-        if (isMounted) {
-          setSettings(res);
-          setLogoFailed(false);
-        }
-      });
-    };
-    fetchSettings();
-
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key?.includes("settings")) {
-        fetchSettings();
-      }
-    };
-    const handleBranding = (e: Event) => {
-      const custom = e as CustomEvent<SystemGeneralSettings>;
-      if (custom.detail) {
-        setSettings(custom.detail);
-        setLogoFailed(false);
-      } else {
-        fetchSettings();
-      }
-    };
-
-    window.addEventListener("storage", handleStorage);
-    window.addEventListener("sofra-branding-updated", handleBranding);
-
-    return () => {
-      isMounted = false;
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener("sofra-branding-updated", handleBranding);
-    };
-  }, []);
+  const settings = usePublicSettings();
+  const logoUrl = settings.branding?.logoUrl;
+  const [failedLogo, setFailedLogo] = React.useState<string>();
+  const restaurantName = locale === "en" ? settings.restaurantName.en || settings.restaurantName.ar : settings.restaurantName.ar;
 
   const isActuallyOpen =
     settings.operatingHours.isOpen &&
@@ -75,15 +37,17 @@ export function CustomerHeader() {
         {/* Restaurant Identity & Logo */}
         <Link href="/menu" className="flex items-center gap-2.5 group shrink-0 min-w-0">
           <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-border shadow-subtle shrink-0 bg-surface flex items-center justify-center">
-            {settings.branding?.logoUrl && !logoFailed ? (
+            {logoUrl && failedLogo !== logoUrl ? (
               <Image
                 unoptimized
-                src={settings.branding.logoUrl}
-                alt={locale === "en" ? (settings.restaurantName.en || "Sofra Gourmet") : settings.restaurantName.ar}
+                src={logoUrl}
+                loading="eager"
+                fetchPriority="high"
+                alt={restaurantName}
                 fill
                 className="object-cover"
                 sizes="36px"
-                onError={() => setLogoFailed(true)}
+                onError={() => setFailedLogo(logoUrl)}
               />
             ) : (
               <div className="w-full h-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
@@ -95,7 +59,7 @@ export function CustomerHeader() {
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="font-extrabold text-text-primary text-xs sm:text-base leading-tight truncate max-w-[140px] min-[380px]:max-w-[190px] sm:max-w-none">
-                {locale === "en" ? (settings.restaurantName.en || "Sofra Gourmet") : settings.restaurantName.ar}
+                {restaurantName}
               </span>
               <div className="hidden sm:block shrink-0">
                 <StatusBadge

@@ -108,6 +108,25 @@ export function AdminGeneralSettingsView() {
   const [previewLanguage, setPreviewLanguage] = useState<"ar" | "en">("ar");
   const [isPreviewingSplash, setIsPreviewingSplash] = useState<boolean>(false);
 
+  const handleBrowserIconUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+    const mimeType = file.type || (file.name.toLowerCase().endsWith(".ico") ? "image/x-icon" : "");
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif", "image/x-icon", "image/vnd.microsoft.icon"].includes(mimeType) || file.size > 256 * 1024) {
+      showToast({ title: "اختار صورة PNG أو JPG أو WebP أو GIF أو ICO بحجم أقصاه 256 كيلوبايت", type: "error" });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") return;
+      const icon = reader.result;
+      setFormSettings((current) => current ? { ...current, branding: { ...current.branding, browserIconUrl: icon } } : current);
+    };
+    reader.onerror = () => showToast({ title: "تعذّر قراءة صورة الأيقونة", type: "error" });
+    reader.readAsDataURL(file.slice(0, file.size, mimeType));
+  };
+
   // Logo File Upload Handler (Converts image to base64 Data URL)
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -854,6 +873,7 @@ export function AdminGeneralSettingsView() {
 
           {/* TAB 1: RESTAURANT IDENTITY */}
           {activeTab === "identity" && (
+            <div className="space-y-5">
             <Card className="border-border/80 bg-surface shadow-xs">
               <CardHeader className="p-5 border-b border-border">
                 <CardTitle className="text-base font-black text-text-primary flex items-center gap-2">
@@ -1092,6 +1112,27 @@ export function AdminGeneralSettingsView() {
                 </div>
               </CardContent>
             </Card>
+              <Card className="border-border/80 bg-surface shadow-xs">
+                <CardHeader className="border-b border-border p-5">
+                  <CardTitle className="text-base">أيقونة تبويب المتصفح</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3 p-5">
+                  <p className="text-sm text-text-secondary">صورة مربعة بحجم أقصاه 256 كيلوبايت. لو سبتها فاضية، هيظهر شعار المطعم.</p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {(formSettings.branding?.browserIconUrl || formSettings.branding?.logoUrl) && (
+                      <Image unoptimized src={formSettings.branding.browserIconUrl || formSettings.branding.logoUrl || ""} alt="معاينة أيقونة التبويب" width={36} height={36} className="size-9 rounded-md object-contain" />
+                    )}
+                    <input type="file" aria-label="رفع أيقونة تبويب المتصفح" accept="image/png,image/jpeg,image/webp,image/gif,image/x-icon,image/vnd.microsoft.icon,.ico" onChange={handleBrowserIconUpload} className="max-w-full text-sm text-text-primary file:me-2 file:rounded-lg file:border file:border-border file:bg-surface-secondary file:px-3 file:py-2 file:text-text-primary" />
+                    {formSettings.branding?.browserIconUrl && (
+                      <Button type="button" variant="outline" onClick={() => setFormSettings((current) => current ? { ...current, branding: { ...current.branding, browserIconUrl: "" } } : current)}>
+                        استخدام شعار المطعم
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+            </div>
           )}
 
           {/* TAB 2: CONTACT & LOCATIONS */}
@@ -1771,6 +1812,8 @@ export function AdminGeneralSettingsView() {
       {isPreviewingSplash && (
         <PlatformSplashScreen
           forcePreview={true}
+          previewBranding={formSettings.branding}
+          previewName={formSettings.restaurantName.ar}
           onPreviewClose={() => setIsPreviewingSplash(false)}
         />
       )}

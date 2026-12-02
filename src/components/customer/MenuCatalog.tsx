@@ -22,12 +22,10 @@ import {
   Zap,
 } from "lucide-react";
 import type { MenuItem, MenuCategory, Promotion } from "@/types";
-import type { SystemGeneralSettings } from "@/types/restaurant";
 import { getPromotions } from "@/lib/services/discount-engine";
-import { getGeneralSettings } from "@/lib/services/settings-service";
+import { usePublicSettings } from "@/lib/context/public-settings";
 import { getCustomerMenuProducts } from "@/lib/services/product-service";
 import { getActiveCategories } from "@/lib/services/category-service";
-import { initialSettings } from "@/data/defaults/settings";
 import { useCart } from "@/lib/context/cart-context";
 import { useTranslation } from "@/lib/i18n";
 import {
@@ -67,7 +65,7 @@ export function MenuCatalog({
     "all" | "bestseller" | "offers" | "new"
   >("all");
   const [activePromos, setActivePromos] = React.useState<Promotion[]>([]);
-  const [restaurantSettings, setRestaurantSettings] = React.useState<SystemGeneralSettings>(initialSettings.general);
+  const restaurantSettings = usePublicSettings();
   const [recentlyAddedId, setRecentlyAddedId] = React.useState<string | null>(null);
   const [copiedCouponCode, setCopiedCouponCode] = React.useState<string | null>(null);
 
@@ -103,25 +101,6 @@ export function MenuCatalog({
         setActivePromos(active);
       }
     });
-    const fetchSettings = () => {
-      getGeneralSettings().then((res) => {
-        if (isMounted) {
-          setRestaurantSettings(res);
-        }
-      });
-    };
-    fetchSettings();
-
-    const handleBranding = (e: Event) => {
-      const custom = e as CustomEvent<SystemGeneralSettings>;
-      if (custom.detail && isMounted) {
-        setRestaurantSettings(custom.detail);
-      } else {
-        fetchSettings();
-      }
-    };
-    window.addEventListener("sofra-branding-updated", handleBranding);
-
     Promise.all([getActiveCategories(), getCustomerMenuProducts()]).then(([cats, prods]) => {
       if (isMounted) {
         const activeIds = new Set(cats.map((category) => category.id));
@@ -131,7 +110,6 @@ export function MenuCatalog({
     });
     return () => {
       isMounted = false;
-      window.removeEventListener("sofra-branding-updated", handleBranding);
     };
   }, []);
 

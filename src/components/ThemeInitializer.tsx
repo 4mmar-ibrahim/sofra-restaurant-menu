@@ -7,8 +7,7 @@ import { useOrderStore } from "@/lib/stores/order-store";
 
 export function ThemeInitializer() {
   useEffect(() => {
-    // Apply saved theme configuration immediately on client mount
-    useThemeStore.getState().applyToDOM();
+    if (location.pathname.startsWith("/admin")) useThemeStore.getState().applyToDOM();
     // Apply saved localization settings
     useLocalizationStore.getState().applyToDOM();
     // Sync order store mocks
