@@ -435,3 +435,9 @@ textarea {
 [dir="rtl"] .sofra-banner-photo {
   border-radius: 0 36% 36% 0 / 0 48% 48% 0;
 }
+
+@media print {
+  body:has(.customer-receipt-save-only) {
+    display: none !important;
+  }
+}

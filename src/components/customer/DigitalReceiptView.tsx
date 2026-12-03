@@ -1,15 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Printer,
   Download,
-  Share2,
   ArrowRight,
   UtensilsCrossed,
-  Check,
   MapPin,
   Phone,
   Receipt,
@@ -47,11 +44,10 @@ function DigitalReceiptViewContent({
   const restaurant = usePublicRestaurant();
   const { showToast } = useToast();
   const [order, setOrder] = useState<Order>(initialOrder);
-  const [copiedLink, setCopiedLink] = useState(false);
+  const receiptCard = useRef<HTMLDivElement>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const { receipt: receiptSettings, taxes, localization } = usePublicFinancial();
   const receiptLogo = receiptSettings.logoUrl?.startsWith("data:image/") ? receiptSettings.logoUrl : restaurant.branding.logoUrl;
-  const [paperOverride, setPaperWidth] = useState<"80mm" | "58mm">();
-  const paperWidth = paperOverride ?? receiptSettings.paperWidth;
 
   // Immutable financial snapshot (preserves historical numbers accurately)
   const financialSnapshot = useMemo(() => {
@@ -93,82 +89,45 @@ function DigitalReceiptViewContent({
     };
   }, [orderNumber]);
 
-  // Handle Print Action
-  const handlePrint = () => {
-    if (typeof window !== "undefined") {
-      window.print();
-    }
-  };
-
-  // Handle Share / Copy Link Action
-  const handleShare = async () => {
-    const shareUrl = typeof window !== "undefined" ? window.location.href : "";
-    const shareData = {
-      title: `فاتورة طلب ${order.orderNumber} - ${restaurant.name.ar}`,
-      text: `فاتورة إلكترونية مبسطة لطلب رقم ${order.orderNumber} بمبلغ ${formatCurrency(order.total)}`,
-      url: shareUrl,
-    };
-
-    if (typeof navigator !== "undefined" && navigator.share) {
-      try {
-        await navigator.share(shareData);
-        return;
-      } catch {
-        // Fallback to copy link
-      }
-    }
-
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopiedLink(true);
-      showToast({
-        title: "تم نسخ رابط الفاتورة",
-        description: "تم نسخ الرابط المباشر للفاتورة الإلكترونية بنجاح.",
-        type: "success",
+  async function saveReceipt() {
+    if (!receiptCard.current || isSaving) return;
+    const card = receiptCard.current;
+    setIsSaving(true);
+    try {
+      const [{ toCanvas }, { jsPDF }] = await Promise.all([
+        import("html-to-image"),
+        import("jspdf"),
+      ]);
+      await document.fonts.ready;
+      const canvas = await toCanvas(card, {
+        pixelRatio: 2,
+        style: { boxShadow: "none", margin: "0" },
       });
-      setTimeout(() => setCopiedLink(false), 2500);
+      const width = 320;
+      const height = width * canvas.height / canvas.width;
+      if (!Number.isFinite(height) || height <= 0) throw new Error("Empty receipt");
+      const pdf = new jsPDF({
+        unit: "pt",
+        format: [width, height],
+        orientation: width > height ? "landscape" : "portrait",
+        compress: true,
+      });
+      pdf.addImage(canvas, "PNG", 0, 0, width, height, undefined, "FAST");
+      pdf.save(`sofra-receipt-${order.orderNumber}.pdf`);
+    } catch {
+      showToast({
+        title: "تعذّر حفظ الفاتورة",
+        description: "جرّب تحميلها مرة تانية.",
+        type: "error",
+      });
+    } finally {
+      setIsSaving(false);
     }
-  };
+  }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
-      {/* Print Specific CSS Overrides */}
-      <style dangerouslySetInnerHTML={{ __html: `
-        @media print {
-          body {
-            background: #ffffff !important;
-            color: #000000 !important;
-            font-size: 12px !important;
-            margin: 0 !important;
-            padding: 0 !important;
-          }
-          header, footer, nav, .no-print {
-            display: none !important;
-          }
-          .receipt-paper {
-            width: ${paperWidth === "58mm" ? "56mm" : "78mm"} !important;
-            max-width: 100% !important;
-            margin: 0 auto !important;
-            padding: 4mm !important;
-            border: none !important;
-            box-shadow: none !important;
-            background: #ffffff !important;
-            color: #000000 !important;
-          }
-          .receipt-paper * {
-            color: #000000 !important;
-            border-color: #333333 !important;
-            box-shadow: none !important;
-          }
-          @page {
-            margin: 0;
-            size: ${paperWidth === "58mm" ? "58mm auto" : "80mm auto"};
-          }
-        }
-      `}} />
-
-      {/* Top Action Toolbar (Hidden during Print) */}
-      <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
+    <div className="customer-receipt-save-only mx-auto max-w-4xl space-y-5 px-4 py-5 sm:px-6 sm:py-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-3">
           <Link
             href={`/order/${order.orderNumber}`}
@@ -186,87 +145,24 @@ function DigitalReceiptViewContent({
           </Link>
         </div>
 
-        {/* Actions Button Group */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Thermal Paper Width Switcher */}
-          <div className="inline-flex items-center p-0.5 rounded-xl bg-surface-secondary border border-border text-xs">
-            <button
-              type="button"
-              onClick={() => setPaperWidth("80mm")}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
-                paperWidth === "80mm"
-                  ? "bg-surface text-primary shadow-2xs"
-                  : "text-text-muted hover:text-text-primary"
-              }`}
-            >
-              80mm (قياسي)
-            </button>
-            <button
-              type="button"
-              onClick={() => setPaperWidth("58mm")}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
-                paperWidth === "58mm"
-                  ? "bg-surface text-primary shadow-2xs"
-                  : "text-text-muted hover:text-text-primary"
-              }`}
-            >
-              58mm (حراري)
-            </button>
-          </div>
-
-          <Button
-            type="button"
-            onClick={handlePrint}
-            size="sm"
-            className="rounded-xl font-bold gap-1.5 px-4 shadow-2xs"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>طباعة الفاتورة</span>
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handlePrint}
-            className="rounded-xl font-bold gap-1.5 px-3"
-            title="حفظ الفاتورة كملف PDF عبر أمر الطباعة"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>تحميل PDF</span>
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleShare}
-            className="rounded-xl font-bold gap-1.5 px-3"
-          >
-            {copiedLink ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-success stroke-[2.5]" />
-                <span className="text-success">منسوخ</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="w-3.5 h-3.5" />
-                <span>مشاركة</span>
-              </>
-            )}
-          </Button>
-        </div>
+        <Button
+          type="button"
+          onClick={saveReceipt}
+          isLoading={isSaving}
+          className="min-h-11 gap-2 rounded-xl px-4 font-bold"
+        >
+          <Download aria-hidden="true" className="size-4" />
+          <span>حفظ الفاتورة PDF</span>
+        </Button>
       </div>
 
-      {/* Main Printable Digital Receipt Card */}
       <div className="flex justify-center">
         <div
-          className={`receipt-paper relative w-full transition-all duration-200 ${
-            paperWidth === "58mm" ? "max-w-[340px]" : "max-w-md"
-          } bg-[#FCFBF8] dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 rounded-3xl shadow-md sm:shadow-lg p-6 sm:p-7 text-stone-900 dark:text-stone-100 font-sans text-xs space-y-5 print:shadow-none print:border-none print:rounded-none print:bg-white`}
+          ref={receiptCard}
+          className="relative w-full max-w-md space-y-5 rounded-3xl border border-stone-200/90 bg-[#FCFBF8] p-6 font-sans text-xs text-stone-900 shadow-md sm:p-7 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-100"
         >
           {/* Top Decorative Warm Accent */}
-          <div className="no-print -mx-6 sm:-mx-7 -mt-6 sm:-mt-7 mb-4 h-1 bg-amber-500/80 rounded-t-3xl" />
+          <div className="-mx-6 sm:-mx-7 -mt-6 sm:-mt-7 mb-4 h-1 bg-amber-500/80 rounded-t-3xl" />
 
           {/* Header Section */}
           <div className="text-center space-y-2.5 border-b-2 border-dashed border-stone-300 dark:border-stone-700 pb-5">
