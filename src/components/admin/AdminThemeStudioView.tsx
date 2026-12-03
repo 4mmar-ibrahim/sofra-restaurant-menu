@@ -167,6 +167,13 @@ export function AdminThemeStudioView() {
   // Select a Theme
   const handleSelectTheme = (theme: RestaurantTheme) => {
     setSelectedThemeId(theme.id);
+    if (theme.id === "mocha-house") {
+      const accent = (selectedMode === "dark" && theme.accents.find((item) => item.id === "sweet-crema")) || theme.accents[0];
+      setSelectedAccentId(accent.id);
+      setCustomAccentHex(accent.hex);
+      setIsCustomColorActive(false);
+      return;
+    }
     // Reset to theme's first default accent
     if (theme.accents.length > 0 && !isCustomColorActive) {
       setSelectedAccentId(theme.accents[0].id);

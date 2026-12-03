@@ -432,3 +432,15 @@ textarea {
   border-top: 0;
   margin-top: 0;
 }
+
+.customer-scope[data-storefront-theme="mocha-house"] .storefront-header {
+  background: linear-gradient(110deg, var(--surface), var(--surface-secondary));
+}
+
+.customer-scope[data-storefront-theme="mocha-house"] .customer-menu-paper::before {
+  opacity: 0.08;
+}
+
+.customer-scope[data-storefront-theme="mocha-house"] .menu-dish-price {
+  color: var(--accent);
+}
