@@ -424,7 +424,7 @@ textarea {
 
 .sofra-menu-banner {
   background: radial-gradient(ellipse at 10% 85%, #ffffff0e, transparent 55%),
-    linear-gradient(132deg, #24140d, #65341e);
+    linear-gradient(132deg, #24140d, color-mix(in srgb, var(--primary) 30%, #382018));
 }
 
 .sofra-banner-photo {

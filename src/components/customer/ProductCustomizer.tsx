@@ -358,22 +358,6 @@ export function ProductCustomizer({
 
             {/* Badges Overlay */}
             <div className="absolute top-4 right-4 flex flex-col gap-2 z-10">
-              {product.originalPrice && product.originalPrice > product.price && (
-                <span className="px-3 py-1 rounded-full text-xs font-black bg-danger text-white shadow-sm">
-                  {locale === "en" ? "Discount" : "خصم"}{" "}
-                  {Math.round(
-                    ((product.originalPrice - product.price) /
-                      product.originalPrice) *
-                      100
-                  )}
-                  %
-                </span>
-              )}
-              {product.isBestSeller && (
-                <span className="text-xs font-extrabold text-white drop-shadow-[0_1px_2px_#000] [text-shadow:0_1px_4px_#000,0_0_5px_#000]">
-                  {t.bestSellerBadge}
-                </span>
-              )}
             </div>
 
             {/* Availability Overlay */}
@@ -481,16 +465,6 @@ export function ProductCustomizer({
                     {t.currency}
                   </span>
                 </div>
-                {(selectedVariant?.originalPrice || product.originalPrice) && (
-                  <p className="text-xs text-text-muted line-through text-left mt-0.5">
-                    {formatCurrency(
-                      selectedVariant?.originalPrice ||
-                        product.originalPrice ||
-                        0,
-                      t.currency
-                    )}
-                  </p>
-                )}
               </div>
             </div>
 
@@ -547,11 +521,6 @@ export function ProductCustomizer({
                         <span className="text-sm font-black text-primary">
                           {formatCurrency(v.price, t.currency)}
                         </span>
-                        {v.originalPrice && (
-                          <p className="text-xs text-text-muted line-through">
-                            {formatCurrency(v.originalPrice, t.currency)}
-                          </p>
-                        )}
                       </div>
                     </button>
                   );

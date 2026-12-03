@@ -8,19 +8,14 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   Search,
-  ChevronDown,
   LayoutGrid,
   Plus,
   ArrowDown,
-  Flame,
-  Tag,
   UtensilsCrossed,
   AlertTriangle,
   Check,
-  Copy,
 } from "lucide-react";
-import type { MenuItem, MenuCategory, Promotion } from "@/types";
-import { getPromotions } from "@/lib/services/discount-engine";
+import type { MenuItem, MenuCategory } from "@/types";
 import { useMenuSearch } from "@/lib/context/menu-search";
 import { usePublicSettings } from "@/lib/context/public-settings";
 import { getCustomerMenuProducts } from "@/lib/services/product-service";
@@ -66,69 +61,21 @@ export function MenuCatalog({
   const searchQuery = menuSearch?.searchQuery ?? "";
   const setSearchQuery = menuSearch?.setSearchQuery;
   const [selectedCategory, setSelectedCategory] = React.useState<string>(initialCategory);
-  const [isCategoryOpen, setIsCategoryOpen] = React.useState(false);
-  const categoryPicker = React.useRef<HTMLDivElement>(null);
-  const categoryTrigger = React.useRef<HTMLButtonElement>(null);
-  const categoryPanelId = React.useId();
-  const currentCategory = activeCategories.find((category) => category.id === selectedCategory);
-  const categoryCounts = new Map<string, number>();
-  for (const product of activeProducts) {
-    categoryCounts.set(product.categoryId, (categoryCounts.get(product.categoryId) ?? 0) + 1);
-  }
   const categoryOptions = [
-    { id: "all", name: t.allCategories, imageUrl: undefined, count: activeProducts.length },
+    { id: "all", name: t.allCategories, imageUrl: undefined },
     ...activeCategories.map((category) => ({
       id: category.id,
       name: label(category.name),
       imageUrl: category.imageUrl,
-      count: categoryCounts.get(category.id) ?? 0,
     })),
   ];
 
-  React.useEffect(() => {
-    if (!isCategoryOpen) return;
-    function closeOnOutsidePress(event: PointerEvent) {
-      if (event.target instanceof Node && !categoryPicker.current?.contains(event.target)) {
-        setIsCategoryOpen(false);
-      }
-    }
-    document.addEventListener("pointerdown", closeOnOutsidePress);
-    return () => document.removeEventListener("pointerdown", closeOnOutsidePress);
-  }, [isCategoryOpen]);
-  const [activeFilterTab, setActiveFilterTab] = React.useState<
-    "all" | "bestseller" | "offers"
-  >("all");
-  const [activePromos, setActivePromos] = React.useState<Promotion[]>([]);
   const [recentlyAddedId, setRecentlyAddedId] = React.useState<string | null>(null);
-  const [copiedCouponCode, setCopiedCouponCode] = React.useState<string | null>(null);
   const bannerImage = banner?.imageUrl || restaurantSettings.branding.coverUrl
-    || activeProducts.find((product) => product.isBestSeller && product.isAvailable && product.imageUrl)?.imageUrl
     || activeProducts.find((product) => product.isAvailable && product.imageUrl)?.imageUrl;
   const bannerTitle = label(banner?.title) || (locale === "en" ? "Discover the flavors of Sofra" : "اكتشف نكهات سفرة");
   const bannerDescription = label(banner?.description);
   const showBanner = initialCategory === "all" && !searchQuery.trim() && banner?.enabled !== false;
-
-  const handleCopyPromo = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-    } catch {
-      showToast({
-        title: locale === "en" ? "Could not copy coupon" : "تعذّر نسخ الكوبون",
-        description: code,
-        type: "error",
-      });
-      return;
-    }
-    setCopiedCouponCode(code);
-    setTimeout(() => {
-      setCopiedCouponCode((curr) => (curr === code ? null : curr));
-    }, 1800);
-    showToast({
-      title: locale === "en" ? `Coupon "${code}" copied` : `تم نسخ كود الخصم "${code}"`,
-      description: locale === "en" ? "Paste coupon in cart to apply discount." : "الصق الكوبون في صفحة السلة لتطبيق الخصم فوراً.",
-      type: "success",
-    });
-  };
 
   const [catalogStatus, setCatalogStatus] = React.useState<"loading" | "ready" | "error">(initialCatalogReady ? "ready" : "loading");
 
@@ -137,18 +84,9 @@ export function MenuCatalog({
     let request = 0;
     let hasLoaded = initialCatalogReady;
 
-    function refreshPromotions(version: number) {
-      void getPromotions().then((promos) => {
-        if (!isMounted || version !== request) return;
-        const now = new Date();
-        setActivePromos(promos.filter((promotion) => promotion.isActive && new Date(promotion.endDate) >= now));
-      }).catch(() => {});
-    }
-
     async function refreshCatalog() {
       if (document.visibilityState === "hidden") return;
       const version = ++request;
-      refreshPromotions(version);
       try {
         const [cats, prods] = await Promise.all([getActiveCategories(), getCustomerMenuProducts()]);
         if (!isMounted || version !== request) return;
@@ -163,8 +101,7 @@ export function MenuCatalog({
       }
     }
 
-    if (initialCatalogReady) refreshPromotions(request);
-    else void refreshCatalog();
+    if (!initialCatalogReady) void refreshCatalog();
     const timer = window.setInterval(refreshCatalog, 30_000);
     const events = ["focus", "sofra-products-updated", "sofra-categories-updated"];
     events.forEach((event) => window.addEventListener(event, refreshCatalog));
@@ -180,26 +117,6 @@ export function MenuCatalog({
   // Filtering Logic
   const filteredProducts = React.useMemo(() => {
     let result = activeProducts;
-
-    // Filter by Special Tab
-    if (activeFilterTab === "bestseller") {
-      result = result.filter((p) => p.isBestSeller);
-    } else if (activeFilterTab === "offers") {
-      // Include items with item-level discounts OR items targeted by active promotions
-      result = result.filter((p) => {
-        const hasOriginalPriceDiscount = p.originalPrice !== undefined && p.originalPrice > p.price;
-        const isTargetedByPromo = activePromos.some((promo) => {
-          if (promo.targetType === "specific_products") {
-            return promo.targetProductIds?.includes(p.id);
-          }
-          if (promo.targetType === "specific_categories") {
-            return promo.targetCategoryIds?.includes(p.categoryId);
-          }
-          return false;
-        });
-        return hasOriginalPriceDiscount || isTargetedByPromo;
-      });
-    }
 
     // Filter by Category
     if (selectedCategory !== "all") {
@@ -220,7 +137,7 @@ export function MenuCatalog({
     }
 
     return result;
-  }, [activeProducts, selectedCategory, activeFilterTab, searchQuery, activePromos, label]);
+  }, [activeProducts, selectedCategory, searchQuery, label]);
 
   // Quick Add to Cart Handler
   const handleQuickAdd = (e: React.MouseEvent, product: MenuItem) => {
@@ -252,8 +169,8 @@ export function MenuCatalog({
   };
 
   return (
-    <div className="menu-catalog w-full space-y-3 sm:space-y-4 pb-6 sm:pb-8 text-start">
-      <div className="mx-auto w-full max-w-7xl px-3.5 pt-2 sm:px-6 sm:pt-4 lg:px-8">
+    <div className="menu-catalog w-full space-y-4 pb-8 text-start sm:space-y-5 sm:pb-10">
+      <div className="mx-auto w-full max-w-7xl px-3.5 pt-3 sm:px-6 sm:pt-5 lg:px-8">
         {showBanner && (
           <section aria-labelledby="menu-banner-title" className="sofra-menu-banner relative isolate grid min-h-44 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] overflow-hidden rounded-[1.4rem] border border-white/10 sm:min-h-56 lg:min-h-72">
             <div className={`z-10 flex min-w-0 flex-col items-start justify-center gap-2 p-4 sm:gap-3 sm:p-8 lg:p-10 ${bannerImage ? "" : "col-span-2"}`}>
@@ -272,9 +189,9 @@ export function MenuCatalog({
           </section>
         )}
 
-        <div className="mt-3 sm:mt-4">
-          <h1 className="text-base font-black text-text-primary sm:text-xl">{t.menuTitle}</h1>
-          <p className="hidden text-xs text-text-secondary sm:block">{t.menuSubtitle}</p>
+        <div className={`text-center ${showBanner ? "pt-5 sm:pt-7" : "pt-2"}`}>
+          <h1 className="text-xl font-black leading-tight text-text-primary sm:text-3xl">{t.menuTitle}</h1>
+          <p className="mx-auto mt-1.5 hidden max-w-2xl text-sm text-text-secondary sm:block">{t.menuSubtitle}</p>
           {/* Temporary Closure Notice if applicable */}
           {(!restaurantSettings.orderingSettings.isAcceptingOrders ||
             restaurantSettings.operatingHours.isTemporarilyClosed) && (
@@ -291,111 +208,38 @@ export function MenuCatalog({
         </div>
       </div>
 
-      <div className="border-y border-border bg-surface/90">
-        <div className="mx-auto grid max-w-7xl gap-2 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-6 lg:px-8">
-          <div
-            ref={categoryPicker}
-            className="relative min-w-0"
-            onBlur={(event) => {
-              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
-                setIsCategoryOpen(false);
-              }
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && isCategoryOpen) {
-                setIsCategoryOpen(false);
-                categoryTrigger.current?.focus();
-              }
-            }}
-          >
-            <button
-              ref={categoryTrigger}
-              type="button"
-              aria-label={`${locale === "en" ? "Menu categories" : "أقسام المنيو"}: ${currentCategory ? label(currentCategory.name) : t.allCategories}`}
-              aria-expanded={isCategoryOpen}
-              aria-controls={isCategoryOpen ? categoryPanelId : undefined}
-              onClick={() => setIsCategoryOpen((open) => !open)}
-              className="flex min-h-12 w-full items-center gap-2.5 rounded-xl border border-primary/30 bg-primary-subtle px-2.5 py-1.5 text-start text-text-primary hover:border-primary focus-visible:outline-2 focus-visible:outline-primary"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-                {currentCategory?.imageUrl ? <Image src={currentCategory.imageUrl} alt="" width={32} height={32} unoptimized className="size-8 rounded-lg object-cover" />
-                  : <LayoutGrid aria-hidden="true" className="size-4" />}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-sm font-bold">
-                {currentCategory ? label(currentCategory.name) : t.allCategories}
-              </span>
-              <span className="rounded-md bg-surface px-2 py-0.5 text-xs font-semibold text-text-secondary tabular-nums">
-                {currentCategory ? (categoryCounts.get(currentCategory.id) ?? 0) : activeProducts.length}
-              </span>
-              <ChevronDown aria-hidden="true" className={`size-4 shrink-0 text-primary transition-transform motion-reduce:transition-none ${isCategoryOpen ? "rotate-180" : ""}`} />
-            </button>
-
-            {isCategoryOpen && (
-              <div id={categoryPanelId} className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
-                <div className="border-b border-border bg-surface-secondary px-3 py-2 text-xs font-bold text-text-secondary">
-                  {locale === "en" ? "Menu categories" : "أقسام المنيو"}
-                </div>
-                <ul className="max-h-[min(20rem,48dvh)] space-y-0.5 overflow-y-auto overscroll-contain p-1.5">
-                  {categoryOptions.map((category) => {
-                    const selected = category.id === selectedCategory && activeFilterTab === "all";
-                    return (
-                      <li key={category.id}>
-                        <button
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() => {
-                            setSelectedCategory(category.id);
-                            setActiveFilterTab("all");
-                            setIsCategoryOpen(false);
-                            categoryTrigger.current?.focus();
-                          }}
-                          className={`flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start text-sm font-semibold focus-visible:outline-2 focus-visible:outline-primary ${selected ? "bg-primary-subtle text-text-primary" : "text-text-primary hover:bg-surface-secondary"}`}
-                        >
-                          {category.imageUrl ? (
-                            <Image src={category.imageUrl} alt="" width={32} height={32} unoptimized className="size-8 shrink-0 rounded-lg object-cover" />
-                          ) : (
-                            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-secondary text-primary">
-                              {category.id === "all" ? <LayoutGrid aria-hidden="true" className="size-4" /> : <UtensilsCrossed aria-hidden="true" className="size-4" />}
-                            </span>
-                          )}
-                          <span className="min-w-0 flex-1 break-words">{category.name}</span>
-                          <span className="shrink-0 rounded-md bg-surface-secondary px-2 py-0.5 text-xs text-text-secondary tabular-nums">{category.count}</span>
-                          {selected && <Check aria-hidden="true" className="size-4 shrink-0 text-primary" />}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          <div role="group" aria-label={locale === "en" ? "Quick filters" : "فلاتر سريعة"} className="grid grid-cols-2 divide-x rtl:divide-x-reverse divide-border rounded-xl border border-border p-0.5 text-xs font-bold sm:divide-x-0">
-            {[
-              { id: "bestseller" as const, name: t.bestSellers, Icon: Flame },
-              { id: "offers" as const, name: t.offers, Icon: Tag },
-            ].map(({ id, name, Icon }) => {
-              const filter = id;
-              const selected = activeFilterTab === filter;
+      <nav aria-label={locale === "en" ? "Menu categories" : "أقسام المنيو"} className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8">
+        <div
+          className="snap-x snap-proximity overflow-x-auto overscroll-x-contain rounded-2xl border border-border bg-surface [scrollbar-width:thin]"
+        >
+          <ul className="mx-auto flex w-max min-w-full items-start justify-center gap-1 px-2 py-2 sm:gap-2 sm:py-3">
+            {categoryOptions.map((category) => {
+              const selected = category.id === selectedCategory;
               return (
-                <button
-                  key={filter}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => {
-                    setActiveFilterTab(selected ? "all" : filter);
-                    setSelectedCategory("all");
-                  }}
-                  className={`flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-[9px] px-1.5 py-1 text-center leading-tight sm:px-3 ${selected ? "text-primary underline underline-offset-4" : "text-text-secondary hover:text-text-primary"}`}
-                >
-                  <Icon aria-hidden="true" className="size-3 shrink-0" />
-                  <span>{name}</span>
-                </button>
+                <li key={category.id} className="w-[5rem] shrink-0 snap-start sm:w-24">
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setSelectedCategory(category.id)}
+                    className={`flex w-full flex-col items-center gap-1 rounded-xl border px-1 py-1.5 text-center focus-visible:outline-2 focus-visible:outline-primary ${selected ? "border-primary/35 bg-primary/10 text-text-primary" : "border-transparent text-text-secondary hover:bg-surface-secondary hover:text-text-primary"}`}
+                  >
+                    <span className={`grid size-11 shrink-0 place-items-center overflow-hidden rounded-full sm:size-14 ${selected ? "bg-primary text-primary-foreground" : "bg-surface-secondary text-primary"}`}>
+                      {category.imageUrl ? (
+                        <Image src={category.imageUrl} alt="" width={56} height={56} unoptimized className="size-full object-cover" />
+                      ) : category.id === "all" ? (
+                        <LayoutGrid aria-hidden="true" className="size-5" />
+                      ) : (
+                        <UtensilsCrossed aria-hidden="true" className="size-5" />
+                      )}
+                    </span>
+                    <span className="line-clamp-2 break-words text-[11px] font-bold leading-snug sm:text-xs">{category.name}</span>
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
-      </div>
+      </nav>
 
       {/* 3. Product Cards Grid */}
       <div id="menu-dishes" className="mx-auto w-full max-w-7xl scroll-mt-24 space-y-2 px-3.5 sm:space-y-3 sm:px-6 lg:px-8">
@@ -405,13 +249,12 @@ export function MenuCatalog({
               ? `${t.searchResultsFor} "${searchQuery}": ${filteredProducts.length} ${t.dishesCount}`
               : `${t.showing} ${filteredProducts.length} ${t.of} ${activeProducts.length} ${t.dishesCount}`}
           </span>
-          {(searchQuery || selectedCategory !== "all" || activeFilterTab !== "all") && (
+          {(searchQuery || selectedCategory !== "all") && (
             <button
               type="button"
               onClick={() => {
                 setSearchQuery?.("");
                 setSelectedCategory("all");
-                setActiveFilterTab("all");
               }}
               className="text-primary hover:underline font-bold text-2xs cursor-pointer"
             >
@@ -436,14 +279,13 @@ export function MenuCatalog({
                 : t.noProductsCategory
             }
             action={
-              (searchQuery || selectedCategory !== "all" || activeFilterTab !== "all") && (
+              (searchQuery || selectedCategory !== "all") && (
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => {
                     setSearchQuery?.("");
                     setSelectedCategory("all");
-                    setActiveFilterTab("all");
                   }}
                 >
                   {t.resetFilters}
@@ -452,28 +294,8 @@ export function MenuCatalog({
             }
           />
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
             {filteredProducts.map((product, index) => {
-              const hasDiscount =
-                product.originalPrice !== undefined &&
-                product.originalPrice > product.price;
-
-              const discountPercent = hasDiscount
-                ? Math.round(
-                    ((product.originalPrice! - product.price) /
-                      product.originalPrice!) *
-                      100
-                  )
-                : 0;
-
-              const targetedPromo = activePromos.find(
-                (p) =>
-                  (p.targetType === "specific_products" &&
-                    p.targetProductIds?.includes(product.id)) ||
-                  (p.targetType === "specific_categories" &&
-                    p.targetCategoryIds?.includes(product.categoryId))
-              );
-
               const isRecentlyAdded = recentlyAddedId === product.id;
               const productName = label(product.name);
               const description = locale === "en" ? product.description?.en || product.description?.ar : product.description?.ar;
@@ -507,26 +329,6 @@ export function MenuCatalog({
                         </div>
                       )}
 
-                      {/* Badges Container */}
-                      <div className="absolute top-2 right-2 flex flex-col gap-1 items-end z-10 pointer-events-none">
-                        {product.isBestSeller && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-white drop-shadow-[0_1px_2px_#000] [text-shadow:0_1px_4px_#000,0_0_5px_#000]">
-                            <Flame className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                            <span>{t.bestSellerBadge}</span>
-                          </span>
-                        )}
-                        {targetedPromo && !hasDiscount && (
-                          <span className="inline-flex items-center gap-1 rounded-full text-[9px] sm:text-[10px] font-bold px-2 py-0.5 bg-accent text-accent-foreground shadow-subtle">
-                            <Tag className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                            <span>
-                              {locale === "en"
-                                ? targetedPromo.badgeText?.en || `Offer: ${targetedPromo.code}`
-                                : targetedPromo.badgeText?.ar || `عرض: ${targetedPromo.code}`}
-                            </span>
-                          </span>
-                        )}
-                      </div>
-
                       {!product.isAvailable && (
                         <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 text-center z-10">
                           <span className="px-2.5 py-1 rounded-lg bg-danger text-white text-xs font-bold shadow-md">
@@ -546,12 +348,6 @@ export function MenuCatalog({
 
                       <div className="mt-auto flex min-w-0 items-end justify-between gap-1 border-t border-border/70 pt-2">
                         <div className="min-w-0">
-                          {hasDiscount && (
-                            <div className="flex flex-wrap gap-x-1 text-[10px] text-text-muted">
-                              <span className="line-through">{product.originalPrice} {t.currency}</span>
-                              <span className="font-bold text-danger">−{discountPercent}%</span>
-                            </div>
-                          )}
                           <span className="menu-dish-price text-sm font-black text-primary tabular-nums sm:text-lg">{product.price}</span>
                           <span className="ms-1 whitespace-nowrap text-[10px] font-bold text-text-secondary sm:text-xs">{t.currency}</span>
                         </div>
