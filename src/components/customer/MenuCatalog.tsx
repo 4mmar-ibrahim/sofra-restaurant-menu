@@ -11,7 +11,6 @@ import {
   ChevronDown,
   LayoutGrid,
   Plus,
-  Sparkles,
   Flame,
   Tag,
   UtensilsCrossed,
@@ -96,7 +95,7 @@ export function MenuCatalog({
     return () => document.removeEventListener("pointerdown", closeOnOutsidePress);
   }, [isCategoryOpen]);
   const [activeFilterTab, setActiveFilterTab] = React.useState<
-    "all" | "bestseller" | "offers" | "new"
+    "all" | "bestseller" | "offers"
   >("all");
   const [activePromos, setActivePromos] = React.useState<Promotion[]>([]);
   const restaurantSettings = usePublicSettings();
@@ -194,8 +193,6 @@ export function MenuCatalog({
         });
         return hasOriginalPriceDiscount || isTargetedByPromo;
       });
-    } else if (activeFilterTab === "new") {
-      result = result.filter((p) => p.isNew);
     }
 
     // Filter by Category
@@ -373,11 +370,10 @@ export function MenuCatalog({
             )}
           </div>
 
-          <div role="group" aria-label={locale === "en" ? "Quick filters" : "فلاتر سريعة"} className="grid grid-cols-3 divide-x rtl:divide-x-reverse divide-border rounded-xl border border-border bg-surface-secondary p-0.5 text-xs font-bold sm:divide-x-0">
+          <div role="group" aria-label={locale === "en" ? "Quick filters" : "فلاتر سريعة"} className="grid grid-cols-2 divide-x rtl:divide-x-reverse divide-border rounded-xl border border-border p-0.5 text-xs font-bold sm:divide-x-0">
             {[
               { id: "bestseller" as const, name: t.bestSellers, Icon: Flame },
               { id: "offers" as const, name: t.offers, Icon: Tag },
-              { id: "new" as const, name: t.newItems, Icon: Sparkles },
             ].map(({ id, name, Icon }) => {
               const filter = id;
               const selected = activeFilterTab === filter;
@@ -390,7 +386,7 @@ export function MenuCatalog({
                     setActiveFilterTab(selected ? "all" : filter);
                     setSelectedCategory("all");
                   }}
-                  className={`flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-[9px] px-1.5 py-1 text-center leading-tight sm:px-3 ${selected ? "bg-surface text-primary shadow-xs" : "text-text-secondary hover:text-text-primary"}`}
+                  className={`flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-[9px] px-1.5 py-1 text-center leading-tight sm:px-3 ${selected ? "text-primary underline underline-offset-4" : "text-text-secondary hover:text-text-primary"}`}
                 >
                   <Icon aria-hidden="true" className="size-3 shrink-0" />
                   <span>{name}</span>
@@ -516,15 +512,9 @@ export function MenuCatalog({
                       {/* Badges Container */}
                       <div className="absolute top-2 right-2 flex flex-col gap-1 items-end z-10 pointer-events-none">
                         {product.isBestSeller && (
-                          <span className="inline-flex items-center gap-1 rounded-full text-[9px] sm:text-[10px] font-bold px-2 py-0.5 bg-accent text-accent-foreground shadow-subtle">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-white drop-shadow-[0_1px_2px_#000] [text-shadow:0_1px_4px_#000,0_0_5px_#000]">
                             <Flame className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                             <span>{t.bestSellerBadge}</span>
-                          </span>
-                        )}
-                        {product.isNew && (
-                          <span className="inline-flex items-center gap-1 rounded-full text-[9px] sm:text-[10px] font-bold px-2 py-0.5 bg-primary text-primary-foreground shadow-subtle">
-                            <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                            <span>{t.newBadge}</span>
                           </span>
                         )}
                         {targetedPromo && !hasDiscount && (

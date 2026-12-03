@@ -379,14 +379,9 @@ export function ProductCustomizer({
                 </span>
               )}
               {product.isBestSeller && (
-                <Badge variant="warning" className="shadow-sm">
+                <span className="text-xs font-extrabold text-white drop-shadow-[0_1px_2px_#000] [text-shadow:0_1px_4px_#000,0_0_5px_#000]">
                   {t.bestSellerBadge}
-                </Badge>
-              )}
-              {product.isNew && (
-                <Badge variant="info" className="shadow-sm">
-                  {t.newBadge}
-                </Badge>
+                </span>
               )}
             </div>
 
