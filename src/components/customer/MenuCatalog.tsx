@@ -133,17 +133,18 @@ export function MenuCatalog({
     async function refreshCatalog() {
       if (document.visibilityState === "hidden") return;
       const version = ++request;
+      void getPromotions().then((promos) => {
+        if (!isMounted || version !== request) return;
+        const now = new Date();
+        setActivePromos(promos.filter((promotion) => promotion.isActive && new Date(promotion.endDate) >= now));
+      }).catch(() => {});
       try {
-        const [cats, prods, promos] = await Promise.all([
-          getActiveCategories(), getCustomerMenuProducts(), getPromotions(),
-        ]);
+        const [cats, prods] = await Promise.all([getActiveCategories(), getCustomerMenuProducts()]);
         if (!isMounted || version !== request) return;
         const activeIds = new Set(cats.map((category) => category.id));
         setActiveProducts(prods.filter((product) => activeIds.has(product.categoryId)));
         setActiveCategories(cats);
         setSelectedCategory((selected) => activeIds.has(selected) ? selected : "all");
-        const now = new Date();
-        setActivePromos(promos.filter((promotion) => promotion.isActive && new Date(promotion.endDate) >= now));
         setCatalogStatus("ready");
         hasLoaded = true;
       } catch {
@@ -416,9 +417,25 @@ export function MenuCatalog({
           )}
         </div>
 
-        {catalogStatus !== "ready" ? (
+        {catalogStatus === "loading" ? (
+          <div role="status">
+            <span className="sr-only">{locale === "en" ? "Preparing the menu" : "تجهيز قائمة الطعام"}</span>
+            <div aria-hidden="true" className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+              {Array.from({ length: 8 }, (_, index) => (
+                <div key={index} className="overflow-hidden rounded-2xl border border-border/80 bg-surface">
+                  <div className="menu-dish-photo aspect-[4/3] bg-surface-secondary motion-safe:animate-pulse" />
+                  <div className="space-y-2 p-3 sm:p-4">
+                    <div className="h-3 w-3/4 rounded bg-surface-secondary" />
+                    <div className="h-3 w-1/3 rounded bg-surface-secondary" />
+                    <div className="h-8 rounded-xl bg-surface-secondary" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : catalogStatus === "error" ? (
           <p role="status" className="rounded-xl border border-border bg-surface p-5 text-center text-sm font-medium text-text-secondary">
-            {catalogStatus === "loading" ? (locale === "en" ? "Loading menu…" : "جاري تحميل الأصناف…") : (locale === "en" ? "Could not load the menu. Refresh to try again." : "تعذّر تحميل الأصناف. حدّث الصفحة للمحاولة مرة تانية.")}
+            {locale === "en" ? "Could not load the menu. Refresh to try again." : "تعذّر تحميل الأصناف. حدّث الصفحة للمحاولة مرة تانية."}
           </p>
         ) : filteredProducts.length === 0 ? (
           <EmptyState
@@ -447,7 +464,7 @@ export function MenuCatalog({
           />
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
-            {filteredProducts.map((product) => {
+            {filteredProducts.map((product, index) => {
               const hasDiscount =
                 product.originalPrice !== undefined &&
                 product.originalPrice > product.price;
@@ -473,7 +490,8 @@ export function MenuCatalog({
               return (
                 <div
                   key={product.id}
-                  className="menu-dish-card bg-surface rounded-2xl border border-border/80 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-card-hover hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group"
+                  style={{ animationDelay: `${Math.min(index, 5) * 28}ms` }}
+                  className="menu-card-enter menu-dish-card bg-surface rounded-2xl border border-border/80 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-card-hover hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group"
                 >
                   <div className="flex flex-col flex-1">
                     {/* 1. Product Image Banner */}

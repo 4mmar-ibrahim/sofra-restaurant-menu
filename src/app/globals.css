@@ -444,3 +444,21 @@ textarea {
 .customer-scope[data-storefront-theme="mocha-house"] .menu-dish-price {
   color: var(--accent);
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-card-enter {
+    animation: menu-card-appear 170ms ease-out both;
+  }
+}
+
+@keyframes menu-card-appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
