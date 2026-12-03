@@ -11,6 +11,8 @@ import {
   LayoutGrid,
   Plus,
   ArrowDown,
+  ChevronLeft,
+  ChevronRight,
   UtensilsCrossed,
   AlertTriangle,
   Check,
@@ -61,6 +63,39 @@ export function MenuCatalog({
   const searchQuery = menuSearch?.searchQuery ?? "";
   const setSearchQuery = menuSearch?.setSearchQuery;
   const [selectedCategory, setSelectedCategory] = React.useState<string>(initialCategory);
+  const categoryRail = React.useRef<HTMLDivElement>(null);
+  const [railEdges, setRailEdges] = React.useState({ left: false, right: false });
+  React.useEffect(() => {
+    const rail = categoryRail.current;
+    const list = rail?.firstElementChild;
+    if (!rail || !list) return;
+    function updateEdges() {
+      if (!rail || !list) return;
+      const viewport = rail.getBoundingClientRect();
+      const content = list.getBoundingClientRect();
+      const left = content.left < viewport.left - 2;
+      const right = content.right > viewport.right + 2;
+      setRailEdges((previous) => previous.left === left && previous.right === right ? previous : { left, right });
+    }
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(rail);
+    observer.observe(list);
+    rail.addEventListener("scroll", updateEdges, { passive: true });
+    return () => {
+      observer.disconnect();
+      rail.removeEventListener("scroll", updateEdges);
+    };
+  }, []);
+
+  function scrollCategories(direction: -1 | 1) {
+    const rail = categoryRail.current;
+    if (!rail) return;
+    rail.scrollBy({
+      left: direction * rail.clientWidth * 0.75,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
+
   const categoryOptions = [
     { id: "all", name: t.allCategories, imageUrl: undefined },
     ...activeCategories.map((category) => ({
@@ -209,35 +244,57 @@ export function MenuCatalog({
       </div>
 
       <nav aria-label={locale === "en" ? "Menu categories" : "أقسام المنيو"} className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8">
-        <div
-          className="snap-x snap-proximity overflow-x-auto overscroll-x-contain rounded-2xl border border-border bg-surface [scrollbar-width:thin]"
-        >
-          <ul className="mx-auto flex w-max min-w-full items-start justify-center gap-1 px-2 py-2 sm:gap-2 sm:py-3">
-            {categoryOptions.map((category) => {
-              const selected = category.id === selectedCategory;
-              return (
-                <li key={category.id} className="w-[5rem] shrink-0 snap-start sm:w-24">
-                  <button
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => setSelectedCategory(category.id)}
-                    className={`flex w-full flex-col items-center gap-1 rounded-xl border px-1 py-1.5 text-center focus-visible:outline-2 focus-visible:outline-primary ${selected ? "border-primary/35 bg-primary/10 text-text-primary" : "border-transparent text-text-secondary hover:bg-surface-secondary hover:text-text-primary"}`}
-                  >
-                    <span className={`grid size-11 shrink-0 place-items-center overflow-hidden rounded-full sm:size-14 ${selected ? "bg-primary text-primary-foreground" : "bg-surface-secondary text-primary"}`}>
-                      {category.imageUrl ? (
-                        <Image src={category.imageUrl} alt="" width={56} height={56} unoptimized className="size-full object-cover" />
-                      ) : category.id === "all" ? (
-                        <LayoutGrid aria-hidden="true" className="size-5" />
-                      ) : (
-                        <UtensilsCrossed aria-hidden="true" className="size-5" />
-                      )}
-                    </span>
-                    <span className="line-clamp-2 break-words text-[11px] font-bold leading-snug sm:text-xs">{category.name}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+        <div className="relative isolate overflow-hidden rounded-[1.25rem] border border-border bg-surface shadow-xs">
+          <div
+            ref={categoryRail}
+            className="snap-x snap-proximity scroll-px-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            <ul className="mx-auto flex w-max min-w-full items-stretch justify-center gap-1.5 px-2 py-1.5 sm:gap-2 sm:p-2">
+              {categoryOptions.map((category) => {
+                const selected = category.id === selectedCategory;
+                return (
+                  <li key={category.id} className="w-[4.5rem] shrink-0 snap-start sm:w-[5.25rem]">
+                    <button
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setSelectedCategory(category.id)}
+                      className={`group flex h-full w-full flex-col items-center gap-1 rounded-[0.9rem] border px-1 pb-1.5 pt-2 text-center transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${selected ? "border-primary/30 bg-primary/10 text-text-primary" : "border-transparent text-text-secondary hover:bg-surface-secondary hover:text-text-primary"}`}
+                    >
+                      <span className={`grid size-10 shrink-0 place-items-center overflow-hidden rounded-full ring-2 transition-[transform,box-shadow] duration-200 motion-safe:group-active:scale-95 motion-reduce:transition-none sm:size-12 ${selected ? "bg-primary text-primary-foreground ring-primary/35" : "bg-surface-secondary text-primary ring-transparent"}`}>
+                        {category.imageUrl ? (
+                          <Image src={category.imageUrl} alt="" width={48} height={48} unoptimized className="size-full object-cover" />
+                        ) : category.id === "all" ? (
+                          <LayoutGrid aria-hidden="true" className="size-4" />
+                        ) : (
+                          <UtensilsCrossed aria-hidden="true" className="size-4" />
+                        )}
+                      </span>
+                      <span className="line-clamp-2 min-h-[2lh] w-full break-words text-[11px] font-bold leading-snug sm:text-xs">{category.name}</span>
+                      <span aria-hidden="true" className={`h-0.5 w-4 rounded-full bg-primary transition-[opacity,transform] duration-200 motion-reduce:transition-none ${selected ? "scale-x-100 opacity-100" : "scale-x-50 opacity-0"}`} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          {([-1, 1] as const).map((direction) => {
+            const left = direction === -1;
+            const visible = left ? railEdges.left : railEdges.right;
+            if (!visible) return null;
+            const Chevron = left ? ChevronLeft : ChevronRight;
+            return (
+              <div key={direction} className={`pointer-events-none absolute inset-y-0 flex w-5 items-center sm:w-12 sm:px-1 ${left ? "left-0 bg-linear-to-r" : "right-0 justify-end bg-linear-to-l"} from-surface to-transparent`}>
+                <button
+                  type="button"
+                  onClick={() => scrollCategories(direction)}
+                  aria-label={locale === "en" ? (left ? "Scroll categories left" : "Scroll categories right") : (left ? "حرّك الأقسام لليسار" : "حرّك الأقسام لليمين")}
+                  className="pointer-events-auto hidden size-9 place-items-center rounded-full border border-border bg-surface text-text-primary shadow-sm hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary sm:grid"
+                >
+                  <Chevron aria-hidden="true" className="size-4" />
+                </button>
+              </div>
+            );
+          })}
         </div>
       </nav>
 
