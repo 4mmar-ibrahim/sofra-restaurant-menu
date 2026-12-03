@@ -418,21 +418,7 @@ export function MenuCatalog({
         </div>
 
         {catalogStatus === "loading" ? (
-          <div role="status">
-            <span className="sr-only">{locale === "en" ? "Preparing the menu" : "تجهيز قائمة الطعام"}</span>
-            <div aria-hidden="true" className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-              {Array.from({ length: 8 }, (_, index) => (
-                <div key={index} className="overflow-hidden rounded-2xl border border-border/80 bg-surface">
-                  <div className="menu-dish-photo aspect-[4/3] bg-surface-secondary motion-safe:animate-pulse" />
-                  <div className="space-y-2 p-3 sm:p-4">
-                    <div className="h-3 w-3/4 rounded bg-surface-secondary" />
-                    <div className="h-3 w-1/3 rounded bg-surface-secondary" />
-                    <div className="h-8 rounded-xl bg-surface-secondary" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <span role="status" className="sr-only">{locale === "en" ? "Preparing the menu" : "تجهيز قائمة الطعام"}</span>
         ) : catalogStatus === "error" ? (
           <p role="status" className="rounded-xl border border-border bg-surface p-5 text-center text-sm font-medium text-text-secondary">
             {locale === "en" ? "Could not load the menu. Refresh to try again." : "تعذّر تحميل الأصناف. حدّث الصفحة للمحاولة مرة تانية."}
@@ -490,7 +476,7 @@ export function MenuCatalog({
               return (
                 <div
                   key={product.id}
-                  style={{ animationDelay: `${Math.min(index, 5) * 28}ms` }}
+                  style={{ animationDelay: `${Math.round(index * Math.min(55, 850 / Math.max(1, filteredProducts.length - 1)))}ms` }}
                   className="menu-card-enter menu-dish-card bg-surface rounded-2xl border border-border/80 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-card-hover hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group"
                 >
                   <div className="flex flex-col flex-1">
@@ -502,6 +488,8 @@ export function MenuCatalog({
                       {product.imageUrl ? (
                         <Image
                           unoptimized
+                          loading={index < 6 ? "eager" : "lazy"}
+                          decoding={index < 6 ? "sync" : "async"}
                           src={product.imageUrl}
                           alt={label(product.name)}
                           fill

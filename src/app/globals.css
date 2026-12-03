@@ -447,14 +447,14 @@ textarea {
 
 @media (prefers-reduced-motion: no-preference) {
   .menu-card-enter {
-    animation: menu-card-appear 170ms ease-out both;
+    animation: menu-card-appear 220ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
   }
 }
 
 @keyframes menu-card-appear {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(14px);
   }
 
   to {
