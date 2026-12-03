@@ -1143,7 +1143,38 @@ export const THEME_MODERN_MINIMAL: RestaurantTheme = {
 // ============================================================================
 // ALL 10 THEMES REGISTRY
 // ============================================================================
+export const THEME_CHARCOAL_GRILL: RestaurantTheme = {
+  ...THEME_WARM_CLASSIC,
+  id: "charcoal-grill",
+  name: { ar: "فحم ونار", en: "Charcoal Grill" },
+  description: {
+    ar: "درجات الفحم والبني المحمّص مع برتقالي دافئ وكريمي واضح.",
+    en: "Charcoal and roasted brown with warm orange and cream.",
+  },
+  accents: [
+    { id: "ember-orange", name: { ar: "برتقالي الجمر", en: "Ember Orange" }, hex: "#ff841f", hover: "#ff9d48", active: "#ffb06a", foreground: "#181411" },
+    ...THEME_WARM_CLASSIC.accents.slice(0, 9),
+  ],
+  dark: {
+    ...THEME_WARM_CLASSIC.dark,
+    background: "#140e0a",
+    surface: "#21150e",
+    surfaceSecondary: "#2d1c13",
+    surfaceHover: "#3b2619",
+    foreground: "#fff4e3",
+    textPrimary: "#fff4e3",
+    textSecondary: "#e2ccb7",
+    textMuted: "#bfa58e",
+    border: "#503321",
+    borderStrong: "#67462f",
+    ringOffset: "#140e0a",
+    secondary: "#c2834d",
+    accent: "#ffbe70",
+  },
+};
+
 export const ALL_THEMES: RestaurantTheme[] = [
+  THEME_CHARCOAL_GRILL,
   THEME_WARM_CLASSIC,
   THEME_MEDITERRANEAN,
   THEME_HONEY_AMBER,

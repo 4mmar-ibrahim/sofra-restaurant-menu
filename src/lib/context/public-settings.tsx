@@ -75,6 +75,7 @@ export function PublicSettingsProvider({ children, initial }: {
       <PublicFinancial.Provider value={financial}>
         <div
           style={themeStyles}
+          data-storefront-theme={theme.themeId}
           className={`customer-scope flex min-h-dvh flex-col bg-background text-text-primary antialiased ${theme.mode === "dark" ? "dark" : ""}`}
         >
           {children}

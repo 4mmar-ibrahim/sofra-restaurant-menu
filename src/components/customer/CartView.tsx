@@ -239,7 +239,7 @@ export function CartView() {
       <div className="max-w-2xl mx-auto py-16 px-4 text-center space-y-6">
         <div className="relative w-28 h-28 mx-auto rounded-3xl bg-surface-secondary border border-border flex items-center justify-center shadow-xs">
           <ShoppingBag className="w-14 h-14 text-text-muted stroke-[1.2]" />
-          <div className="absolute -bottom-1 -right-1 w-9 h-9 rounded-2xl bg-primary text-white flex items-center justify-center shadow-xs">
+          <div className="absolute -bottom-1 -right-1 w-9 h-9 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
             <Sparkles className="w-4 h-4" />
           </div>
         </div>
@@ -256,7 +256,7 @@ export function CartView() {
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href="/menu"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-primary text-white font-bold text-sm hover:bg-primary-hover shadow-sm transition-colors"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary-hover shadow-sm transition-colors"
           >
             <span>{t.browseMenu}</span>
             {locale === "ar" ? (
@@ -677,7 +677,7 @@ export function CartView() {
               {/* Checkout Button */}
               <Link
                 href="/checkout"
-                className="w-full py-4 rounded-xl font-bold text-sm sm:text-base gap-2 shadow-sm bg-primary text-white hover:bg-primary-hover transition-colors inline-flex items-center justify-center"
+                className="w-full py-4 rounded-xl font-bold text-sm sm:text-base gap-2 shadow-sm bg-primary text-primary-foreground hover:bg-primary-hover transition-colors inline-flex items-center justify-center"
               >
                 <span>{t.checkoutBtn}</span>
                 {locale === "ar" ? (
@@ -715,7 +715,7 @@ export function CartView() {
 
           <Link
             href="/checkout"
-            className="flex-1 py-3.5 rounded-xl font-bold gap-2 bg-primary text-white hover:bg-primary-hover transition-colors inline-flex items-center justify-center text-sm shadow-sm"
+            className="flex-1 py-3.5 rounded-xl font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary-hover transition-colors inline-flex items-center justify-center text-sm shadow-sm"
           >
             <span>إتمام الطلب</span>
             <ArrowLeft className="w-4 h-4 rotate-180" />
@@ -883,7 +883,7 @@ export function CartView() {
                                     isSingle ? "full" : "xs"
                                   } border flex items-center justify-center ${
                                     isOptSelected
-                                      ? "border-primary bg-primary text-white"
+                                      ? "border-primary bg-primary text-primary-foreground"
                                       : "border-stone-400"
                                   }`}
                                 >

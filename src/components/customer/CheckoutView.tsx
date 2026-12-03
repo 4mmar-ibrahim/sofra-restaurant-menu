@@ -840,7 +840,7 @@ export function CheckoutView() {
                   disabled={isSubmitting || !isRestaurantOpen || tableSelectionBlocked}
                   isLoading={isSubmitting}
                   size="lg"
-                  className="hidden w-full lg:inline-flex py-4 rounded-xl font-bold text-base gap-2 shadow-sm bg-primary text-white hover:bg-primary-hover active:scale-[0.98] transition-all cursor-pointer"
+                  className="hidden w-full lg:inline-flex py-4 rounded-xl font-bold text-base gap-2 shadow-sm bg-primary text-primary-foreground hover:bg-primary-hover active:scale-[0.98] transition-all cursor-pointer"
                 >
                   <Receipt className="w-5 h-5" />
                   <span>{locale === "en" ? "Confirm Order" : "تأكيد الطلب"}</span>

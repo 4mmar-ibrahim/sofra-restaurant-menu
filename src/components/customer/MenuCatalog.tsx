@@ -257,7 +257,7 @@ export function MenuCatalog({
   };
 
   return (
-    <div className="w-full space-y-3 sm:space-y-4 pb-24 text-start">
+    <div className="menu-catalog w-full space-y-3 sm:space-y-4 pb-24 text-start">
       {/* 1. Menu Title */}
       <div className="bg-surface/80 border-b border-border/70 py-2 sm:py-3">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
@@ -473,13 +473,13 @@ export function MenuCatalog({
               return (
                 <div
                   key={product.id}
-                  className="bg-surface rounded-2xl border border-border/80 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-card-hover hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group"
+                  className="menu-dish-card bg-surface rounded-2xl border border-border/80 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-card-hover hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group"
                 >
                   <div className="flex flex-col flex-1">
                     {/* 1. Product Image Banner */}
                     <Link
                       href={`/product/${product.id}`}
-                      className="relative block overflow-hidden bg-surface-secondary shrink-0 w-full aspect-[4/3]"
+                      className="menu-dish-photo relative block overflow-hidden bg-surface-secondary shrink-0 w-full aspect-[4/3]"
                     >
                       {product.imageUrl ? (
                         <Image
@@ -496,10 +496,14 @@ export function MenuCatalog({
                         </div>
                       )}
 
+                      <h3 className="menu-dish-photo-title hidden">
+                        {label(product.name)}
+                      </h3>
+
                       {/* Badges Container */}
                       <div className="absolute top-2 right-2 flex flex-col gap-1 items-end z-10 pointer-events-none">
                         {product.isBestSeller && (
-                          <span className="inline-flex items-center gap-1 rounded-full text-[9px] sm:text-[10px] font-bold px-2 py-0.5 bg-amber-600 text-white shadow-subtle">
+                          <span className="inline-flex items-center gap-1 rounded-full text-[9px] sm:text-[10px] font-bold px-2 py-0.5 bg-accent text-accent-foreground shadow-subtle">
                             <Flame className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                             <span>{t.bestSellerBadge}</span>
                           </span>
@@ -511,7 +515,7 @@ export function MenuCatalog({
                           </span>
                         )}
                         {targetedPromo && !hasDiscount && (
-                          <span className="inline-flex items-center gap-1 rounded-full text-[9px] sm:text-[10px] font-bold px-2 py-0.5 bg-amber-600 text-white shadow-subtle">
+                          <span className="inline-flex items-center gap-1 rounded-full text-[9px] sm:text-[10px] font-bold px-2 py-0.5 bg-accent text-accent-foreground shadow-subtle">
                             <Tag className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                             <span>
                               {locale === "en"
@@ -537,14 +541,14 @@ export function MenuCatalog({
                         {/* Title: 2 lines allowed, never truncated to 1 line */}
                         <Link
                           href={`/product/${product.id}`}
-                          className="block group-hover:text-primary transition-colors"
+                          className="menu-dish-title block group-hover:text-primary transition-colors"
                         >
                           <h3 className="font-extrabold text-xs sm:text-sm text-text-primary group-hover:text-primary transition-colors leading-snug line-clamp-2 min-h-[2.3rem]">
                             {label(product.name)}
                           </h3>
                         </Link>
 
-                        {product.calories && (
+                        {Boolean(product.calories) && (
                           <div className="text-text-muted text-[10px] sm:text-xs flex items-center gap-1 mt-1">
                             <span>
                               {t.calories}: {product.calories} {t.caloriesUnit}
@@ -554,9 +558,9 @@ export function MenuCatalog({
                       </div>
 
                       {/* Dedicated Price Container - completely separated from title and button */}
-                      <div className="pt-2 border-t border-border/50 flex items-baseline justify-between gap-1.5">
+                      <div className="menu-dish-price-row pt-2 border-t border-border/50 flex items-baseline justify-between gap-1.5">
                         <div className="flex items-baseline gap-1 flex-wrap">
-                          <span className="text-sm sm:text-base font-black text-primary font-mono tabular-nums">
+                          <span className="menu-dish-price text-sm sm:text-base font-black text-primary font-mono tabular-nums">
                             {product.price}
                           </span>
                           <span className="text-[10px] sm:text-xs font-bold text-text-secondary">

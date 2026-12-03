@@ -287,7 +287,7 @@ export function AdminThemeStudioView() {
                     Theme Studio
                   </span>
                   <Badge variant="outline" className="text-[11px] text-text-secondary font-bold border-border bg-surface-secondary/60">
-                    10 ثيمات • 100+ لون تمييز
+                    {ALL_THEMES.length} ثيمات • 100+ لون تمييز
                   </Badge>
                 </div>
                 <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed">
@@ -386,7 +386,7 @@ export function AdminThemeStudioView() {
                     </span>
                     <span>اختر ثيم المطعم</span>
                     <span className="text-xs font-normal text-text-muted">
-                      (10 ثيمات مستقلة مصممة باحترافية)
+                      ({ALL_THEMES.length} ثيم متاح)
                     </span>
                   </CardTitle>
                   <p className="text-xs text-text-muted leading-relaxed">

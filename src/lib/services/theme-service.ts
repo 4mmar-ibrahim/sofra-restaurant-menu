@@ -18,10 +18,10 @@ export interface SavedThemeConfig {
 const THEME_STORAGE_KEY = "sofra_restaurant_active_theme_v2";
 
 export const DEFAULT_THEME_CONFIG: SavedThemeConfig = {
-  themeId: "warm-classic",
-  mode: "light",
-  accentId: "pomegranate-red",
-  accentHex: "#9e2a2b",
+  themeId: "charcoal-grill",
+  mode: "dark",
+  accentId: "ember-orange",
+  accentHex: "#ff841f",
 };
 
 /**

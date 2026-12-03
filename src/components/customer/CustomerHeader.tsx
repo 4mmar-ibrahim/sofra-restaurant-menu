@@ -49,7 +49,7 @@ export function CustomerHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-surface/90 border-b border-border transition-colors">
+    <header className="storefront-header sticky top-0 z-40 w-full backdrop-blur-md bg-surface/90 border-b border-border transition-colors">
       <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2.5">
         {/* Restaurant Identity & Logo */}
         <Link href="/menu" className="flex items-center gap-2.5 group min-w-0">
