@@ -41,7 +41,7 @@ function TwitterIcon({ className = "w-4 h-4" }: { className?: string }) {
     </svg>
   );
 }
-import type { SystemGeneralSettings } from "@/types";
+import type { RestaurantBranding, SystemGeneralSettings } from "@/types";
 import {
   getGeneralSettings,
   updateGeneralSettings,
@@ -80,6 +80,16 @@ export function AdminGeneralSettingsView() {
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [previewLanguage, setPreviewLanguage] = useState<"ar" | "en">("ar");
   const [isPreviewingSplash, setIsPreviewingSplash] = useState<boolean>(false);
+
+  function updateMenuBanner(updates: Partial<NonNullable<RestaurantBranding["menuBanner"]>>) {
+    setFormSettings((current) => current ? {
+      ...current,
+      branding: {
+        ...current.branding,
+        menuBanner: { enabled: true, ...current.branding.menuBanner, ...updates },
+      },
+    } : current);
+  }
 
   const handleBrowserIconUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const webp = await convertUpload(event.currentTarget, 128, 256 * 1024);
@@ -193,12 +203,15 @@ export function AdminGeneralSettingsView() {
     e.preventDefault();
     if (isConvertingImage) return;
 
-    const [finalNameEn, finalWelcomeEn, finalTaglineEn, finalDescEn, translatedAddress] = await Promise.all([
+    const banner = formSettings.branding.menuBanner;
+    const [finalNameEn, finalWelcomeEn, finalTaglineEn, finalDescEn, translatedAddress, bannerTitleEn, bannerDescriptionEn] = await Promise.all([
       translateArabicToEnglish(formSettings.restaurantName.ar),
       translateArabicToEnglish(formSettings.branding?.welcomeMessage?.ar ?? ""),
       translateArabicToEnglish(formSettings.tagline?.ar ?? ""),
       translateArabicToEnglish(formSettings.description?.ar ?? ""),
       translateArabicToEnglish(formSettings.address),
+      translateArabicToEnglish(banner?.title?.ar ?? ""),
+      translateArabicToEnglish(banner?.description?.ar ?? ""),
     ]);
 
     const payloadToSave: SystemGeneralSettings = {
@@ -218,6 +231,13 @@ export function AdminGeneralSettingsView() {
       },
       branding: {
         ...formSettings.branding,
+        ...(banner && {
+          menuBanner: {
+            ...banner,
+            title: { ar: banner.title?.ar.trim() ?? "", en: bannerTitleEn },
+            description: { ar: banner.description?.ar.trim() ?? "", en: bannerDescriptionEn },
+          },
+        }),
         welcomeMessage: {
           ar: formSettings.branding?.welcomeMessage?.ar?.trim() || "أهلاً بيك، مستنيين طلبك ❤️",
           en: finalWelcomeEn,
@@ -891,6 +911,64 @@ export function AdminGeneralSettingsView() {
                 </section>
               </CardContent>
             </Card>
+              <Card className="border-border bg-surface shadow-xs">
+                <CardHeader className="border-b border-border p-5">
+                  <CardTitle className="text-base">البانر الإعلاني للمنيو</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4 p-5">
+                  <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border border-border px-3 font-bold text-text-primary">
+                    إظهار البانر في المنيو
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={formSettings.branding.menuBanner?.enabled ?? true}
+                      onChange={(event) => updateMenuBanner({ enabled: event.target.checked })}
+                      className="size-5 shrink-0 accent-primary"
+                    />
+                  </label>
+                  <label className="block space-y-1 text-sm font-bold">
+                    <span>عنوان الإعلان</span>
+                    <input
+                      value={formSettings.branding.menuBanner?.title?.ar ?? ""}
+                      maxLength={65}
+                      placeholder="اكتشف نكهات سفرة"
+                      onChange={(event) => updateMenuBanner({ title: { ar: event.target.value, en: "" } })}
+                      className="w-full rounded-xl border border-border bg-surface-secondary p-2.5 text-text-primary"
+                    />
+                  </label>
+                  <label className="block space-y-1 text-sm font-bold">
+                    <span>وصف قصير (اختياري)</span>
+                    <textarea
+                      value={formSettings.branding.menuBanner?.description?.ar ?? ""}
+                      maxLength={110}
+                      rows={2}
+                      onChange={(event) => updateMenuBanner({ description: { ar: event.target.value, en: "" } })}
+                      className="w-full rounded-xl border border-border bg-surface-secondary p-2.5 text-text-primary"
+                    />
+                  </label>
+                  <div className="space-y-2">
+                    {formSettings.branding.menuBanner?.imageUrl && (
+                      <Image unoptimized src={formSettings.branding.menuBanner.imageUrl} alt="معاينة صورة البانر" width={360} height={160} className="aspect-[9/4] w-full rounded-xl object-cover" />
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      aria-label="رفع صورة البانر من الجهاز"
+                      disabled={isConvertingImage}
+                      onChange={async (event) => {
+                        const imageUrl = await convertUpload(event.currentTarget, 1200, 5 * 1024 * 1024);
+                        if (imageUrl) updateMenuBanner({ imageUrl });
+                      }}
+                      className="max-w-full text-sm file:me-2 file:rounded-lg file:border file:border-border file:bg-surface-secondary file:px-3 file:py-2"
+                    />
+                    {formSettings.branding.menuBanner?.imageUrl && (
+                      <Button type="button" variant="outline" size="sm" onClick={() => updateMenuBanner({ imageUrl: "" })}>إزالة صورة البانر</Button>
+                    )}
+                    <p className="text-xs text-text-secondary">لو مرفعتش صورة، البانر يستخدم صورة طبق متوفر من المنيو.</p>
+                  </div>
+                </CardContent>
+              </Card>
+
               <Card className="border-border/80 bg-surface shadow-xs">
                 <CardHeader className="border-b border-border p-5">
                   <CardTitle className="text-base">أيقونة تبويب المتصفح</CardTitle>

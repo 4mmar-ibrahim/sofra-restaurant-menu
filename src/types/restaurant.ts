@@ -13,6 +13,7 @@ export interface RestaurantBranding {
   logoUrl?: string;
   browserIconUrl?: string;
   coverUrl?: string;
+  menuBanner?: { enabled: boolean; imageUrl?: string; title?: WelcomeMessageSettings; description?: WelcomeMessageSettings };
   primaryColor?: string;
   accentColor?: string;
   platformSplash?: PlatformSplashSettings;
