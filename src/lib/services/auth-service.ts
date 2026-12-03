@@ -44,3 +44,31 @@ export async function logoutAdmin(): Promise<void> {
   const { error } = await client.auth.signOut({ scope: "local" });
   if (error) throw error;
 }
+
+export async function changeAdminPassword(currentPassword: string, password: string, nonce?: string) {
+  const client = getSupabaseBrowserClient();
+  if (!client || !await getCurrentAdminUser()) return { error: "سجّل الدخول من جديد لتغيير كلمة المرور." };
+
+  const { error } = await client.auth.updateUser({ current_password: currentPassword, password, nonce });
+  if (!error) return {};
+  switch (error.code) {
+    case "invalid_credentials":
+      return { error: "كلمة المرور الحالية غير صحيحة." };
+    case "same_password":
+      return { error: "اختار كلمة مرور مختلفة عن الحالية." };
+    case "weak_password":
+      return { error: "اختار كلمة مرور أقوى حسب متطلبات تسجيل الدخول." };
+    case "reauthentication_needed":
+    case "reauthentication_not_valid":
+      return { needsCode: true, error: "الحساب محتاج رمز تأكيد. اطلب الرمز وأدخله هنا." };
+    default:
+      return { error: "تعذّر تغيير كلمة المرور. راجع البيانات وحاول مرة تانية." };
+  }
+}
+
+export async function sendAdminPasswordCode() {
+  const client = getSupabaseBrowserClient();
+  if (!client || !await getCurrentAdminUser()) return false;
+  const { error } = await client.auth.reauthenticate();
+  return !error;
+}

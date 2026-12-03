@@ -84,6 +84,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
     title: "إعدادات المطعم والنظام",
     items: [
+      { title: "تغيير كلمة المرور", href: "/admin/settings/account", icon: ShieldCheck },
       { title: "الإعدادات العامة", href: "/admin/settings/general", icon: Settings },
       { title: "استوديو الهوية", href: "/admin/settings/themes", icon: Palette },
       { title: "الفواتير والطباعة", href: "/admin/settings/receipt", icon: Printer },
@@ -111,6 +112,7 @@ function getPageMeta(pathname: string): { title: string; breadcrumb: string } {
   if (pathname.includes("/admin/tables")) return { title: "إدارة الطاولات ورموز QR", breadcrumb: "الطاولات" };
   if (pathname.includes("/admin/customers")) return { title: "سجل وبيانات العملاء", breadcrumb: "العملاء" };
   if (pathname.includes("/admin/promotions")) return { title: "العروض الترويجية والخصومات", breadcrumb: "العروض" };
+  if (pathname.includes("/admin/settings/account")) return { title: "تغيير كلمة المرور", breadcrumb: "الإعدادات" };
   if (pathname.includes("/admin/settings/general")) return { title: "الإعدادات العامة للمطعم", breadcrumb: "الإعدادات" };
   if (pathname.includes("/admin/settings/themes")) return { title: "استوديو الهوية والمظهر", breadcrumb: "المظهر" };
   if (pathname.includes("/admin/settings/receipt")) return { title: "إعدادات الفاتورة والطباعة", breadcrumb: "الفاتورة" };
@@ -457,7 +459,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   </div>
 
                   <Link
-                    href="/admin/settings/general"
+                    href="/admin/settings/account"
                     onClick={() => setIsUserMenuOpen(false)}
                     className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                   >

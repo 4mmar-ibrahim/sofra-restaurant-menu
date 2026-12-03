@@ -1,10 +1,16 @@
 import Link from "next/link";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { Card } from "@/components/ui/card";
-import { Settings, Palette, Printer, Globe, ArrowLeft } from "lucide-react";
+import { Settings, Palette, Printer, Globe, ArrowLeft, KeyRound } from "lucide-react";
 
 export default function AdminSettingsHubPage() {
   const sections = [
+    {
+      title: "تغيير كلمة المرور",
+      description: "تغيير كلمة مرور حساب الإدارة الحالي.",
+      href: "/admin/settings/account",
+      icon: KeyRound,
+    },
     {
       title: "الإعدادات العامة (General)",
       description: "اسم المطعم، أرقام التواصل والواتساب، نسبة ضريبة القيمة المضافة، والعملة الافتراضية.",
