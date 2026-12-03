@@ -57,10 +57,10 @@ export async function loadSavedThemeConfig() {
 /**
  * Applies the given theme configuration to the global :root DOM element.
  */
-export function getThemeCssVariables(config: SavedThemeConfig) {
+export function getThemeCssVariables(config: SavedThemeConfig, mode = config.mode) {
   const theme: RestaurantTheme =
     ALL_THEMES.find((item) => item.id === config.themeId) || THEME_CLASSIC;
-  return generateThemeCssVariables(theme, config.mode, config.accentHex);
+  return generateThemeCssVariables(theme, mode, mode === config.mode ? config.accentHex : theme[mode].primary);
 }
 
 export function applyThemeToRoot(config: SavedThemeConfig): void {

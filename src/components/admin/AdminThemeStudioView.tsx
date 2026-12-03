@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import {
   ALL_THEMES,
+  STOREFRONT_THEME_CHOICES,
   THEME_WARM_CLASSIC,
   RestaurantTheme,
   generateThemeCssVariables,
@@ -91,7 +92,6 @@ export function AdminThemeStudioView() {
   const [selectedAccentId, setSelectedAccentId] = useState<string>("amber-classic");
   const [customAccentHex, setCustomAccentHex] = useState<string>("#d97706");
   const [isCustomColorActive, setIsCustomColorActive] = useState<boolean>(false);
-  const [themeFilterCategory, setThemeFilterCategory] = useState<string>("all");
 
   // Device Viewport for Live Preview
   const [previewDevice, setPreviewDevice] = useState<"mobile" | "tablet" | "desktop">("mobile");
@@ -127,12 +127,6 @@ export function AdminThemeStudioView() {
       THEME_WARM_CLASSIC
     );
   }, [selectedThemeId]);
-
-  // Filtered themes
-  const filteredThemes = useMemo(() => {
-    if (themeFilterCategory === "all") return ALL_THEMES;
-    return ALL_THEMES.filter((t) => t.category === themeFilterCategory);
-  }, [themeFilterCategory]);
 
   // Active accent color hex
   const activeAccentHex = useMemo(() => {
@@ -294,7 +288,7 @@ export function AdminThemeStudioView() {
                     Theme Studio
                   </span>
                   <Badge variant="outline" className="text-[11px] text-text-secondary font-bold border-border bg-surface-secondary/60">
-                    {ALL_THEMES.length} ثيمات • 100+ لون تمييز
+                    {STOREFRONT_THEME_CHOICES.length} ثيمات
                   </Badge>
                 </div>
                 <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed">
@@ -393,7 +387,7 @@ export function AdminThemeStudioView() {
                     </span>
                     <span>اختر ثيم المطعم</span>
                     <span className="text-xs font-normal text-text-muted">
-                      ({ALL_THEMES.length} ثيم متاح)
+                      ({STOREFRONT_THEME_CHOICES.length} ثيمات متاحة)
                     </span>
                   </CardTitle>
                   <p className="text-xs text-text-muted leading-relaxed">
@@ -432,45 +426,11 @@ export function AdminThemeStudioView() {
                 </div>
               </div>
 
-              {/* Theme Category Quick Filter Pills */}
-              <div className="flex items-center gap-2 pt-3 overflow-x-auto scrollbar-none">
-                <button
-                  type="button"
-                  onClick={() => setThemeFilterCategory("all")}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                    themeFilterCategory === "all"
-                      ? "bg-primary text-white shadow-2xs"
-                      : "bg-surface text-text-muted hover:text-text-primary border border-border hover:bg-surface-secondary/50"
-                  }`}
-                >
-                  جميع الثيمات ({ALL_THEMES.length})
-                </button>
-                {Object.entries(CATEGORY_LABELS).map(([catKey, catMeta]) => {
-                  const count = ALL_THEMES.filter((t) => t.category === catKey).length;
-                  if (count === 0) return null;
-                  const isActive = themeFilterCategory === catKey;
-                  return (
-                    <button
-                      key={catKey}
-                      type="button"
-                      onClick={() => setThemeFilterCategory(catKey)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                        isActive
-                          ? "bg-primary text-white shadow-2xs"
-                          : "bg-surface text-text-muted hover:text-text-primary border border-border hover:bg-surface-secondary/50"
-                      }`}
-                    >
-                      <span>{catMeta.ar}</span>
-                      <span className="opacity-70 font-mono text-[10px]">({count})</span>
-                    </button>
-                  );
-                })}
-              </div>
             </CardHeader>
 
             <CardContent className="p-4 sm:p-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {filteredThemes.map((theme) => {
+                {STOREFRONT_THEME_CHOICES.map((theme) => {
                   const isSelectedForPreview = theme.id === selectedThemeId;
                   const isActiveSavedTheme =
                     savedConfig &&

@@ -4,9 +4,9 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { ShoppingBag, Globe, PhoneCall, Search, UtensilsCrossed, X } from "lucide-react";
+import { ShoppingBag, Globe, PhoneCall, Search, UtensilsCrossed, X, Moon, Sun } from "lucide-react";
 import { CUSTOMER_NAV_LINKS } from "@/lib/constants/navigation";
-import { usePublicSettings } from "@/lib/context/public-settings";
+import { usePublicAppearance, usePublicSettings } from "@/lib/context/public-settings";
 import { SearchInput } from "@/components/ui/search-input";
 import { useMenuSearch } from "@/lib/context/menu-search";
 import { useCart } from "@/lib/context/cart-context";
@@ -31,6 +31,10 @@ export function CustomerHeader() {
   }
   const { t, locale, toggleLocale } = useTranslation();
   const settings = usePublicSettings();
+  const appearance = usePublicAppearance();
+  const themeAction = appearance?.mode === "dark"
+    ? (locale === "ar" ? "الوضع النهاري" : "Light mode")
+    : (locale === "ar" ? "الوضع الليلي" : "Dark mode");
   const logoUrl = settings.branding?.logoUrl;
   const [failedLogo, setFailedLogo] = React.useState<string>();
   const restaurantName = locale === "en" ? settings.restaurantName.en || settings.restaurantName.ar : settings.restaurantName.ar;
@@ -127,6 +131,18 @@ export function CustomerHeader() {
               <Search aria-hidden="true" className="size-4" />
             </button>
           )}
+          {appearance && (
+            <button
+              type="button"
+              onClick={appearance.toggleMode}
+              aria-label={themeAction}
+              title={themeAction}
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-primary hover:bg-surface-secondary focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              {appearance.mode === "dark" ? <Sun aria-hidden="true" className="size-4" /> : <Moon aria-hidden="true" className="size-4" />}
+            </button>
+          )}
+
           {/* Language Switcher */}
           <button
             type="button"

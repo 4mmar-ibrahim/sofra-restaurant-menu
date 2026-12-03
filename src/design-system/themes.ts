@@ -1173,12 +1173,44 @@ export const THEME_CHARCOAL_GRILL: RestaurantTheme = {
   },
 };
 
-export const ALL_THEMES: RestaurantTheme[] = [
+export const THEME_CITRUS_OLIVE: RestaurantTheme = {
+  ...THEME_NATURAL_OLIVE,
+  id: "citrus-olive",
+  name: { ar: "زيتون وليمون", en: "Citrus & Olive" },
+  description: { ar: "زيتوني مع درجات الليمون والسيراميك لمنيو الفطار والأكل المتوسطي.", en: "Olive green, lemon and ceramic tones for brunch and Mediterranean menus." },
+  accents: [
+    { id: "olive-leaf", name: { ar: "ورق الزيتون", en: "Olive Leaf" }, hex: "#51652f", hover: "#405025", active: "#34411d", foreground: "#ffffff" },
+    ...THEME_NATURAL_OLIVE.accents.slice(0, 9),
+  ],
+  light: { ...THEME_NATURAL_OLIVE.light, background: "#f7f4e7", surface: "#fffdf3", primary: "#51652f", accent: "#765a15" },
+  dark: { ...THEME_NATURAL_OLIVE.dark, background: "#171b12", surface: "#23291b", primary: "#b9ce82", accent: "#e4c35d" },
+};
+
+export const THEME_BERRY_VANILLA: RestaurantTheme = {
+  ...THEME_ROSE_BAKERY,
+  id: "berry-vanilla",
+  name: { ar: "توت وفانيليا", en: "Berry & Vanilla" },
+  description: { ar: "توت داكن مع كريمي دافئ لمنيو الحلويات والمخبوزات.", en: "Deep berry and warm cream for dessert and bakery menus." },
+  accents: [
+    { id: "berry-jam", name: { ar: "مربى التوت", en: "Berry Jam" }, hex: "#8c3654", hover: "#762d46", active: "#602439", foreground: "#ffffff" },
+    ...THEME_ROSE_BAKERY.accents.slice(0, 9),
+  ],
+  light: { ...THEME_ROSE_BAKERY.light, background: "#fbefe6", surface: "#fffaf3", primary: "#8c3654", accent: "#8c3654" },
+  dark: { ...THEME_ROSE_BAKERY.dark, background: "#23141d", surface: "#301d27", primary: "#f1a1ba", accent: "#f1a1ba" },
+};
+
+export const STOREFRONT_THEME_CHOICES: RestaurantTheme[] = [
   THEME_CHARCOAL_GRILL,
+  THEME_MOCHA_HOUSE,
+  THEME_CITRUS_OLIVE,
+  THEME_BERRY_VANILLA,
+];
+
+export const ALL_THEMES: RestaurantTheme[] = [
+  ...STOREFRONT_THEME_CHOICES,
   THEME_WARM_CLASSIC,
   THEME_MEDITERRANEAN,
   THEME_HONEY_AMBER,
-  THEME_MOCHA_HOUSE,
   THEME_NATURAL_OLIVE,
   THEME_BURGUNDY_DINING,
   THEME_ROSE_BAKERY,

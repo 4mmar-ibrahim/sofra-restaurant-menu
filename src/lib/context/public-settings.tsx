@@ -11,6 +11,9 @@ import { DEFAULT_COMPREHENSIVE_SETTINGS, loadFinancialAndReceiptSettings } from 
 import type { SystemGeneralSettings } from "@/types";
 
 const PublicSettings = createContext<SystemGeneralSettings>(initialSettings.general);
+type StorefrontMode = SavedThemeConfig["mode"];
+const MODE_KEY = "sofra_storefront_mode";
+const PublicAppearance = createContext<{ mode: StorefrontMode; toggleMode: () => void } | null>(null);
 const PublicFinancial = createContext(DEFAULT_COMPREHENSIVE_SETTINGS);
 
 export function PublicSettingsProvider({ children, initial }: {
@@ -20,7 +23,35 @@ export function PublicSettingsProvider({ children, initial }: {
   const [settings, setSettings] = useState(initial.general);
   const [theme, setTheme] = useState(initial.theme);
   const [financial, setFinancial] = useState(initial.financial);
-  const themeStyles = useMemo(() => getThemeCssVariables(theme) as CSSProperties, [theme]);
+  const [preferredMode, setPreferredMode] = useState<StorefrontMode>();
+  const mode = preferredMode ?? theme.mode;
+  const themeStyles = useMemo(() => getThemeCssVariables(theme, mode) as CSSProperties, [theme, mode]);
+
+  useEffect(() => {
+    function restoreMode() {
+      try {
+        const stored = localStorage.getItem(MODE_KEY);
+        setPreferredMode(stored === "light" || stored === "dark" ? stored : undefined);
+      } catch {
+        // Keep the current appearance when storage is unavailable.
+      }
+    }
+    const timer = window.setTimeout(restoreMode, 0);
+    function onStorage(event: StorageEvent) {
+      if (event.key === MODE_KEY || event.key === null) restoreMode();
+    }
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  function toggleMode() {
+    const next = mode === "dark" ? "light" : "dark";
+    setPreferredMode(next);
+    try { localStorage.setItem(MODE_KEY, next); } catch { /* Keep the choice for this page. */ }
+  }
 
   useEffect(() => {
     let active = true;
@@ -73,16 +104,22 @@ export function PublicSettingsProvider({ children, initial }: {
   return (
     <PublicSettings.Provider value={settings}>
       <PublicFinancial.Provider value={financial}>
-        <div
-          style={themeStyles}
-          data-storefront-theme={theme.themeId}
-          className={`customer-scope flex min-h-dvh flex-col bg-background text-text-primary antialiased ${theme.mode === "dark" ? "dark" : ""}`}
-        >
-          {children}
-        </div>
+        <PublicAppearance.Provider value={{ mode, toggleMode }}>
+          <div
+            style={themeStyles}
+            data-storefront-theme={theme.themeId}
+            className={`customer-scope flex min-h-dvh flex-col bg-background text-text-primary antialiased ${mode === "dark" ? "dark" : ""}`}
+          >
+            {children}
+          </div>
+        </PublicAppearance.Provider>
       </PublicFinancial.Provider>
     </PublicSettings.Provider>
   );
+}
+
+export function usePublicAppearance() {
+  return useContext(PublicAppearance);
 }
 
 export function usePublicFinancial() {
