@@ -84,6 +84,13 @@ export function AdminUsersView() {
 
   // Modals state
   const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false);
+  const staffDialog = React.useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (isAddEditModalOpen && staffDialog.current && !staffDialog.current.open) {
+      staffDialog.current.showModal();
+    }
+  }, [isAddEditModalOpen]);
+
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
 
   const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] = useState(false);
@@ -648,34 +655,40 @@ export function AdminUsersView() {
       {/* MODAL 1: ADD / EDIT USER */}
       {/* ========================================================================= */}
       {isAddEditModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 max-w-lg w-full p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-3">
+        <dialog
+          ref={staffDialog}
+          aria-labelledby="staff-dialog-title"
+          onClose={() => setIsAddEditModalOpen(false)}
+          className="fixed inset-0 m-auto max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-3xl overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface text-text-primary shadow-2xl backdrop:bg-black/60 sm:max-h-[calc(100dvh-2rem)]"
+          dir="rtl"
+        >
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 sm:px-6">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center">
                   <UserPlus className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-stone-900 dark:text-stone-100 text-sm">
+                  <h3 id="staff-dialog-title" className="text-base font-bold text-text-primary">
                     {editingUser ? "تعديل بيانات المستخدم" : "إضافة موظف / مستخدم جديد"}
                   </h3>
                   <p className="text-2xs text-stone-500">
                     {editingUser
                       ? "تعديل الصلاحيات وبيانات التواصل"
-                      : "إنشاء حساب دخول جديد إلى لوحة تحكم المطعم"}
+                      : "بيانات الموظف والدور والصلاحيات"}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setIsAddEditModalOpen(false)}
-                className="text-stone-400 hover:text-stone-600 p-1 rounded-lg"
+                onClick={() => staffDialog.current?.close()}
+                aria-label="إغلاق نافذة الموظف"
+                className="grid size-10 shrink-0 place-items-center rounded-xl text-text-secondary hover:bg-surface-secondary"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveUser} className="space-y-4 text-xs">
+            <form onSubmit={handleSaveUser} className="space-y-4 px-4 pt-4 text-sm sm:px-6">
               <div className="space-y-1">
                 <label className="block font-semibold text-stone-700 dark:text-stone-300">
                   اسم المستخدم الكامل *
@@ -756,45 +769,70 @@ export function AdminUsersView() {
               </div>
 
               {formData.role === "custom" && (
-                <fieldset className="min-w-0 space-y-2">
-                  <legend className="text-sm font-bold text-text-primary">الصفحات والإجراءات</legend>
-                  <p className="text-text-secondary">فعّل العرض للصفحة، وبعدين اختار الإجراءات المطلوبة. الاختيارات محفوظة في المتصفح فقط. تطبيقها على حسابات الموظفين يحتاج ربطها بنظام تسجيل الدخول.</p>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                <section aria-labelledby="staff-permissions-heading" className="space-y-3 border-t border-border pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 id="staff-permissions-heading" className="font-bold text-text-primary">الصفحات والإجراءات</h4>
+                    <span aria-live="polite" className="rounded-full bg-surface-secondary px-3 py-1 text-xs font-semibold text-text-secondary">
+                      {SELECTABLE_MODULES.filter(({ id }) => formPermissions[id].view).length} من {SELECTABLE_MODULES.length} صفحات محددة
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-text-secondary">
+                    فعّل الصفحة عشان تظهر الإجراءات المتاحة. الاختيارات محفوظة على المتصفح فقط ولم تُربط بتسجيل الدخول.
+                  </p>
+                  <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
                     {SELECTABLE_MODULES.map((module) => {
                       const permissions = formPermissions[module.id];
+                      const actions = PAGE_ACTIONS[module.id].filter((action) => action !== "view");
                       return (
-                        <fieldset key={module.id} className="min-w-0 rounded-xl border border-border bg-surface-secondary px-3 pb-2">
-                          <legend className="px-1 text-xs font-bold text-text-primary">{module.labelAr}</legend>
-                          <div className="flex flex-wrap gap-x-3">
-                            {PAGE_ACTIONS[module.id].map((action) => (
-                              <label key={action} className="inline-flex min-h-9 items-center gap-1.5 text-text-primary has-disabled:opacity-50">
-                                <input
-                                  type="checkbox"
-                                  checked={permissions[action]}
-                                  disabled={action !== "view" && !permissions.view}
-                                  onChange={(event) => {
-                                    const checked = event.target.checked;
-                                    setFormPermissions((current) => ({
-                                      ...current,
-                                      [module.id]: action === "view" && !checked
-                                        ? { ...EMPTY_PAGE_PERMISSIONS }
-                                        : { ...current[module.id], [action]: checked },
-                                    }));
-                                  }}
-                                  className="size-4 accent-primary"
-                                />
-                                {module.id === "orders" && action === "delete" ? "إلغاء الطلب"
-                                  : module.id === "backup" && action === "approve" ? "استعادة"
-                                  : module.id === "backup" && action === "delete" ? "مسح البيانات"
-                                  : ACTION_LABELS[action].ar}
-                              </label>
-                            ))}
+                        <li key={module.id} className={`px-3 py-2 sm:px-4 ${permissions.view ? "bg-primary/5" : ""}`}>
+                          <div className="flex min-h-10 items-center justify-between gap-3">
+                            <span id={`staff-permission-${module.id}`} className="text-sm font-bold">{module.labelAr}</span>
+                            <label className="flex min-h-10 shrink-0 cursor-pointer items-center gap-2 text-xs font-semibold text-text-secondary">
+                              <input
+                                type="checkbox"
+                                role="switch"
+                                aria-labelledby={`staff-permission-${module.id}`}
+                                checked={permissions.view}
+                                onChange={(event) => {
+                                  const checked = event.target.checked;
+                                  setFormPermissions((current) => ({
+                                    ...current,
+                                    [module.id]: checked ? { ...current[module.id], view: true } : { ...EMPTY_PAGE_PERMISSIONS },
+                                  }));
+                                }}
+                                className="peer sr-only"
+                              />
+                              <span aria-hidden="true">{permissions.view ? "متاحة" : "مقفولة"}</span>
+                              <span aria-hidden="true" className="relative h-5 w-9 rounded-full border border-border bg-surface-secondary after:absolute after:start-0.5 after:top-0.5 after:size-3.5 after:rounded-full after:bg-text-secondary peer-checked:border-primary peer-checked:bg-primary peer-checked:after:start-[1.05rem] peer-checked:after:bg-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-primary" />
+                            </label>
                           </div>
-                        </fieldset>
+                          {permissions.view && actions.length > 0 && (
+                            <div role="group" aria-labelledby={`staff-permission-${module.id}`} className="flex flex-wrap gap-2 pb-1 pt-2">
+                              {actions.map((action) => (
+                                <button
+                                  key={action}
+                                  type="button"
+                                  aria-pressed={permissions[action]}
+                                  onClick={() => setFormPermissions((current) => ({
+                                    ...current,
+                                    [module.id]: { ...current[module.id], [action]: !current[module.id][action] },
+                                  }))}
+                                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-bold hover:border-primary focus-visible:outline-2 focus-visible:outline-primary aria-pressed:border-primary aria-pressed:bg-primary/15 aria-pressed:text-primary"
+                                >
+                                  {permissions[action] && <Check aria-hidden="true" className="size-3.5" />}
+                                  {module.id === "orders" && action === "delete" ? "إلغاء الطلب"
+                                    : module.id === "backup" && action === "approve" ? "استعادة"
+                                    : module.id === "backup" && action === "delete" ? "مسح البيانات"
+                                    : ACTION_LABELS[action].ar}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </li>
                       );
                     })}
-                  </div>
-                </fieldset>
+                  </ul>
+                </section>
               )}
 
               {/* Initial Password (Only when creating) */}
@@ -815,12 +853,12 @@ export function AdminUsersView() {
                 </div>
               )}
 
-              <div className="pt-4 border-t border-stone-100 dark:border-stone-800 flex items-center justify-end gap-2">
+              <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-end gap-2 border-t border-border bg-surface px-4 py-3 sm:-mx-6 sm:px-6">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => setIsAddEditModalOpen(false)}
+                  onClick={() => staffDialog.current?.close()}
                   className="text-xs"
                 >
                   إلغاء
@@ -834,8 +872,7 @@ export function AdminUsersView() {
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
+        </dialog>
       )}
 
       {/* ========================================================================= */}
