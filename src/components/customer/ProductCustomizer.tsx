@@ -5,7 +5,7 @@ import { useMenuLabels } from "@/lib/use-menu-labels";
 import React, { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   Flame,
   AlertCircle,
@@ -18,7 +18,6 @@ import {
   Sparkles,
   FileText,
   Clock,
-  Zap,
 } from "lucide-react";
 import type { MenuItem, MenuItemVariant, SelectedModifier } from "@/types";
 import { useCart } from "@/lib/context/cart-context";
@@ -47,7 +46,6 @@ export function ProductCustomizer({
   categoryName,
   categorySlug,
 }: ProductCustomizerProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [product, setProduct] = useState<MenuItem>(initialProduct);
   const { addItem } = useCart();
@@ -296,13 +294,6 @@ export function ProductCustomizer({
       type: "success",
     });
     return true;
-  };
-
-  const handleDirectOrder = () => {
-    const success = handleAddToCart();
-    if (success) {
-      router.push("/checkout");
-    }
   };
 
   return (
@@ -758,18 +749,7 @@ export function ProductCustomizer({
                 </div>
               </div>
 
-              {/* Action Buttons: Clean responsive layout with zero overflow */}
-              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5 w-full md:w-auto">
-                <Button
-                  onClick={handleDirectOrder}
-                  disabled={!product.isAvailable}
-                  size="lg"
-                  className="w-full sm:w-auto h-11 sm:h-12 px-3 sm:px-6 rounded-xl font-black text-xs sm:text-sm gap-1.5 shadow-sm bg-primary text-white hover:bg-primary-hover active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center min-w-0"
-                >
-                  <Zap className="w-4 h-4 text-amber-300 fill-amber-300 shrink-0" />
-                  <span className="truncate">{locale === "en" ? "Order Now" : "اطلب الآن"}</span>
-                </Button>
-
+              <div className="hidden lg:flex">
                 <Button
                   onClick={handleAddToCart}
                   disabled={!product.isAvailable}
@@ -795,13 +775,6 @@ export function ProductCustomizer({
               </div>
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <Link
-                  href="/cart"
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-success text-white text-xs font-bold hover:bg-success/90 transition-colors shadow-2xs"
-                >
-                  <ShoppingBag className="w-3.5 h-3.5" />
-                  <span>{locale === "en" ? "View Cart" : "عرض السلة"}</span>
-                </Link>
-                <Link
                   href="/menu"
                   className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-surface border border-border text-text-secondary text-xs font-bold hover:bg-surface-secondary transition-colors"
                 >
@@ -815,7 +788,7 @@ export function ProductCustomizer({
       </div>
 
       {/* Mobile Sticky Bottom CTA Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-border p-3 px-3.5 shadow-lg safe-bottom">
+      <div className="lg:hidden fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-border p-3 px-3.5 shadow-lg safe-bottom">
         <div className="max-w-md mx-auto flex items-center justify-between gap-2">
           {/* Quantity pill */}
           <div className="flex items-center rounded-xl bg-surface-secondary border border-border p-1 shrink-0">
@@ -842,32 +815,17 @@ export function ProductCustomizer({
             </button>
           </div>
 
-          {/* Action Buttons: Order Now (with price) + Add to Cart */}
-          <div className="flex items-center gap-1.5 flex-1 min-w-0">
+          <div className="flex min-w-0 flex-1">
             <Button
-              onClick={handleDirectOrder}
-              disabled={!product.isAvailable}
-              className="flex-1 h-11 px-2.5 rounded-xl font-black text-xs justify-between shadow-sm bg-primary text-white hover:bg-primary-hover active:scale-[0.98]"
-            >
-              <div className="flex items-center gap-1 min-w-0">
-                <Zap className="w-3.5 h-3.5 text-amber-300 fill-amber-300 shrink-0" />
-                <span className="truncate">{locale === "en" ? "Order" : "اطلب الآن"}</span>
-              </div>
-              <span className="text-xs font-black font-mono tabular-nums shrink-0 mr-1">
-                {formatCurrency(totalPrice, t.currency)}
-              </span>
-            </Button>
-
-            <button
               type="button"
               onClick={handleAddToCart}
               disabled={!product.isAvailable}
-              className="h-11 px-3 rounded-xl border border-border bg-surface hover:bg-surface-secondary text-text-primary active:scale-[0.98] transition-all shrink-0 flex items-center justify-center gap-1 text-xs font-bold shadow-2xs cursor-pointer"
-              title={locale === "en" ? "Add to Cart" : "إضافة إلى السلة"}
+              className="h-11 w-full min-w-0 justify-between gap-1.5 rounded-xl px-2 text-xs font-bold"
             >
-              <ShoppingBag className="w-3.5 h-3.5 text-text-muted" />
-              <span className="whitespace-nowrap">{locale === "en" ? "Cart" : "للسلة"}</span>
-            </button>
+              <ShoppingBag aria-hidden="true" className="size-4 shrink-0" />
+              <span className="truncate">{locale === "en" ? "Add to Cart" : "إضافة للسلة"}</span>
+              <span className="shrink-0 font-mono tabular-nums">{formatCurrency(totalPrice, t.currency)}</span>
+            </Button>
           </div>
         </div>
       </div>

@@ -14,13 +14,9 @@ import {
   Flame,
   Tag,
   UtensilsCrossed,
-  ArrowLeft,
-  ShoppingBag,
   AlertTriangle,
-  ArrowRight,
   Check,
   Copy,
-  Zap,
 } from "lucide-react";
 import type { MenuItem, MenuCategory, Promotion } from "@/types";
 import { getPromotions } from "@/lib/services/discount-engine";
@@ -50,7 +46,7 @@ export function MenuCatalog({
   initialCatalogReady = false,
 }: MenuCatalogProps) {
   const router = useRouter();
-  const { addItem, totalItems, subtotal } = useCart();
+  const { addItem } = useCart();
   const { showToast } = useToast();
   const { t, locale } = useTranslation();
 
@@ -245,24 +241,8 @@ export function MenuCatalog({
     });
   };
 
-  const handleDirectOrder = (e: React.MouseEvent, product: MenuItem) => {
-    e.stopPropagation();
-    if (!product.isAvailable) return;
-
-    // If product has variants or required modifiers, redirect to details page to customize
-    const hasVariants = product.variants && product.variants.length > 0;
-    const hasRequiredModifiers = product.modifiers?.some((m) => m.required);
-    if (hasVariants || hasRequiredModifiers) {
-      router.push(`/product/${product.id}`);
-      return;
-    }
-
-    addItem(product, 1);
-    router.push("/checkout");
-  };
-
   return (
-    <div className="menu-catalog w-full space-y-3 sm:space-y-4 pb-24 text-start">
+    <div className="menu-catalog w-full space-y-3 sm:space-y-4 pb-6 sm:pb-8 text-start">
       {/* 1. Menu Title */}
       <div className="bg-surface/80 border-b border-border/70 py-2 sm:py-3">
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
@@ -587,21 +567,7 @@ export function MenuCatalog({
 
                   {/* 3. Action Buttons: Direct Order + Add to Cart */}
                   <div className="p-2 sm:p-3 pt-0 sm:pt-0">
-                    <div className="grid grid-cols-2 gap-1.5 w-full">
-                      {/* Direct Order Button (اطلب الآن) */}
-                      <button
-                        type="button"
-                        disabled={!product.isAvailable}
-                        onClick={(e) => handleDirectOrder(e, product)}
-                        className="h-8 sm:h-9 px-1 sm:px-2 rounded-xl text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 transition-all bg-primary hover:bg-primary-hover text-primary-foreground shadow-2xs active:scale-[0.98] disabled:opacity-40 cursor-pointer"
-                        title={locale === "en" ? "Order Now" : "اطلب الآن وتأكيد فوري"}
-                      >
-                        <Zap className="w-3.5 h-3.5 text-amber-300 fill-amber-300 shrink-0" />
-                        <span className="whitespace-nowrap leading-none">
-                          {locale === "en" ? "Order Now" : "اطلب الآن"}
-                        </span>
-                      </button>
-
+                    <div className="grid w-full">
                       {/* Add to Cart Button (للسلة) */}
                       <button
                         type="button"
@@ -639,38 +605,6 @@ export function MenuCatalog({
         )}
       </div>
 
-      {/* 4. Floating Cart Bar (Appears when cart has items, sits cleanly above mobile bottom nav) */}
-      {totalItems > 0 && (
-        <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-6 inset-x-0 z-30 px-3 sm:px-4 pointer-events-none animate-in slide-in-from-bottom-3 duration-200">
-          <div className="max-w-md mx-auto pointer-events-auto p-3 bg-surface/95 backdrop-blur-md border border-primary/30 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] flex items-center justify-between gap-3">
-            <div className="space-y-0.5 text-start min-w-0">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-text-primary">
-                <ShoppingBag className="w-4 h-4 text-primary shrink-0" />
-                <span className="truncate">
-                  {t.cartTitle}: {totalItems} {totalItems === 1 ? t.cartItemSingle : t.cartItems}
-                </span>
-              </div>
-              <span className="text-xs text-text-muted block truncate">
-                {t.total}:{" "}
-                <strong className="text-primary font-bold font-mono">
-                  {subtotal} {t.currency}
-                </strong>
-              </span>
-            </div>
-
-            <Link href="/cart" className="shrink-0">
-              <Button size="sm" variant="primary" className="gap-1.5 px-4 h-9 font-bold shadow-card rounded-xl">
-                <span>{t.checkoutBtn}</span>
-                {locale === "ar" ? (
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                ) : (
-                  <ArrowRight className="w-3.5 h-3.5" />
-                )}
-              </Button>
-            </Link>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

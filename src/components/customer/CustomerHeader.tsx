@@ -46,7 +46,6 @@ export function CustomerHeader() {
 
   const getNavTitle = (href: string, fallback: string) => {
     if (href === "/menu") return t.navMenu;
-    if (href === "/cart") return t.navCart;
     if (href === "/about") return t.navAbout;
     if (href === "/contact") return t.navContact;
     return fallback;
@@ -98,7 +97,7 @@ export function CustomerHeader() {
 
         {/* Desktop Navigation Links */}
         <nav className="hidden md:flex shrink-0 items-center gap-1">
-          {CUSTOMER_NAV_LINKS.map((link) => (
+          {CUSTOMER_NAV_LINKS.filter(({ href }) => href !== "/cart").map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -160,8 +159,8 @@ export function CustomerHeader() {
           {/* Cart Icon with Live Count */}
           <Link
             href="/cart"
-            className="relative inline-flex items-center justify-center p-2 rounded-xl border border-border bg-surface hover:bg-surface-secondary text-text-primary transition-colors"
-            aria-label={`Cart contains ${totalItems} items`}
+            className="relative hidden items-center justify-center p-2 md:inline-flex rounded-xl border border-border bg-surface hover:bg-surface-secondary text-text-primary transition-colors"
+            aria-label={`${t.navCart} (${totalItems})`}
           >
             <ShoppingBag className="w-4 h-4" />
             {totalItems > 0 && (
