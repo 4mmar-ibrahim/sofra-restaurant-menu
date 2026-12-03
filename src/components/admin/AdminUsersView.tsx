@@ -46,6 +46,31 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { formatDate } from "@/lib/utils";
 
+const SELECTABLE_MODULES = PERMISSION_MODULES.filter(({ id }) => id !== "reports");
+
+const PAGE_ACTIONS: Record<PermissionModule, PermissionAction[]> = {
+  dashboard: ["view"],
+  orders: ["view", "edit", "approve", "delete"],
+  products: ["view", "create", "edit", "delete"],
+  categories: ["view", "create", "edit", "delete"],
+  promotions: ["view", "create", "edit", "delete"],
+  customers: ["view", "edit"],
+  tables: ["view", "create", "edit", "delete"],
+  settings: ["view", "edit"],
+  users: ["view", "create", "edit", "delete"],
+  reports: ["view"],
+  activity: ["view"],
+  backup: ["view", "create", "approve", "delete"],
+};
+
+const EMPTY_PAGE_PERMISSIONS = { view: false, create: false, edit: false, delete: false, approve: false };
+
+function emptyPermissionMatrix(): RolePermissionsMatrix {
+  return Object.fromEntries(PERMISSION_MODULES.map(({ id }) => [
+    id, { ...EMPTY_PAGE_PERMISSIONS },
+  ])) as RolePermissionsMatrix;
+}
+
 export function AdminUsersView() {
   const { showToast } = useToast();
 
@@ -69,6 +94,8 @@ export function AdminUsersView() {
   const [inspectedUser, setInspectedUser] = useState<AdminUser | null>(null);
   const [inspectedMatrix, setInspectedMatrix] = useState<RolePermissionsMatrix>(OWNER_PERMISSIONS);
   const [isMatrixEditable, setIsMatrixEditable] = useState(false);
+
+  const [formPermissions, setFormPermissions] = useState(emptyPermissionMatrix);
 
   // Form State for Add / Edit
   const [formData, setFormData] = useState({
@@ -120,6 +147,7 @@ export function AdminUsersView() {
   // Open Add Modal
   const handleOpenAddModal = () => {
     setEditingUser(null);
+    setFormPermissions(emptyPermissionMatrix());
     setFormData({
       name: "",
       email: "",
@@ -133,6 +161,7 @@ export function AdminUsersView() {
   // Open Edit Modal
   const handleOpenEditModal = (user: AdminUser) => {
     setEditingUser(user);
+    setFormPermissions(user.role === "custom" ? getUserPermissions(user) : emptyPermissionMatrix());
     setFormData({
       name: user.name,
       email: user.email,
@@ -163,6 +192,7 @@ export function AdminUsersView() {
           email: formData.email,
           phone: formData.phone,
           role: formData.role,
+          customPermissions: formData.role === "custom" ? formPermissions : undefined,
         });
 
         setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
@@ -177,6 +207,7 @@ export function AdminUsersView() {
           email: formData.email,
           phone: formData.phone,
           role: formData.role,
+          customPermissions: formData.role === "custom" ? formPermissions : undefined,
           password: formData.password,
         });
 
@@ -723,6 +754,48 @@ export function AdminUsersView() {
                   ))}
                 </div>
               </div>
+
+              {formData.role === "custom" && (
+                <fieldset className="min-w-0 space-y-2">
+                  <legend className="text-sm font-bold text-text-primary">الصفحات والإجراءات</legend>
+                  <p className="text-text-secondary">فعّل العرض للصفحة، وبعدين اختار الإجراءات المطلوبة. الاختيارات محفوظة في المتصفح فقط. تطبيقها على حسابات الموظفين يحتاج ربطها بنظام تسجيل الدخول.</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {SELECTABLE_MODULES.map((module) => {
+                      const permissions = formPermissions[module.id];
+                      return (
+                        <fieldset key={module.id} className="min-w-0 rounded-xl border border-border bg-surface-secondary px-3 pb-2">
+                          <legend className="px-1 text-xs font-bold text-text-primary">{module.labelAr}</legend>
+                          <div className="flex flex-wrap gap-x-3">
+                            {PAGE_ACTIONS[module.id].map((action) => (
+                              <label key={action} className="inline-flex min-h-9 items-center gap-1.5 text-text-primary has-disabled:opacity-50">
+                                <input
+                                  type="checkbox"
+                                  checked={permissions[action]}
+                                  disabled={action !== "view" && !permissions.view}
+                                  onChange={(event) => {
+                                    const checked = event.target.checked;
+                                    setFormPermissions((current) => ({
+                                      ...current,
+                                      [module.id]: action === "view" && !checked
+                                        ? { ...EMPTY_PAGE_PERMISSIONS }
+                                        : { ...current[module.id], [action]: checked },
+                                    }));
+                                  }}
+                                  className="size-4 accent-primary"
+                                />
+                                {module.id === "orders" && action === "delete" ? "إلغاء الطلب"
+                                  : module.id === "backup" && action === "approve" ? "استعادة"
+                                  : module.id === "backup" && action === "delete" ? "مسح البيانات"
+                                  : ACTION_LABELS[action].ar}
+                              </label>
+                            ))}
+                          </div>
+                        </fieldset>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              )}
 
               {/* Initial Password (Only when creating) */}
               {!editingUser && (
