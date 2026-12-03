@@ -1,4 +1,4 @@
-import { getCategories, getProducts } from "@/lib/services/menu-service";
+import { getInitialMenu } from "@/lib/supabase/initial-menu";
 import { MenuCatalog } from "@/components/customer/MenuCatalog";
 
 export const metadata = {
@@ -7,10 +7,6 @@ export const metadata = {
 };
 
 export default async function MenuPage() {
-  const [categories, products] = await Promise.all([
-    getCategories(),
-    getProducts(),
-  ]);
-
-  return <MenuCatalog categories={categories} products={products} />;
+  const catalog = await getInitialMenu();
+  return <MenuCatalog categories={catalog?.categories ?? []} products={catalog?.products ?? []} initialCatalogReady={Boolean(catalog)} />;
 }

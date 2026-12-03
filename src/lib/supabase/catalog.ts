@@ -5,13 +5,14 @@ export function catalogClient() {
   return typeof window === "undefined" ? supabase : getSupabaseBrowserClient();
 }
 
-export async function readCatalog(table: "categories"): Promise<Category[] | undefined>;
-export async function readCatalog(table: "products"): Promise<MenuItem[] | undefined>;
-export async function readCatalog(table: "categories" | "products") {
-  if (typeof window === "undefined") return undefined;
+export async function readCatalog(table: "categories", serverSignal?: AbortSignal): Promise<Category[] | undefined>;
+export async function readCatalog(table: "products", serverSignal?: AbortSignal): Promise<MenuItem[] | undefined>;
+export async function readCatalog(table: "categories" | "products", serverSignal?: AbortSignal) {
+  if (typeof window === "undefined" && !serverSignal) return undefined;
   const client = catalogClient();
   if (!client) return undefined;
-  const { data, error } = await client.from(table).select("*");
+  const query = client.from(table).select("*");
+  const { data, error } = await (serverSignal ? query.abortSignal(serverSignal) : query);
   if (error) throw new Error("تعذّر تحميل بيانات المنيو.");
   return data.map((row) => {
     if (row.menu_data) {

@@ -41,12 +41,14 @@ interface MenuCatalogProps {
   categories: MenuCategory[];
   products: MenuItem[];
   initialCategory?: string;
+  initialCatalogReady?: boolean;
 }
 
 export function MenuCatalog({
   categories,
   products,
   initialCategory = "all",
+  initialCatalogReady = false,
 }: MenuCatalogProps) {
   const router = useRouter();
   const { addItem, totalItems, subtotal } = useCart();
@@ -123,21 +125,25 @@ export function MenuCatalog({
     });
   };
 
-  const [catalogStatus, setCatalogStatus] = React.useState<"loading" | "ready" | "error">("loading");
+  const [catalogStatus, setCatalogStatus] = React.useState<"loading" | "ready" | "error">(initialCatalogReady ? "ready" : "loading");
 
   React.useEffect(() => {
     let isMounted = true;
     let request = 0;
-    let hasLoaded = false;
+    let hasLoaded = initialCatalogReady;
 
-    async function refreshCatalog() {
-      if (document.visibilityState === "hidden") return;
-      const version = ++request;
+    function refreshPromotions(version: number) {
       void getPromotions().then((promos) => {
         if (!isMounted || version !== request) return;
         const now = new Date();
         setActivePromos(promos.filter((promotion) => promotion.isActive && new Date(promotion.endDate) >= now));
       }).catch(() => {});
+    }
+
+    async function refreshCatalog() {
+      if (document.visibilityState === "hidden") return;
+      const version = ++request;
+      refreshPromotions(version);
       try {
         const [cats, prods] = await Promise.all([getActiveCategories(), getCustomerMenuProducts()]);
         if (!isMounted || version !== request) return;
@@ -152,7 +158,8 @@ export function MenuCatalog({
       }
     }
 
-    void refreshCatalog();
+    if (initialCatalogReady) refreshPromotions(request);
+    else void refreshCatalog();
     const timer = window.setInterval(refreshCatalog, 30_000);
     const events = ["focus", "sofra-products-updated", "sofra-categories-updated"];
     events.forEach((event) => window.addEventListener(event, refreshCatalog));
@@ -163,7 +170,7 @@ export function MenuCatalog({
       events.forEach((event) => window.removeEventListener(event, refreshCatalog));
       document.removeEventListener("visibilitychange", refreshCatalog);
     };
-  }, []);
+  }, [initialCatalogReady]);
 
   // Filtering Logic
   const filteredProducts = React.useMemo(() => {

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { getCategories, getCategoryById, getProducts } from "@/lib/services/menu-service";
+import { getCategoryById } from "@/lib/services/menu-service";
+import { getInitialMenu } from "@/lib/supabase/initial-menu";
 import { MenuCatalog } from "@/components/customer/MenuCatalog";
 
 interface CategoryPageProps {
@@ -20,15 +21,13 @@ export async function generateMetadata({ params }: CategoryPageProps) {
 
 async function CategoryContent({ params }: CategoryPageProps) {
   const { category: categoryId } = await params;
-  const [categories, products] = await Promise.all([
-    getCategories(),
-    getProducts(),
-  ]);
+  const catalog = await getInitialMenu();
 
   return (
     <MenuCatalog
-      categories={categories}
-      products={products}
+      categories={catalog?.categories ?? []}
+      products={catalog?.products ?? []}
+      initialCatalogReady={Boolean(catalog)}
       initialCategory={categoryId}
     />
   );
