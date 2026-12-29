@@ -20,7 +20,7 @@ export function CustomerFooter() {
       dir="rtl"
       className="mt-auto w-full border-t-4 border-[#dc8b32] bg-[#211913] text-[#fff8ed]"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-x-4 gap-y-7 px-4 pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:gap-x-8 sm:px-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-10 md:py-12 lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-x-4 gap-y-7 px-4 pt-8 pb-[calc(7.25rem+env(safe-area-inset-bottom))] sm:gap-x-8 sm:px-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-10 md:py-12 lg:px-8">
         <div className="space-y-4 border-b border-[#795c46] pb-6 md:col-span-1 md:border-b-0 md:pb-0">
           <div className="flex items-center gap-3">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#ffd28e] text-[#332113]">

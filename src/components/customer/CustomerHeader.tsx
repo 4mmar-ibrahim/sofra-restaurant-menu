@@ -164,7 +164,7 @@ export function CustomerHeader() {
           >
             <ShoppingBag className="w-4 h-4" />
             {totalItems > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-primary text-[10px] font-black text-primary-foreground flex items-center justify-center shadow-subtle tabular-nums animate-in zoom-in-75 duration-200">
+              <span className="absolute -top-1.5 -end-1.5 min-w-[20px] h-5 px-1 rounded-full bg-secondary text-[10px] font-black text-white flex items-center justify-center shadow-subtle tabular-nums animate-in zoom-in-75 duration-200 ring-2 ring-surface">
                 {totalItems}
               </span>
             )}

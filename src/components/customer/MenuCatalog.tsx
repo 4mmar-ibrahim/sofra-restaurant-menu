@@ -207,26 +207,91 @@ export function MenuCatalog({
 
   return (
     <div className="menu-catalog w-full space-y-4 pb-8 text-start sm:space-y-5 sm:pb-10">
-      <div className="mx-auto w-full max-w-7xl px-3.5 pt-3 sm:px-6 sm:pt-5 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl px-3 pt-2.5 sm:px-6 sm:pt-4 lg:px-8">
         {showBanner && (
-          <section aria-labelledby="menu-banner-title" className="sofra-menu-banner relative isolate grid min-h-44 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] overflow-hidden rounded-[1.4rem] border border-white/10 sm:min-h-56 lg:min-h-72">
-            <div className={`z-10 flex min-w-0 flex-col items-start justify-center gap-2 p-4 sm:gap-3 sm:p-8 lg:p-10 ${bannerImage ? "" : "col-span-2"}`}>
-              <h2 id="menu-banner-title" className="break-words text-xl font-black leading-tight text-[#fff5e7] sm:text-3xl lg:text-5xl">{bannerTitle}</h2>
-              {bannerDescription && <p className="max-w-md break-words text-xs leading-relaxed text-[#f2dcc7] sm:text-base">{bannerDescription}</p>}
-              <a href="#menu-dishes" className="mt-1 inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#ffe5c4] px-2.5 py-1 text-xs font-extrabold text-[#362014] hover:bg-white sm:px-4 sm:text-sm">
-                {locale === "en" ? "Browse dishes" : "تصفح الأصناف"}
-                <ArrowDown aria-hidden="true" className="size-3.5 shrink-0" />
-              </a>
-            </div>
+          <section
+            aria-labelledby="menu-banner-title"
+            className="sofra-menu-banner relative isolate min-h-[210px] overflow-hidden rounded-[1.5rem] border border-primary/25 sm:min-h-[250px] lg:min-h-[300px] flex items-center"
+          >
             {bannerImage && (
-              <div className="sofra-banner-photo relative min-h-full">
-                <Image src={bannerImage} alt="" fill unoptimized loading="eager" sizes="(max-width: 640px) 46vw, 40vw" className="object-cover" />
+              <div className="sofra-banner-photo pointer-events-none absolute inset-0 -z-20">
+                <Image
+                  src={bannerImage}
+                  alt=""
+                  fill
+                  unoptimized
+                  loading="eager"
+                  sizes="(max-width: 1280px) 100vw, 1280px"
+                  className="object-cover object-left scale-[1.02]"
+                />
               </div>
             )}
+            <div aria-hidden="true" className="sofra-banner-overlay pointer-events-none absolute inset-0 -z-10" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+
+            <div className="z-10 flex w-full max-w-xl flex-col items-start justify-center gap-2.5 p-5 sm:gap-3.5 sm:p-8 lg:p-11">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/20 px-2.5 py-0.5 text-[10px] font-extrabold text-[#ffd45c] backdrop-blur-md sm:text-xs">
+                  <span className="size-1.5 rounded-full bg-secondary animate-pulse" />
+                  {locale === "en" ? "Order Fresh Now" : "اطلب الآن • تجهيز طازج"}
+                </span>
+                {restaurantSettings.branches && restaurantSettings.branches.length > 1 && (
+                  <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-white/90 backdrop-blur-md sm:text-xs">
+                    {locale === "en"
+                      ? `${restaurantSettings.branches.length} Branches`
+                      : `${restaurantSettings.branches.length} فروع لخدمتكم`}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3">
+                {restaurantSettings.branding?.logoUrl && (
+                  <div className="relative hidden size-12 shrink-0 overflow-hidden rounded-2xl border-2 border-primary/50 bg-black/50 shadow-lg sm:block lg:size-14">
+                    <Image
+                      src={restaurantSettings.branding.logoUrl}
+                      alt={bannerTitle}
+                      fill
+                      unoptimized
+                      sizes="56px"
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <h2
+                    id="menu-banner-title"
+                    className="break-words text-2xl font-black leading-tight tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-5xl"
+                  >
+                    {bannerTitle}
+                  </h2>
+                  {bannerDescription && (
+                    <p className="mt-1 max-w-md break-words text-xs font-semibold leading-relaxed text-[#ffd97a] sm:text-sm lg:text-base">
+                      {bannerDescription}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-1 flex flex-wrap items-center gap-2 pt-0.5">
+                <a
+                  href="#menu-dishes"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-black text-primary-foreground shadow-lg shadow-primary/25 transition-all hover:bg-primary-hover active:scale-95 sm:min-h-11 sm:px-5 sm:text-sm"
+                >
+                  <span>{locale === "en" ? "Browse Menu" : "تصفح الأصناف"}</span>
+                  <ArrowDown aria-hidden="true" className="size-3.5 shrink-0" />
+                </a>
+                <Link
+                  href="/contact"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-md transition-all hover:bg-white/20 active:scale-95 sm:min-h-11 sm:px-4 sm:text-sm"
+                >
+                  <span>{locale === "en" ? "Branches & Contact" : "الفروع والتواصل"}</span>
+                </Link>
+              </div>
+            </div>
           </section>
         )}
 
-        <div className={`text-center ${showBanner ? "pt-5 sm:pt-7" : "pt-2"}`}>
+        <div className={`text-center ${showBanner ? "pt-4 sm:pt-5" : "pt-2"}`}>
           <h1 className="text-xl font-black leading-tight text-text-primary sm:text-3xl">{t.menuTitle}</h1>
           <p className="mx-auto mt-1.5 hidden max-w-2xl text-sm text-text-secondary sm:block">{t.menuSubtitle}</p>
           {/* Temporary Closure Notice if applicable */}
@@ -301,7 +366,7 @@ export function MenuCatalog({
       </nav>
 
       {/* 3. Product Cards Grid */}
-      <div id="menu-dishes" className="mx-auto w-full max-w-7xl scroll-mt-24 space-y-2 px-3.5 sm:space-y-3 sm:px-6 lg:px-8">
+      <div id="menu-dishes" className="mx-auto w-full max-w-7xl scroll-mt-24 space-y-2.5 px-3 sm:space-y-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between text-xs text-text-muted">
           <span>
             {catalogStatus !== "ready" ? null : searchQuery
@@ -353,23 +418,24 @@ export function MenuCatalog({
             }
           />
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3 lg:grid-cols-4 lg:gap-4">
             {filteredProducts.map((product, index) => {
               const isRecentlyAdded = recentlyAddedId === product.id;
               const productName = label(product.name);
               const description = locale === "en" ? product.description?.en || product.description?.ar : product.description?.ar;
+              const variantsCount = product.variants?.length ?? 0;
 
               return (
                 <article
                   key={product.id}
-                  style={{ animationDelay: `${Math.round(index * Math.min(55, 850 / Math.max(1, filteredProducts.length - 1)))}ms` }}
-                  className="menu-card-enter group flex min-w-0 flex-col overflow-hidden rounded-[1.2rem] border border-border/80 bg-surface p-1.5 shadow-sm transition-colors hover:border-primary/40 sm:p-2"
+                  style={{ animationDelay: `${Math.round(index * Math.min(45, 700 / Math.max(1, filteredProducts.length - 1)))}ms` }}
+                  className="menu-card-enter group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface p-1.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md sm:p-2"
                 >
-                  <div className="flex flex-col flex-1">
+                  <div className="flex flex-1 flex-col">
                     {/* 1. Product Image Banner */}
                     <Link
                       href={`/product/${product.id}`}
-                      className="relative block aspect-[6/5] w-full shrink-0 overflow-hidden rounded-[0.85rem] bg-surface-secondary"
+                      className="relative block aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-surface-secondary"
                     >
                       {product.imageUrl ? (
                         <Image
@@ -379,45 +445,81 @@ export function MenuCatalog({
                           src={product.imageUrl}
                           alt={productName}
                           fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
                           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-text-muted">
-                          <UtensilsCrossed className="w-8 h-8" />
+                        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-surface-secondary to-surface text-text-muted/70">
+                          <UtensilsCrossed className="h-8 w-8" />
                         </div>
                       )}
 
+                      {variantsCount > 1 && product.isAvailable && (
+                        <span className="absolute start-1.5 top-1.5 rounded-full border border-white/20 bg-black/65 px-2 py-0.5 text-[10px] font-bold text-[#ffd45c] backdrop-blur-md">
+                          {locale === "en" ? `${variantsCount} sizes` : `${variantsCount} أحجام`}
+                        </span>
+                      )}
+
                       {!product.isAvailable && (
-                        <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 text-center z-10">
-                          <span className="px-2.5 py-1 rounded-lg bg-danger text-white text-xs font-bold shadow-md">
+                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/65 p-2 text-center backdrop-blur-xs">
+                          <span className="rounded-lg bg-danger px-2.5 py-1 text-xs font-bold text-white shadow-md">
                             {t.soldOutBadge}
                           </span>
                         </div>
                       )}
                     </Link>
 
-                    <div className="flex min-w-0 flex-1 flex-col gap-2 p-2 sm:p-3">
-                      <div className="min-w-0">
-                        <Link href={`/product/${product.id}`} className="block hover:text-primary">
-                          <h3 className="line-clamp-2 break-words text-sm font-extrabold leading-tight sm:text-base">{productName}</h3>
+                    <div className="flex min-w-0 flex-1 flex-col px-1.5 pt-2 pb-1 sm:px-2 sm:pt-2.5 sm:pb-1.5">
+                      <div className="min-w-0 space-y-0.5">
+                        <Link href={`/product/${product.id}`} className="block transition-colors hover:text-primary">
+                          <h3 className="line-clamp-1 break-words text-[13px] font-extrabold leading-snug text-text-primary sm:text-[15px]">
+                            {productName}
+                          </h3>
                         </Link>
-                        {description && <p className="mt-1 line-clamp-2 break-words text-[11px] leading-relaxed text-text-secondary sm:text-sm">{description}</p>}
+                        {description && (
+                          <p className="line-clamp-1 break-words text-[11px] leading-snug text-text-muted sm:text-xs">
+                            {description}
+                          </p>
+                        )}
                       </div>
 
-                      <div className="mt-auto flex min-w-0 items-end justify-between gap-1 border-t border-border/70 pt-2">
-                        <div className="min-w-0">
-                          <span className="menu-dish-price text-sm font-black text-primary tabular-nums sm:text-lg">{product.price}</span>
-                          <span className="ms-1 whitespace-nowrap text-[10px] font-bold text-text-secondary sm:text-xs">{t.currency}</span>
+                      <div className="mt-2.5 flex min-w-0 items-center justify-between gap-1.5 border-t border-border/60 pt-2">
+                        <div className="min-w-0 leading-none">
+                          {variantsCount > 1 && (
+                            <span className="block text-[9px] font-bold text-text-muted mb-0.5">
+                              {locale === "en" ? "From" : "يبدأ من"}
+                            </span>
+                          )}
+                          <div className="flex items-baseline gap-1">
+                            <span className="menu-dish-price text-sm font-black text-primary tabular-nums sm:text-base">
+                              {product.price}
+                            </span>
+                            <span className="whitespace-nowrap text-[10px] font-bold text-text-secondary">
+                              {t.currency}
+                            </span>
+                          </div>
                         </div>
                         <button
                           type="button"
                           disabled={!product.isAvailable}
                           onClick={(event) => handleQuickAdd(event, product)}
                           aria-label={locale === "en" ? `Add ${productName} to cart` : `إضافة ${productName} إلى السلة`}
-                          className={`grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-40 ${isRecentlyAdded ? "bg-success text-success-foreground" : "bg-primary text-primary-foreground hover:bg-primary-hover"}`}
+                          className={`inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-xl px-2.5 text-xs font-extrabold shadow-xs transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-40 sm:h-10 sm:px-3.5 ${
+                            isRecentlyAdded
+                              ? "bg-success text-success-foreground"
+                              : "bg-primary text-primary-foreground hover:bg-primary-hover"
+                          }`}
                         >
-                          {isRecentlyAdded ? <Check aria-hidden="true" className="size-5" /> : <Plus aria-hidden="true" className="size-5" />}
+                          {isRecentlyAdded ? (
+                            <Check aria-hidden="true" className="size-4" />
+                          ) : (
+                            <>
+                              <Plus aria-hidden="true" className="size-4 stroke-[2.5]" />
+                              <span className="hidden min-[380px]:inline">
+                                {locale === "en" ? "Add" : "أضف"}
+                              </span>
+                            </>
+                          )}
                         </button>
                       </div>
                     </div>

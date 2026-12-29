@@ -66,31 +66,31 @@ export function MobileBottomNav() {
 
   return (
     <>
-      {/* Fixed Bottom Navigation Bar (Mobile & Small Tablet Only) */}
+      {/* Floating iOS-Style Liquid Glass Bottom Navigation Dock */}
       <nav
         aria-label="التنقل السفلي للهاتف"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-md border-t border-border shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom)]"
+        className="ios-glass-dock md:hidden fixed bottom-[max(0.65rem,env(safe-area-inset-bottom))] inset-x-3 z-40 mx-auto max-w-md rounded-[1.75rem] p-1.5 transition-all"
       >
-        <div className="grid grid-cols-4 h-16 max-w-lg mx-auto px-1 items-center">
+        <div className="grid grid-cols-4 h-14 items-center gap-1">
           {/* 1. Menu */}
           <Link
             href="/menu"
-            className={`flex flex-col items-center justify-center py-1 transition-all group ${
+            className={`relative flex h-full flex-col items-center justify-center rounded-[1.25rem] transition-all duration-200 active:scale-95 ${
               isMenuActive || pathname === "/"
-                ? "text-primary font-bold"
-                : "text-text-muted hover:text-text-primary"
+                ? "bg-primary/20 text-text-primary font-extrabold shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+                : "text-text-secondary hover:bg-white/15 hover:text-text-primary"
             }`}
           >
-            <div className="relative p-1">
+            <div className="relative">
               <UtensilsCrossed
-                className={`w-5 h-5 transition-transform duration-200 ${
+                className={`w-[19px] h-[19px] transition-transform duration-200 ${
                   isMenuActive || pathname === "/"
-                    ? "scale-110 stroke-[2.5]"
-                    : "group-hover:scale-105"
+                    ? "text-primary stroke-[2.5] scale-105"
+                    : "stroke-[1.9]"
                 }`}
               />
             </div>
-            <span className="text-[10px] leading-tight mt-0.5 truncate max-w-full">
+            <span className="text-[10px] font-bold leading-tight mt-0.5 truncate max-w-full">
               {t.navMenu}
             </span>
           </Link>
@@ -102,15 +102,19 @@ export function MobileBottomNav() {
               refreshOrders();
               setIsOrdersOpen(true);
             }}
-            className="flex flex-col items-center justify-center py-1 transition-all group text-text-muted hover:text-text-primary cursor-pointer"
+            className={`relative flex h-full flex-col items-center justify-center rounded-[1.25rem] transition-all duration-200 active:scale-95 cursor-pointer ${
+              isOrdersOpen
+                ? "bg-primary/20 text-text-primary font-extrabold shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+                : "text-text-secondary hover:bg-white/15 hover:text-text-primary"
+            }`}
           >
-            <div className="relative p-1">
-              <Clock className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+            <div className="relative">
+              <Clock className={`w-[19px] h-[19px] transition-transform duration-200 ${isOrdersOpen ? "text-primary stroke-[2.5]" : "stroke-[1.9]"}`} />
               {sessionOrders.length > 0 && (
-                <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-primary ring-2 ring-surface animate-pulse" />
+                <span className="absolute -top-0.5 -end-1 w-2 h-2 rounded-full bg-secondary ring-2 ring-surface animate-pulse" />
               )}
             </div>
-            <span className="text-[10px] leading-tight mt-0.5 truncate max-w-full">
+            <span className="text-[10px] font-bold leading-tight mt-0.5 truncate max-w-full">
               {t.navOrders}
             </span>
           </button>
@@ -118,25 +122,25 @@ export function MobileBottomNav() {
           {/* 3. Cart */}
           <Link
             href="/cart"
-            className={`flex flex-col items-center justify-center py-1 transition-all group ${
+            className={`relative flex h-full flex-col items-center justify-center rounded-[1.25rem] transition-all duration-200 active:scale-95 ${
               isCartActive
-                ? "text-primary font-bold"
-                : "text-text-muted hover:text-text-primary"
+                ? "bg-primary/20 text-text-primary font-extrabold shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+                : "text-text-secondary hover:bg-white/15 hover:text-text-primary"
             }`}
           >
-            <div className="relative p-1">
+            <div className="relative">
               <ShoppingBag
-                className={`w-5 h-5 transition-transform duration-200 ${
-                  isCartActive ? "scale-110 stroke-[2.5]" : "group-hover:scale-105"
+                className={`w-[19px] h-[19px] transition-transform duration-200 ${
+                  isCartActive ? "text-primary stroke-[2.5] scale-105" : "stroke-[1.9]"
                 }`}
               />
               {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-4.5 px-1 rounded-full bg-primary text-[10px] font-black text-primary-foreground flex items-center justify-center shadow-xs tabular-nums">
+                <span className="absolute -top-1.5 -end-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-[10px] font-black text-white flex items-center justify-center shadow-sm tabular-nums ring-2 ring-white/40 dark:ring-black/40">
                   {totalItems}
                 </span>
               )}
             </div>
-            <span className="text-[10px] leading-tight mt-0.5 truncate max-w-full">
+            <span className="text-[10px] font-bold leading-tight mt-0.5 truncate max-w-full">
               {t.navCart}
             </span>
           </Link>
@@ -145,12 +149,16 @@ export function MobileBottomNav() {
           <button
             type="button"
             onClick={() => setIsMoreOpen(true)}
-            className="flex flex-col items-center justify-center py-1 transition-all group text-text-muted hover:text-text-primary cursor-pointer"
+            className={`relative flex h-full flex-col items-center justify-center rounded-[1.25rem] transition-all duration-200 active:scale-95 cursor-pointer ${
+              isMoreOpen
+                ? "bg-primary/20 text-text-primary font-extrabold shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
+                : "text-text-secondary hover:bg-white/15 hover:text-text-primary"
+            }`}
           >
-            <div className="relative p-1">
-              <MoreHorizontal className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+            <div className="relative">
+              <MoreHorizontal className={`w-[19px] h-[19px] transition-transform duration-200 ${isMoreOpen ? "text-primary stroke-[2.5]" : "stroke-[1.9]"}`} />
             </div>
-            <span className="text-[10px] leading-tight mt-0.5 truncate max-w-full">
+            <span className="text-[10px] font-bold leading-tight mt-0.5 truncate max-w-full">
               {t.navMore}
             </span>
           </button>
