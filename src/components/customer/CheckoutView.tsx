@@ -83,7 +83,7 @@ export function CheckoutView() {
   const isRestaurantOpen =
     Boolean(generalSettings.operatingHours?.isOpen) && !isTemporarilyClosed && isAcceptingOrders && (enableDineIn || enableOffPremise);
   const minOrderValue = generalSettings.orderingSettings?.minOrderValue ?? 0;
-  const isPhoneRequired = generalSettings.requireCustomerPhone ?? true;
+  const isPhoneRequired = !isDineIn && (generalSettings.requireCustomerPhone ?? true);
   const isTableOrderingEnabled = generalSettings.enableTableOrdering ?? true;
 
   const tableParam = searchParams.get("table");
@@ -327,7 +327,7 @@ export function CheckoutView() {
 
       const newOrder = await createMockOrder({
         customerName: customerName.trim(),
-        customerPhone: customerPhone.trim() || undefined,
+        customerPhone: isDineIn ? undefined : customerPhone.trim() || undefined,
         type: orderType,
         tableNumber: orderType === "dine_in" ? tableNumber : undefined,
         notes: [
@@ -449,7 +449,7 @@ export function CheckoutView() {
                         <input type="radio" name="order-type" value={id} checked={isDineIn ? id === "dine_in" : id === "takeaway"}
                           onChange={() => {
                             setOrderType(id);
-                            setErrors((previous) => ({ ...previous, tableNumber: "" }));
+                            setErrors((previous) => ({ ...previous, tableNumber: "", customerPhone: "" }));
                           }}
                           className="peer sr-only" />
                         <span className="flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-secondary p-2 text-center text-xs font-bold text-text-primary peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-primary sm:text-sm">
@@ -546,7 +546,7 @@ export function CheckoutView() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   {/* Customer Name */}
-                  <div className="space-y-1.5">
+                  <div className={`space-y-1.5 ${isDineIn ? "sm:col-span-2" : ""}`}>
                     <label
                       htmlFor="customer-name"
                       className="text-xs font-bold text-text-primary flex items-center gap-1.5"
@@ -576,7 +576,8 @@ export function CheckoutView() {
                     )}
                   </div>
 
-                  {/* Customer Phone */}
+                  {/* Customer Phone (hidden for dine-in orders) */}
+                  {!isDineIn && (
                   <div className="space-y-1.5">
                     <label
                       htmlFor="customer-phone"
@@ -620,6 +621,7 @@ export function CheckoutView() {
                       </p>
                     )}
                   </div>
+                  )}
 
                   {!isDineIn && enableDelivery && (
                     <div className="space-y-1.5 sm:col-span-2">
