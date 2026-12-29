@@ -143,8 +143,15 @@ export function usePublicRestaurant() {
       isOpen: settings.operatingHours.isOpen && !settings.operatingHours.isTemporarilyClosed,
     },
     contact: {
-      phone: settings.phone, whatsapp: settings.whatsapp, email: settings.email,
-      address: settings.address, googleMapsUrl: settings.googleMapsUrl, socialLinks: settings.socialLinks,
+      phone: settings.phone,
+      whatsapp: settings.whatsapp,
+      email: settings.email,
+      address: settings.address,
+      addressEn: settings.addressEn,
+      googleMapsUrl: settings.googleMapsUrl,
+      branches: settings.branches,
+      phones: settings.phones,
+      socialLinks: settings.socialLinks,
     },
   }), [settings]);
 }

@@ -108,8 +108,10 @@ export function MenuCatalog({
   const [recentlyAddedId, setRecentlyAddedId] = React.useState<string | null>(null);
   const bannerImage = banner?.imageUrl || restaurantSettings.branding.coverUrl
     || activeProducts.find((product) => product.isAvailable && product.imageUrl)?.imageUrl;
-  const bannerTitle = label(banner?.title) || (locale === "en" ? "Discover the flavors of Sofra" : "اكتشف نكهات سفرة");
-  const bannerDescription = label(banner?.description);
+  const bannerTitle = label(banner?.title)
+    || (locale === "en" ? restaurantSettings.restaurantName.en : restaurantSettings.restaurantName.ar);
+  const bannerDescription = label(banner?.description)
+    || (locale === "en" ? restaurantSettings.tagline?.en : restaurantSettings.tagline?.ar);
   const showBanner = initialCategory === "all" && !searchQuery.trim() && banner?.enabled !== false;
 
   const [catalogStatus, setCatalogStatus] = React.useState<"loading" | "ready" | "error">(initialCatalogReady ? "ready" : "loading");

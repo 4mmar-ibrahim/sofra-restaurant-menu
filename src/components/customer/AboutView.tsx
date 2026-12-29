@@ -23,50 +23,50 @@ import { Badge } from "@/components/ui/badge";
 const FEATURES = [
   {
     icon: Award,
-    title: { ar: "لحوم نعيمي طازجة يومياً", en: "Fresh Local Meats" },
+    title: { ar: "خامات طازجة يومياً", en: "Fresh Daily Ingredients" },
     description: {
-      ar: "نعتمد حصرياً على لحوم النعيمي البلدية الطازجة التي تُذبح يومياً وتُحضر بعناية فائقة دون أي لحوم مجمدة.",
-      en: "Daily sourced fresh local lamb prepared with strict quality standards.",
+      ar: "نختار مكوناتنا بعناية يومياً لتقديم مذاق طازج وجودة ثابتة في كل طلب.",
+      en: "Carefully selected fresh ingredients prepared daily for consistent quality.",
     },
   },
   {
     icon: Flame,
-    title: { ar: "شواء على الفحم الطبيعي", en: "Natural Charcoal Grills" },
+    title: { ar: "تحضير طازج حسب الطلب", en: "Cooked Fresh to Order" },
     description: {
-      ar: "نطهو المشاوي الحلبية والريش على جمر السمر الطبيعي لاكتساب نكهة الشواء الأصيلة والطرواة المثالية.",
-      en: "Authentic charcoal grilled meats seasoned with historic spices.",
+      ar: "يُحضّر كل طبق ساخناً فور استلام طلبك ليصلك بأفضل طعم ورائحة.",
+      en: "Every dish is prepared fresh upon order for the best flavor.",
     },
   },
   {
     icon: HeartHandshake,
-    title: { ar: "كرم الضيافة والخصوصية", en: "Authentic Hospitality" },
+    title: { ar: "كرم الضيافة", en: "Warm Hospitality" },
     description: {
-      ar: "جلسات عائلية مريحة تتمتع بالخصوصية التامة، وأجواء تراثية راقية تليق بضيوفنا الكرام في كافة المناسبات.",
-      en: "Comfortable family dining areas offering complete privacy and warmth.",
+      ar: "نحرص على راحة ضيوفنا وتقديم خدمة سريعة ومحترمة في الصالة والطلبات الخارجية.",
+      en: "Welcoming atmosphere with attentive dine-in and takeaway service.",
     },
   },
   {
     icon: ShieldCheck,
-    title: { ar: "أعلى معايير سلامة الغذاء", en: "Food Safety Excellence" },
+    title: { ar: "معايير النظافة والسلامة", en: "Hygiene & Safety" },
     description: {
-      ar: "نطبق معايير الهاسب (HACCP) وبروتوكولات التعقيم المستمرة لجميع مراحل التحضير ومرافق المطبخ.",
-      en: "Certified hygiene and international food safety protocols.",
+      ar: "نلتزم بأعلى معايير النظافة وسلامة الغذاء في جميع مراحل التحضير والتغليف.",
+      en: "Strict cleanliness and food safety standards across preparation and packaging.",
     },
   },
   {
     icon: QrCode,
-    title: { ar: "تجربة طلب ذكية وسريعة", en: "Seamless Digital Ordering" },
+    title: { ar: "طلب رقمي سريع وسهل", en: "Fast Digital Ordering" },
     description: {
-      ar: "طلب مباشر من الطاولة أو للاستلام عبر مسح رمز QR مع دفع إلكتروني آمن دون أي انتظار أو وسيط.",
-      en: "Order directly from your table via QR code with instant electronic checkout.",
+      ar: "تصفّح المنيو واطلب مباشرة من طاولتك أو للاستلام والتوصيل بضغطة زر.",
+      en: "Browse and order directly from your table or for pickup and delivery.",
     },
   },
   {
     icon: Sparkles,
-    title: { ar: "توابل حلب وزيت الزيتون البكر", en: "Authentic Heritage Spices" },
+    title: { ar: "تشكيلة متنوعة لجميع الأذواق", en: "Variety for Every Taste" },
     description: {
-      ar: "نستورد توابل حلب الشهيرة ونستخدم زيت الزيتون البكر المعصور على البارد في كافة مقبلاتنا وأطباقنا.",
-      en: "Cold-pressed extra virgin olive oil and handpicked Levantine herbs.",
+      ar: "أصناف ووجبات وصوانٍ متنوعة تناسب الأفراد والعائلات والتجمعات.",
+      en: "A rich selection of dishes, meals, and trays for individuals and families.",
     },
   },
 ];
@@ -156,39 +156,33 @@ export function AboutView() {
           </div>
 
           <div className="space-y-4 text-sm sm:text-base text-text-secondary leading-relaxed text-right">
+            {restaurant.description?.ar && <p>{restaurant.description.ar}</p>}
             <p>
-              {restaurant.story?.ar}
-            </p>
-            <p>
-              في {restaurant.name.ar}، نؤمن بأن كل وجبة هي مناسبة للاحتفاء بجمال اللقاء والمذاق. ولذلك، نولي أدق التفاصيل اهتماماً مطلقاً؛ بدءاً من اختيار ذبائح النعيمي البلدية وتعتيقها وتتبيلها ببهارات حلب العريقة، وصولاً إلى خبز التنور الطازج الذي يخرج من الفرن مباشرة إلى مائدتك.
+              في {restaurant.name.ar}، نحرص على تقديم وجبات طازجة بنكهة مميزة وخدمة سريعة تليق بضيوفنا، سواء في الصالة أو للاستلام والتوصيل.
             </p>
           </div>
 
           {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-border/80 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-border/80 text-center">
             <div className="p-4 rounded-2xl bg-surface-secondary border border-border/60">
               <span className="text-2xl sm:text-3xl font-black text-primary font-mono block">
                 100%
               </span>
-              <span className="text-xs text-text-muted font-medium">لحوم بلدية طازجة</span>
+              <span className="text-xs text-text-muted font-medium">تحضير طازج يومياً</span>
             </div>
             <div className="p-4 rounded-2xl bg-surface-secondary border border-border/60">
               <span className="text-2xl sm:text-3xl font-black text-primary font-mono block">
-                +40
+                {restaurant.contact.branches?.length || 1}
               </span>
-              <span className="text-xs text-text-muted font-medium">طبق شرقي ومشاوي</span>
+              <span className="text-xs text-text-muted font-medium">
+                {(restaurant.contact.branches?.length || 1) > 1 ? "فروع لخدمتكم" : "فرع لخدمتكم"}
+              </span>
             </div>
-            <div className="p-4 rounded-2xl bg-surface-secondary border border-border/60">
+            <div className="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-surface-secondary border border-border/60">
               <span className="text-2xl sm:text-3xl font-black text-primary font-mono block">
-                15 - 25
+                {settings.orderingSettings?.estimatedPrepTimeMinutes || 25}
               </span>
               <span className="text-xs text-text-muted font-medium">دقيقة متوسط التحضير</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-surface-secondary border border-border/60">
-              <span className="text-2xl sm:text-3xl font-black text-primary font-mono block">
-                ★ 4.9
-              </span>
-              <span className="text-xs text-text-muted font-medium">تقييم رواد المطعم</span>
             </div>
           </div>
         </CardContent>
@@ -254,30 +248,55 @@ export function AboutView() {
             </Badge>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
             <div className="flex items-start gap-3 p-3.5 rounded-xl bg-surface border border-border">
               <Clock className="w-4 h-4 text-primary shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold text-text-primary block">ساعات العمل:</span>
-                <span className="text-text-secondary">يومياً من {restaurant.operatingHours.open} ظهراً وحتى {restaurant.operatingHours.close} فجراً</span>
+                <span className="text-text-secondary">
+                  {restaurant.operatingHours.message?.ar || `يومياً من ${restaurant.operatingHours.open} إلى ${restaurant.operatingHours.close}`}
+                </span>
               </div>
             </div>
 
-            <div className="flex items-start gap-3 p-3.5 rounded-xl bg-surface border border-border">
-              <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold text-text-primary block">العنوان:</span>
-                <span className="text-text-secondary leading-tight">{restaurant.contact.address}</span>
-              </div>
-            </div>
+            {restaurant.contact.branches && restaurant.contact.branches.length > 0 ? (
+              restaurant.contact.branches.map((branch, idx) => (
+                <div key={branch.id || idx} className="flex items-start gap-3 p-3.5 rounded-xl bg-surface border border-border">
+                  <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <span className="font-bold text-text-primary block">{branch.name}</span>
+                    <span className="text-text-secondary leading-snug block">{branch.address}</span>
+                    {branch.phone && (
+                      <span className="text-primary font-mono font-bold block" dir="ltr">
+                        {branch.phone}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <>
+                {restaurant.contact.address && (
+                  <div className="flex items-start gap-3 p-3.5 rounded-xl bg-surface border border-border">
+                    <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-bold text-text-primary block">العنوان:</span>
+                      <span className="text-text-secondary leading-tight">{restaurant.contact.address}</span>
+                    </div>
+                  </div>
+                )}
 
-            {restaurant.contact.phone && (<div className="flex items-start gap-3 p-3.5 rounded-xl bg-surface border border-border">
-              <Phone className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold text-text-primary block">الحجوزات والاستفسارات:</span>
-                <span className="text-text-secondary font-mono" dir="ltr">{restaurant.contact.phone}</span>
-              </div>
-            </div>)}
+                {restaurant.contact.phone && (
+                  <div className="flex items-start gap-3 p-3.5 rounded-xl bg-surface border border-border">
+                    <Phone className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-bold text-text-primary block">الحجوزات والاستفسارات:</span>
+                      <span className="text-text-secondary font-mono" dir="ltr">{restaurant.contact.phone}</span>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </CardContent>
       </Card>

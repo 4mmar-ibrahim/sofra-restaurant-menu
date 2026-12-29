@@ -42,6 +42,24 @@ export interface RestaurantOrderingSettings {
   minOrderValue: number;
 }
 
+export interface RestaurantBranch {
+  id?: string;
+  name: string;
+  nameEn?: string;
+  address: string;
+  addressEn?: string;
+  phone: string;
+  whatsapp?: string;
+  hours?: string;
+  googleMapsUrl?: string;
+}
+
+export interface RestaurantPhoneEntry {
+  label: string;
+  phone: string;
+  whatsapp?: string;
+}
+
 export interface RestaurantContact {
   phone?: string;
   whatsapp?: string;
@@ -49,6 +67,8 @@ export interface RestaurantContact {
   address?: string;
   addressEn?: string;
   googleMapsUrl?: string;
+  branches?: RestaurantBranch[];
+  phones?: RestaurantPhoneEntry[];
   socialLinks?: {
     instagram?: string;
     twitter?: string;
@@ -104,6 +124,8 @@ export interface SystemGeneralSettings {
   address: string;
   addressEn?: string;
   googleMapsUrl?: string;
+  branches?: RestaurantBranch[];
+  phones?: RestaurantPhoneEntry[];
   socialLinks?: {
     instagram?: string;
     twitter?: string;

@@ -31,24 +31,51 @@ export function CustomerFooter() {
           {description?.ar && (
             <p className="max-w-md text-sm leading-7 text-[#f2e3d5] sm:text-base">{description.ar}</p>
           )}
-          <ul className="space-y-2 text-sm leading-6 text-[#f2e3d5]">
-            {contact.address && (
-              <li className="flex items-start gap-2.5">
-                <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#ffd28e]" />
-                <span>{contact.address}</span>
-              </li>
+          <ul className="space-y-2.5 text-sm leading-6 text-[#f2e3d5]">
+            {contact.branches && contact.branches.length > 0 ? (
+              contact.branches.map((branch, idx) => {
+                const branchTel = getTelephoneHref(branch.phone);
+                return (
+                  <li key={branch.id || idx} className="space-y-0.5 rounded-xl border border-[#795c46]/40 bg-white/5 px-3 py-2">
+                    <div className="flex items-start gap-2">
+                      <MapPin aria-hidden="true" className="mt-1 size-4 shrink-0 text-[#ffd28e]" />
+                      <div>
+                        <span className="font-bold text-white">{branch.name}: </span>
+                        <span>{branch.address}</span>
+                      </div>
+                    </div>
+                    {branchTel && (
+                      <div className="flex items-center gap-2 ps-6">
+                        <Phone aria-hidden="true" className="size-3.5 shrink-0 text-[#ffd28e]" />
+                        <a dir="ltr" href={branchTel} className="font-mono text-sm font-bold text-[#ffd28e] hover:underline">
+                          {branch.phone}
+                        </a>
+                      </div>
+                    )}
+                  </li>
+                );
+              })
+            ) : (
+              <>
+                {contact.address && (
+                  <li className="flex items-start gap-2.5">
+                    <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#ffd28e]" />
+                    <span>{contact.address}</span>
+                  </li>
+                )}
+                {hotline && (
+                  <li className="flex items-center gap-2.5">
+                    <Phone aria-hidden="true" className="size-4 shrink-0 text-[#ffd28e]" />
+                    <a dir="ltr" href={hotline} className={footerLinkClass}>
+                      {contact.phone}
+                    </a>
+                  </li>
+                )}
+              </>
             )}
-            {hotline && (
-              <li className="flex items-center gap-2.5">
-                <Phone aria-hidden="true" className="size-4 shrink-0 text-[#ffd28e]" />
-                <a dir="ltr" href={hotline} className={footerLinkClass}>
-                  {contact.phone}
-                </a>
-              </li>
-            )}
-            <li className="flex items-start gap-2.5">
+            <li className="flex items-start gap-2.5 pt-1">
               <Clock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#ffd28e]" />
-              <span>{restaurant.operatingHours.open} – {restaurant.operatingHours.close}</span>
+              <span>{restaurant.operatingHours.message?.ar || `${restaurant.operatingHours.open} – ${restaurant.operatingHours.close}`}</span>
             </li>
           </ul>
         </div>

@@ -190,18 +190,46 @@ function DigitalReceiptViewContent({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-2xs text-stone-600 dark:text-stone-400 pt-0.5 font-medium">
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-amber-600/80 shrink-0" />
-                {restaurant.contact.address}
-              </span>
-              {restaurant.contact.phone && (<span className="inline-flex items-center gap-1 font-mono">
-                <Phone className="w-3 h-3 text-amber-600/80 shrink-0" />
-                {restaurant.contact.phone}
-              </span>)}
-            </div>
+            {restaurant.contact.branches && restaurant.contact.branches.length > 0 ? (
+              <div className="space-y-1.5 pt-1 text-2xs text-stone-700 dark:text-stone-300 font-medium">
+                {restaurant.contact.branches.map((branch, idx) => (
+                  <div
+                    key={branch.id || idx}
+                    className="rounded-xl border border-stone-200/80 dark:border-stone-700/70 bg-stone-50/70 dark:bg-stone-800/40 px-2.5 py-1.5 text-center space-y-0.5"
+                  >
+                    <p className="font-bold text-stone-900 dark:text-stone-100 inline-flex items-center justify-center gap-1">
+                      <MapPin className="w-3 h-3 text-amber-600/80 shrink-0" />
+                      <span>{branch.name}</span>
+                      {branch.phone && (
+                        <span dir="ltr" className="font-mono text-amber-800 dark:text-amber-400">
+                          — {branch.phone}
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-snug">
+                      {branch.address}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-2xs text-stone-600 dark:text-stone-400 pt-0.5 font-medium">
+                {restaurant.contact.address && (
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-amber-600/80 shrink-0" />
+                    {restaurant.contact.address}
+                  </span>
+                )}
+                {restaurant.contact.phone && (
+                  <span className="inline-flex items-center gap-1 font-mono" dir="ltr">
+                    <Phone className="w-3 h-3 text-amber-600/80 shrink-0" />
+                    {restaurant.contact.phone}
+                  </span>
+                )}
+              </div>
+            )}
 
-            {receiptSettings.headerText && <p>{receiptSettings.headerText}</p>}
+            {receiptSettings.headerText && <p className="text-[11px] font-bold text-stone-700 dark:text-stone-300">{receiptSettings.headerText}</p>}
             <div className="pt-1.5">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200 text-2xs font-bold tracking-wide border border-amber-500/25">
                 <Receipt className="w-3 h-3 text-amber-600 dark:text-amber-400" />
