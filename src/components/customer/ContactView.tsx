@@ -42,7 +42,7 @@ export function ContactView() {
   const rawWhatsapp = restaurant.contact.whatsapp ?? "";
   const cleanWhatsapp = rawWhatsapp.replace(/\D/g, "");
   const whatsappUrl = `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-    "السلام عليكم، أود الاستفسار بخصوص مطعم سفرة الأصالة"
+    `السلام عليكم، أود الاستفسار بخصوص ${restaurant.name.ar}`
   )}`;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -182,25 +182,43 @@ export function ContactView() {
         )}
 
         {/* Address */}
-        <a
-          href={restaurant.contact.googleMapsUrl || "#"}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="p-5 rounded-2xl bg-surface border border-border hover:border-primary/50 hover:shadow-xs transition-all group flex flex-col justify-between"
-        >
-          <div className="flex items-center justify-between pb-3">
-            <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-              <MapPin className="w-5 h-5 stroke-[2]" />
+        {restaurant.contact.address && (
+          restaurant.contact.googleMapsUrl ? (
+            <a
+              href={restaurant.contact.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-5 rounded-2xl bg-surface border border-border hover:border-primary/50 hover:shadow-xs transition-all group flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between pb-3">
+                <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <MapPin className="w-5 h-5 stroke-[2]" />
+                </div>
+                <ExternalLink className="w-4 h-4 text-text-muted group-hover:text-primary transition-colors" />
+              </div>
+              <div>
+                <span className="text-2xs text-text-muted block">موقع الفرع</span>
+                <span className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors line-clamp-2 block">
+                  {restaurant.contact.address}
+                </span>
+              </div>
+            </a>
+          ) : (
+            <div className="p-5 rounded-2xl bg-surface border border-border flex flex-col justify-between">
+              <div className="flex items-center justify-between pb-3">
+                <div className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <MapPin className="w-5 h-5 stroke-[2]" />
+                </div>
+              </div>
+              <div>
+                <span className="text-2xs text-text-muted block">موقع الفرع</span>
+                <span className="text-xs font-bold text-text-primary line-clamp-2 block">
+                  {restaurant.contact.address}
+                </span>
+              </div>
             </div>
-            <ExternalLink className="w-4 h-4 text-text-muted group-hover:text-primary transition-colors" />
-          </div>
-          <div>
-            <span className="text-2xs text-text-muted block">موقع الفرع</span>
-            <span className="text-xs font-bold text-text-primary group-hover:text-primary transition-colors truncate block">
-              طريق الملك فهد، حي الصحافة
-            </span>
-          </div>
-        </a>
+          )
+        )}
       </div>
 
       {/* Main Grid: Working Hours & Location vs Contact Form */}
