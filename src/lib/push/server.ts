@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { createServerClient } from "@/lib/supabase/server";
 
 export interface PushPayload {
