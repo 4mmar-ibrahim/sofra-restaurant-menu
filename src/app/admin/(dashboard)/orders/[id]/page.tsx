@@ -1,43 +1,29 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getOrderById } from "@/lib/services/order-service";
-import { AdminOrderDetailsView } from "@/components/admin/AdminOrderDetailsView";
+import { AdminOrderDetailsLoader } from "@/components/admin/AdminOrderDetailsLoader";
 
 interface AdminOrderDetailsPageProps {
   params: Promise<{ id: string }>;
 }
 
-export async function generateMetadata({
-  params,
-}: AdminOrderDetailsPageProps): Promise<Metadata> {
-  const { id } = await params;
-  const order = await getOrderById(id);
-  if (!order) {
-    return { title: "الطلب غير موجود | الإدارة" };
-  }
-  return {
-    title: `تفاصيل الطلب: ${order.orderNumber} | الإدارة`,
-    description: `متابعة تفاصيل الطلب رقم ${order.orderNumber} للعميل ${order.customerName || "عميل سفرة"}.`,
-  };
-}
+export const metadata: Metadata = {
+  title: "تفاصيل الطلب | الإدارة",
+  description: "متابعة تفاصيل الطلب وتحديث حالته وطباعة الفاتورة.",
+};
 
 async function OrderDetailsContent({ params }: AdminOrderDetailsPageProps) {
   const { id } = await params;
-  const order = await getOrderById(id);
-
-  if (!order) {
-    notFound();
-  }
-
-  return <AdminOrderDetailsView initialOrder={order} />;
+  return <AdminOrderDetailsLoader orderId={id} />;
 }
 
 function OrderDetailsSkeleton() {
   return (
-    <div className="space-y-4 p-6">
-      <div className="h-8 w-64 bg-surface-secondary rounded-xl animate-pulse" />
-      <div className="h-64 bg-surface-secondary rounded-2xl animate-pulse" />
+    <div className="space-y-4 p-2 sm:p-4">
+      <div className="h-9 w-64 bg-surface-secondary rounded-xl animate-pulse" />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="h-72 bg-surface-secondary rounded-2xl animate-pulse lg:col-span-8" />
+        <div className="h-72 bg-surface-secondary rounded-2xl animate-pulse lg:col-span-4" />
+      </div>
     </div>
   );
 }
