@@ -424,6 +424,10 @@ export function MenuCatalog({
               const productName = label(product.name);
               const description = locale === "en" ? product.description?.en || product.description?.ar : product.description?.ar;
               const variantsCount = product.variants?.length ?? 0;
+              const discountPct =
+                product.originalPrice && product.originalPrice > product.price
+                  ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+                  : 0;
 
               return (
                 <article
@@ -454,11 +458,15 @@ export function MenuCatalog({
                         </div>
                       )}
 
-                      {variantsCount > 1 && product.isAvailable && (
+                      {discountPct > 0 && product.isAvailable ? (
+                        <span className="absolute start-1.5 top-1.5 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-black text-white shadow-sm">
+                          {locale === "en" ? `-${discountPct}%` : `خصم ${discountPct}%`}
+                        </span>
+                      ) : variantsCount > 1 && product.isAvailable ? (
                         <span className="absolute start-1.5 top-1.5 rounded-full border border-white/20 bg-black/65 px-2 py-0.5 text-[10px] font-bold text-[#ffd45c] backdrop-blur-md">
                           {locale === "en" ? `${variantsCount} sizes` : `${variantsCount} أحجام`}
                         </span>
-                      )}
+                      ) : null}
 
                       {!product.isAvailable && (
                         <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/65 p-2 text-center backdrop-blur-xs">
@@ -490,13 +498,18 @@ export function MenuCatalog({
                               {locale === "en" ? "From" : "يبدأ من"}
                             </span>
                           )}
-                          <div className="flex items-baseline gap-1">
+                          <div className="flex flex-wrap items-baseline gap-1">
                             <span className="menu-dish-price text-sm font-black text-primary tabular-nums sm:text-base">
                               {product.price}
                             </span>
                             <span className="whitespace-nowrap text-[10px] font-bold text-text-secondary">
                               {t.currency}
                             </span>
+                            {product.originalPrice && product.originalPrice > product.price && (
+                              <span className="text-[10px] font-semibold text-text-muted line-through tabular-nums">
+                                {product.originalPrice}
+                              </span>
+                            )}
                           </div>
                         </div>
                         <button

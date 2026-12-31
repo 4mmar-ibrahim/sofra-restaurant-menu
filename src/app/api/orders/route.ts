@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { createServerClient, hasAdminAccess } from "@/lib/supabase/server";
 import { createMockOrder, type CreateOrderPayload } from "@/lib/services/order-service";
+import { sendOrderPushNotification } from "@/lib/push/server";
 
 export async function GET(request: Request) {
   const supabase = createServerClient();
@@ -105,6 +106,14 @@ export async function POST(req: Request) {
           .single();
 
         if (!error && data) {
+          const tableText = body.tableNumber ? ` • طاولة ${body.tableNumber}` : "";
+          const customerText = body.customerName || "عميل";
+          await sendOrderPushNotification({
+            title: `طلب جديد: ${orderNumber}`,
+            body: `${customerText}${tableText} — ${body.total} ج.م`,
+            url: "/admin/orders",
+            tag: `order-${orderNumber}`,
+          }).catch(() => {});
           return NextResponse.json({ success: true, source: "supabase", data });
         }
       }

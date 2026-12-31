@@ -12,6 +12,7 @@ import {
   QrCode,
   Users,
   Tag,
+  Flame,
   Settings,
   Palette,
   Globe,
@@ -30,6 +31,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { ARBrandLogo } from "./components";
+import { OrderAlertMonitor } from "@/components/admin/OrderAlertMonitor";
 import { useAdminUiStore } from "@/lib/stores/admin-ui-store";
 import { importLegacyCatalog } from "@/lib/supabase/catalog";
 import { useThemeStore } from "@/lib/stores/theme-store";
@@ -64,6 +66,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
     title: "إدارة المنيو والكتالوج",
     items: [
       { title: "المنتجات والأصناف", href: "/admin/products", icon: Package },
+      { title: "قسم العروض", href: "/admin/offers", icon: Flame },
       { title: "أقسام المنيو", href: "/admin/categories", icon: Grid },
     ],
   },
@@ -107,6 +110,7 @@ const MOBILE_NAV = [
 function getPageMeta(pathname: string): { title: string; breadcrumb: string } {
   if (pathname.includes("/admin/dashboard")) return { title: "لوحة التحكم الرئيسية", breadcrumb: "نظرة عامة" };
   if (pathname.includes("/admin/products")) return { title: "المنتجات والأصناف", breadcrumb: "المنتجات" };
+  if (pathname.includes("/admin/offers")) return { title: "إدارة قسم العروض", breadcrumb: "العروض" };
   if (pathname.includes("/admin/categories")) return { title: "أقسام وتصنيفات المنيو", breadcrumb: "التصنيفات" };
   if (pathname.includes("/admin/orders")) return { title: "إدارة ومتابعة الطلبات", breadcrumb: "الطلبات" };
   if (pathname.includes("/admin/tables")) return { title: "إدارة الطاولات ورموز QR", breadcrumb: "الطاولات" };
@@ -404,6 +408,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
           {/* Right section: System pills, Theme, Notifications, User */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+
+            <OrderAlertMonitor />
 
             {/* Theme Toggle (Light / Dark) */}
             <button
