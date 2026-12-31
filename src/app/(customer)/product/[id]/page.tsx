@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getProductById, getCategoryById } from "@/lib/services/menu-service";
+import { getInitialMenu } from "@/lib/supabase/initial-menu";
+import { getStorefrontSettings } from "@/lib/supabase/storefront-settings";
 import { ProductCustomizer } from "@/components/customer/ProductCustomizer";
 import { ProductClientLoader } from "@/components/customer/ProductClientLoader";
-import { siteConfig } from "@/config/site";
 
 interface ProductPageProps {
   params: Promise<{ id: string }>;
@@ -13,17 +13,22 @@ export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { id } = await params;
-  const product = await getProductById(id);
+  const [menu, settings] = await Promise.all([
+    getInitialMenu(),
+    getStorefrontSettings().catch(() => undefined),
+  ]);
+  const product = menu?.products.find((item) => item.id === id);
+  const restaurantName = settings?.general.restaurantName.ar;
 
   if (!product) {
     return {
-      title: "الصنف غير موجود",
+      title: restaurantName ? `تفاصيل الصنف | ${restaurantName}` : "تفاصيل الصنف",
     };
   }
 
   return {
-    title: `${product.name.ar} | ${siteConfig.name}`,
-    description: product.description?.ar || product.description?.en || siteConfig.description,
+    title: restaurantName ? `${product.name.ar} | ${restaurantName}` : product.name.ar,
+    description: product.description?.ar || product.description?.en || settings?.general.description?.ar,
     openGraph: {
       title: product.name.ar,
       description: product.description?.ar || product.description?.en,
@@ -34,7 +39,8 @@ export async function generateMetadata({
 
 async function ProductContent({ params }: ProductPageProps) {
   const { id } = await params;
-  const product = await getProductById(id);
+  const menu = await getInitialMenu();
+  const product = menu?.products.find((item) => item.id === id);
 
   if (!product) {
     return (
@@ -44,7 +50,7 @@ async function ProductContent({ params }: ProductPageProps) {
     );
   }
 
-  const category = await getCategoryById(product.categoryId);
+  const category = menu?.categories.find((item) => item.id === product.categoryId);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 w-full">
