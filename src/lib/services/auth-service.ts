@@ -29,6 +29,40 @@ export async function loginWithCredentials(credentials: { email: string; passwor
   return { success: true, user: toAdminUser(data.user) };
 }
 
+export async function loginWithPasswordOnly(password: string) {
+  const client = getSupabaseBrowserClient();
+  if (!client) return { success: false, error: "اتصال Supabase غير مضبوط." };
+
+  const res = await fetch("/api/admin/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password }),
+  });
+
+  const payload = (await res.json().catch(() => null)) as {
+    success?: boolean;
+    error?: string;
+    session?: { access_token: string; refresh_token: string };
+  } | null;
+
+  if (!res.ok || !payload?.success || !payload.session) {
+    return {
+      success: false,
+      error: payload?.error || "كلمة المرور غير صحيحة.",
+    };
+  }
+
+  const { data, error } = await client.auth.setSession(payload.session);
+  if (error || !data.user || data.user.app_metadata?.sofra_admin !== true) {
+    return {
+      success: false,
+      error: "تعذّر تفعيل جلسة الإدارة. حاول مرة أخرى.",
+    };
+  }
+
+  return { success: true, user: toAdminUser(data.user) };
+}
+
 export async function getCurrentAdminUser(): Promise<AdminUser | null> {
   const client = getSupabaseBrowserClient();
   if (!client) return null;

@@ -9,20 +9,24 @@ export default function AdminAuthLayout({
   return (
     <ToastProvider>
       <div
-        className="admin-scope min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200 dark:from-[#061120] dark:via-[#09182f] dark:to-[#040b15] text-slate-900 dark:text-slate-100 relative overflow-hidden"
+        className="min-h-dvh flex items-center justify-center p-4 sm:p-6 bg-[#0d0e13] text-stone-100 relative overflow-hidden"
         dir="rtl"
       >
-        {/* Subtle decorative glow */}
+        {/* Ambient flame & gold backdrop glow */}
         <div
-          className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#18b2ca]/10 blur-3xl pointer-events-none"
+          className="pointer-events-none absolute -top-36 -right-32 size-[28rem] rounded-full bg-amber-500/18 blur-[110px]"
           aria-hidden="true"
         />
         <div
-          className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-[#ff7a00]/10 blur-3xl pointer-events-none"
+          className="pointer-events-none absolute -bottom-40 -left-32 size-[30rem] rounded-full bg-red-600/20 blur-[120px]"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(245,179,1,0.08),transparent_55%)]"
           aria-hidden="true"
         />
 
-        <div className="w-full max-w-md relative z-10">{children}</div>
+        <div className="w-full max-w-[420px] relative z-10">{children}</div>
       </div>
     </ToastProvider>
   );
