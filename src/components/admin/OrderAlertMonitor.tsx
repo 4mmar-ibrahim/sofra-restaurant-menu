@@ -392,14 +392,14 @@ export function OrderAlertMonitor() {
         aria-expanded={open}
         className={`relative grid size-11 place-items-center rounded-xl border transition-colors cursor-pointer ${
           unackedOrders.length > 0
-            ? "border-rose-500/60 bg-rose-500/15 text-rose-600 dark:text-rose-400 animate-pulse"
-            : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            ? "border-[#dc2626]/60 bg-[#dc2626]/15 text-[#dc2626] dark:text-[#ef4444] animate-pulse"
+            : "border-border bg-surface text-text-primary hover:bg-surface-secondary"
         }`}
         title="إشعارات الطلبات الفورية"
       >
         {unackedOrders.length > 0 ? <BellRing className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
         {pendingOrders.length > 0 && (
-          <span className="absolute -top-1.5 -end-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-[10px] font-black text-white flex items-center justify-center shadow-sm tabular-nums ring-2 ring-white dark:ring-slate-900">
+          <span className="absolute -top-1.5 -end-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[#dc2626] text-[10px] font-black text-white flex items-center justify-center shadow-sm tabular-nums ring-2 ring-surface">
             {pendingOrders.length}
           </span>
         )}
@@ -409,14 +409,14 @@ export function OrderAlertMonitor() {
       {open && (
         <div
           dir="rtl"
-          className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-16 sm:top-13 z-50 sm:w-80 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3.5 space-y-3"
+          className="fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-16 sm:top-13 z-50 sm:w-80 rounded-2xl border border-border bg-surface shadow-2xl p-3.5 space-y-3"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+          <div className="flex items-center justify-between border-b border-border pb-2.5">
             <div>
-              <h3 className="text-xs font-black text-slate-900 dark:text-white">
+              <h3 className="text-xs font-black text-text-primary">
                 تنبيهات الطلبات المباشرة
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] text-text-muted">
                 تذكير كل دقيقتين للطلبات غير المُراجَعة
               </p>
             </div>
@@ -425,8 +425,8 @@ export function OrderAlertMonitor() {
               onClick={toggleSound}
               className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
                 soundEnabled
-                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                  : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+                  : "bg-surface-secondary text-text-muted"
               }`}
             >
               {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -439,7 +439,7 @@ export function OrderAlertMonitor() {
               type="button"
               onClick={handleEnableBackgroundPush}
               disabled={subscribing}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-2.5 py-2 text-[11px] font-black text-slate-950 hover:bg-amber-400 transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-[#f5b301] to-[#e09f00] px-2.5 py-2 text-[11px] font-black text-[#101116] hover:brightness-105 transition-all cursor-pointer disabled:opacity-50"
             >
               <Smartphone className="w-3.5 h-3.5 shrink-0" />
               <span>{pushStatus === "subscribed" ? "مفعل بالخلفية ✓" : "تفعيل الإشعارات"}</span>
@@ -447,9 +447,9 @@ export function OrderAlertMonitor() {
             <button
               type="button"
               onClick={handleTestAlert}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-[11px] font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-secondary px-2.5 py-2 text-[11px] font-bold text-text-primary hover:bg-surface-hover transition-colors cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-500" />
+              <Sparkles className="w-3.5 h-3.5 shrink-0 text-[#f5b301]" />
               <span>اختبار الجرس</span>
             </button>
           </div>
@@ -457,7 +457,7 @@ export function OrderAlertMonitor() {
           {/* Pending Orders List */}
           <div className="max-h-56 overflow-y-auto space-y-2">
             {pendingOrders.length === 0 ? (
-              <p className="py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+              <p className="py-5 text-center text-xs text-text-muted">
                 لا توجد طلبات جديدة في الانتظار حالياً.
               </p>
             ) : (
@@ -472,28 +472,28 @@ export function OrderAlertMonitor() {
                     setUnackedOrders((prev) => prev.filter((o) => o.id !== ord.id));
                     setOpen(false);
                   }}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-2.5 hover:bg-amber-500/15 transition-colors"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#f5b301]/35 bg-[#f5b301]/8 p-2.5 hover:bg-[#f5b301]/16 transition-colors"
                 >
                   <div className="min-w-0">
-                    <span className="block font-mono text-xs font-black text-slate-900 dark:text-white truncate">
+                    <span className="block font-mono text-xs font-black text-text-primary truncate">
                       {ord.orderNumber}
                     </span>
-                    <span className="block text-[11px] text-slate-600 dark:text-slate-300 truncate">
+                    <span className="block text-[11px] text-text-secondary truncate">
                       {ord.tableNumber ? `طاولة ${ord.tableNumber}` : ord.customerName || "عميل"}
                     </span>
                   </div>
                   <div className="shrink-0 text-left">
-                    <span className="block font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
+                    <span className="block font-mono text-xs font-bold text-primary">
                       {formatCurrency(ord.total)}
                     </span>
-                    <ExternalLink className="w-3 h-3 text-slate-400 ms-auto" />
+                    <ExternalLink className="w-3 h-3 text-text-muted ms-auto" />
                   </div>
                 </Link>
               ))
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-slate-200 dark:border-slate-800 pt-2.5">
+          <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
             {unackedOrders.length > 0 && (
               <button
                 type="button"
@@ -507,7 +507,7 @@ export function OrderAlertMonitor() {
             <Link
               href="/admin/orders"
               onClick={() => setOpen(false)}
-              className="ms-auto text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
+              className="ms-auto text-[11px] font-bold text-primary hover:underline"
             >
               عرض كل الطلبات
             </Link>

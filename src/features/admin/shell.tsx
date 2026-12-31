@@ -34,6 +34,9 @@ import { ARBrandLogo } from "./components";
 import { OrderAlertMonitor } from "@/components/admin/OrderAlertMonitor";
 import { useAdminUiStore } from "@/lib/stores/admin-ui-store";
 import { importLegacyCatalog } from "@/lib/supabase/catalog";
+import { readStorefrontSettings } from "@/lib/supabase/storefront-settings";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
+import { getGeneralSettings } from "@/lib/services/settings-service";
 import { useThemeStore } from "@/lib/stores/theme-store";
 import { getCurrentAdminUser, logoutAdmin } from "@/lib/services/auth-service";
 import { useToast } from "@/components/ui/toast";
@@ -141,10 +144,38 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const [currentUser, setCurrentUser] = useState<AdminUser | null>(null);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [brand, setBrand] = useState<{ name?: string; tagline?: string; logoUrl?: string }>({});
 
   const sidebarRef = useRef<HTMLElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
+
+  // Load dynamic restaurant branding from Supabase (multi-tenant safe)
+  useEffect(() => {
+    let active = true;
+    async function loadBrand() {
+      try {
+        const general = isSupabaseConfigured()
+          ? (await readStorefrontSettings())?.general
+          : await getGeneralSettings();
+        if (!active || !general) return;
+        setBrand({
+          name: general.restaurantName?.ar?.trim() || undefined,
+          tagline: general.tagline?.ar?.trim() || undefined,
+          logoUrl: general.branding?.logoUrl?.trim() || undefined,
+        });
+      } catch {
+        // Keep generic neutral fallback
+      }
+    }
+    void loadBrand();
+    const onUpdated = () => { void loadBrand(); };
+    window.addEventListener("sofra-branding-updated", onUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener("sofra-branding-updated", onUpdated);
+    };
+  }, []);
 
   // Load current user
   useEffect(() => {
@@ -229,7 +260,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   };
 
   if (!currentUser) {
-    return <main className={`grid min-h-dvh place-items-center text-sm ${mode === "dark" ? "bg-[#09121f] text-slate-100" : "bg-[#f8fafc] text-slate-700"}`} role="status">جاري التحقق من جلسة الإدارة…</main>;
+    return (
+      <main
+        className={`grid min-h-dvh place-items-center text-sm font-bold ${
+          mode === "dark" ? "bg-[#0f1014] text-[#f7f5f2]" : "bg-[#f7f4f0] text-[#14151a]"
+        }`}
+        role="status"
+      >
+        <div className="flex flex-col items-center gap-3">
+          <div className="size-10 rounded-full border-2 border-[#f5b301]/30 border-t-[#f5b301] animate-spin" />
+          <span>جاري التحقق من جلسة الإدارة…</span>
+        </div>
+      </main>
+    );
   }
 
   const pageMeta = getPageMeta(pathname);
@@ -272,12 +315,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <Link
             href="/admin/dashboard"
             onClick={() => setMobileSidebarOpen(false)}
-            className="flex items-center gap-3 overflow-hidden py-1"
+            className="flex items-center gap-3 overflow-hidden py-1 min-w-0"
           >
             {isSidebarCollapsed && !isMobileSidebarOpen ? (
-              <ARBrandLogo variant="icon" className="w-9 h-9" />
+              <ARBrandLogo
+                variant="icon"
+                className="w-9 h-9"
+                name={brand.name}
+                tagline={brand.tagline}
+                logoUrl={brand.logoUrl}
+              />
             ) : (
-              <ARBrandLogo variant="full" isDark={true} />
+              <ARBrandLogo
+                variant="full"
+                isDark={true}
+                name={brand.name}
+                tagline={brand.tagline}
+                logoUrl={brand.logoUrl}
+              />
             )}
           </Link>
 
@@ -285,7 +340,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={toggleSidebar}
-            className="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#122b4f] transition-colors cursor-pointer"
+            className="hidden lg:inline-flex p-1.5 rounded-lg text-stone-400 hover:text-[#f5b301] hover:bg-white/10 transition-colors cursor-pointer shrink-0"
             title={isSidebarCollapsed ? "توسيع القائمة" : "طي القائمة"}
             aria-label="تبديل حجم القائمة الجانبية"
           >
@@ -301,7 +356,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={() => setMobileSidebarOpen(false)}
             data-close-navigation
-            className="lg:hidden grid size-11 shrink-0 place-items-center rounded-lg text-slate-400 hover:text-white hover:bg-[#122b4f] transition-colors"
+            className="lg:hidden grid size-11 shrink-0 place-items-center rounded-lg text-stone-400 hover:text-[#f5b301] hover:bg-white/10 transition-colors"
             aria-label="إغلاق القائمة"
           >
             <X className="w-5 h-5" />
@@ -338,7 +393,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       <div className="flex items-center gap-3 min-w-0">
                         <Icon
                           className={`w-4 h-4 shrink-0 ${
-                            isActive ? "text-[#18b2ca]" : "text-slate-400 group-hover:text-white"
+                            isActive ? "text-[#f5b301]" : "text-stone-400 group-hover:text-white"
                           }`}
                         />
                         {(!isSidebarCollapsed || isMobileSidebarOpen) && (
@@ -360,10 +415,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             href="/"
             target="_blank"
             onClick={() => setMobileSidebarOpen(false)}
-            className={`flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-[#0f305b]/40 hover:bg-[#0f305b] border border-[#18b2ca]/30 text-xs font-bold text-slate-200 hover:text-white transition-all`}
+            className="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl bg-[#f5b301]/10 hover:bg-[#f5b301] border border-[#f5b301]/35 text-xs font-bold text-[#ffd45c] hover:text-[#101116] transition-all"
             title="معاينة الموقع والكتالوج العام"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-[#18b2ca]" />
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
             {(!isSidebarCollapsed || isMobileSidebarOpen) && <span>الموقع الخارجي</span>}
           </Link>
         </div>
@@ -380,7 +435,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={openMobileNavigation}
-              className="lg:hidden grid size-11 shrink-0 place-items-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="lg:hidden grid size-11 shrink-0 place-items-center rounded-xl text-text-secondary hover:bg-surface-secondary transition-colors"
               aria-label="فتح القائمة"
               aria-expanded={isMobileSidebarOpen}
               aria-controls="admin-sidebar"
@@ -392,14 +447,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <div className={styles.breadcrumbs}>
                 <Link
                   href="/admin/dashboard"
-                  className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+                  className="text-text-muted hover:text-text-primary transition-colors"
                 >
                   الرئيسية
                 </Link>
-                <span className="text-slate-400 text-[10px]">/</span>
+                <span className="text-text-muted text-[10px]">/</span>
                 <span className={styles.breadcrumbCurrent}>{pageMeta.breadcrumb}</span>
               </div>
-              <h1 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">
+              <h1 className="text-sm sm:text-base font-black text-text-primary truncate">
                 <span className="sm:hidden">{pageMeta.breadcrumb}</span>
                 <span className="hidden sm:inline">{pageMeta.title}</span>
               </h1>
@@ -415,14 +470,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setMode(isDarkMode ? "light" : "dark")}
-              className="grid size-11 place-items-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="grid size-11 place-items-center rounded-xl border border-border bg-surface text-text-primary hover:bg-surface-secondary transition-colors cursor-pointer"
               title={isDarkMode ? "تفعيل الوضع المضيء" : "تفعيل الوضع الليلي"}
               aria-label="تبديل وضع الألوان"
             >
               {isDarkMode ? (
-                <Sun className="w-4 h-4 text-[#ff7a00]" />
+                <Sun className="w-4 h-4 text-[#f5b301]" />
               ) : (
-                <Moon className="w-4 h-4 text-[#0f305b]" />
+                <Moon className="w-4 h-4 text-[#c98200]" />
               )}
             </button>
 
@@ -431,35 +486,40 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               <button
                 type="button"
                 onClick={() => setIsUserMenuOpen((prev) => !prev)}
-                className="flex min-h-11 min-w-11 items-center justify-center gap-2 p-1.5 sm:px-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer select-none"
+                className="flex min-h-11 min-w-11 items-center justify-center gap-2 p-1.5 sm:px-2.5 rounded-xl hover:bg-surface-secondary transition-colors cursor-pointer select-none"
                 aria-label="قائمة المستخدم"
                 aria-expanded={isUserMenuOpen}
               >
-                <div className="w-8 h-8 rounded-xl bg-[#0f305b] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                  {currentUser?.name ? currentUser.name.charAt(0) : "A"}
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#f5b301] to-[#d97706] text-[#101116] flex items-center justify-center font-black text-xs shrink-0 shadow-[0_0_12px_rgba(245,179,1,0.3)] overflow-hidden border border-[#f5b301]/50">
+                  {brand.logoUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={brand.logoUrl} alt={brand.name || "المطعم"} className="size-full object-cover" />
+                  ) : (
+                    currentUser?.name ? currentUser.name.charAt(0) : "A"
+                  )}
                 </div>
                 <div className="hidden sm:flex flex-col text-right leading-tight">
-                  <span className="text-xs font-black text-slate-900 dark:text-white">
+                  <span className="text-xs font-black text-text-primary">
                     {currentUser?.name || "مدير النظام"}
                   </span>
-                  <span className="text-[10px] font-bold text-[#d97706]">
-                    سفرة | Sofra
+                  <span className="text-[10px] font-bold text-primary">
+                    {brand.name || "إدارة المطعم"}
                   </span>
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+                <ChevronDown className="w-3.5 h-3.5 text-text-muted hidden sm:block" />
               </button>
 
               {/* User Dropdown */}
               {isUserMenuOpen && (
-                <div className="absolute left-0 top-full mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl z-50 p-2 animate-in fade-in zoom-in-95">
-                  <div className="p-2.5 border-b border-slate-100 dark:border-slate-800 mb-1">
-                    <p className="text-xs font-black text-slate-900 dark:text-white">
+                <div className="absolute left-0 top-full mt-2 w-56 bg-surface border border-border rounded-2xl shadow-xl z-50 p-2 animate-in fade-in zoom-in-95">
+                  <div className="p-2.5 border-b border-border mb-1">
+                    <p className="text-xs font-black text-text-primary">
                       {currentUser?.name || "مدير المطعم"}
                     </p>
-                    <p className="text-[11px] text-slate-400 font-mono" dir="ltr">
+                    <p className="text-[11px] text-text-muted font-mono" dir="ltr">
                       {currentUser.email}
                     </p>
-                    <span className="inline-block mt-1.5 px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-[#0f305b]/10 text-[#0f305b] dark:bg-[#18b2ca]/20 dark:text-[#18b2ca]">
+                    <span className="inline-block mt-1.5 px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-primary-subtle text-primary border border-primary/25">
                       {currentUser?.role || "Owner"}
                     </span>
                   </div>
@@ -467,9 +527,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   <Link
                     href="/admin/settings/account"
                     onClick={() => setIsUserMenuOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-text-secondary hover:text-text-primary hover:bg-surface-secondary transition-colors"
                   >
-                    <Settings className="w-4 h-4 text-slate-400" />
+                    <Settings className="w-4 h-4 text-text-muted" />
                     <span>إعدادات الحساب</span>
                   </Link>
 
@@ -479,7 +539,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       setIsUserMenuOpen(false);
                       handleLogout();
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>تسجيل الخروج</span>

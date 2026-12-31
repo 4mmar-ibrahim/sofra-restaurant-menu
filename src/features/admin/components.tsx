@@ -12,55 +12,90 @@ import {
 } from "lucide-react";
 
 /* =========================================================================
-   1. BRAND ASSETS: AR MEDIA AGENCY LOGO
+   1. BRAND ASSETS: DYNAMIC RESTAURANT IDENTITY LOGO
    ========================================================================= */
 
 interface ARBrandLogoProps {
   variant?: "full" | "icon";
   className?: string;
   isDark?: boolean;
+  name?: string;
+  tagline?: string;
+  logoUrl?: string;
 }
 
-export function ARBrandLogo({ variant = "full", className = "", isDark = false }: ARBrandLogoProps) {
-  if (variant === "icon") {
-    return (
+export function ARBrandLogo({
+  variant = "full",
+  className = "",
+  isDark = false,
+  name,
+  tagline,
+  logoUrl,
+}: ARBrandLogoProps) {
+  const displayName = name?.trim() || "إدارة المطعم";
+  const displayTagline = tagline?.trim() || "لوحة التحكم والمنيو";
+
+  const logoMark = logoUrl ? (
+    <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#f5b301]/60 bg-black/50 shadow-[0_0_18px_rgba(245,179,1,0.22)]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={logoUrl} alt={displayName} className="size-full object-cover" />
+    </span>
+  ) : (
+    <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#f5b301]/45 bg-gradient-to-br from-[#23201b] to-[#101116] shadow-[0_0_18px_rgba(245,179,1,0.18)]">
       <svg
         viewBox="0 0 48 48"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={`shrink-0 ${className}`}
-        aria-label="سفرة | Sofra"
+        className="size-6"
+        aria-hidden="true"
       >
-        <rect width="48" height="48" rx="12" fill="#d97706" />
-        {/* Utensils / Cloche restaurant mark */}
-        <path d="M16 16 L16 32 M13 16 L19 16 M13 22 L19 22" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M30 16 C33 16 34 19 34 23 L34 32 M30 16 L30 32" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="24" cy="14" r="2.5" fill="#fde68a" />
+        <path
+          d="M16 14 L16 34 M12.5 14 L19.5 14 M12.5 21 L19.5 21"
+          stroke="#f5b301"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M30 14 C33.5 14 35 17.5 35 22 L35 34 M30 14 L30 34"
+          stroke="#f5b301"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="24" cy="11" r="2.5" fill="#dc2626" />
       </svg>
+    </span>
+  );
+
+  if (variant === "icon") {
+    return (
+      <span className={`inline-flex shrink-0 ${className}`} aria-label={displayName}>
+        {logoUrl ? (
+          <span className="relative flex size-full min-h-9 min-w-9 items-center justify-center overflow-hidden rounded-full border-2 border-[#f5b301]/60 bg-black/50 shadow-[0_0_16px_rgba(245,179,1,0.2)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logoUrl} alt={displayName} className="size-full object-cover" />
+          </span>
+        ) : (
+          logoMark
+        )}
+      </span>
     );
   }
 
   return (
-    <div className={`inline-flex items-center gap-3 select-none ${className}`}>
-      <svg
-        viewBox="0 0 48 48"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-10 h-10 shrink-0"
-        aria-hidden="true"
-      >
-        <rect width="48" height="48" rx="12" fill="#d97706" />
-        <path d="M16 16 L16 32 M13 16 L19 16 M13 22 L19 22" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M30 16 C33 16 34 19 34 23 L34 32 M30 16 L30 32" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="24" cy="14" r="2.5" fill="#fde68a" />
-      </svg>
-      <div className="flex flex-col text-right">
-        <div className="flex items-center gap-1.5 font-black text-base tracking-wide leading-tight">
-          <span className={isDark ? "text-white" : "text-[#d97706] dark:text-white"}>سفرة</span>
-          <span className="text-[#f59e0b] font-bold text-xs">| Sofra</span>
-        </div>
-        <span className="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">
-          إدارة المطعم والمنيو
+    <div className={`inline-flex items-center gap-3 select-none min-w-0 ${className}`}>
+      {logoMark}
+      <div className="flex flex-col text-right min-w-0">
+        <span
+          className={`font-black text-sm tracking-wide leading-tight truncate ${
+            isDark ? "text-white" : "text-text-primary"
+          }`}
+        >
+          {displayName}
+        </span>
+        <span className="text-[10px] font-bold tracking-wide text-[#f5b301] truncate mt-0.5">
+          {displayTagline}
         </span>
       </div>
     </div>
@@ -105,15 +140,15 @@ export function Button({
 
   const variantStyles: Record<ButtonVariant, string> = {
     primary:
-      "bg-[#0f305b] hover:bg-[#163e72] text-white shadow-xs hover:shadow-md border border-[#163e72]/40",
+      "bg-gradient-to-l from-[#f5b301] via-[#ffca2c] to-[#e09f00] hover:brightness-105 text-[#101116] font-black shadow-[0_6px_18px_-6px_rgba(245,179,1,0.5)] border border-[#f5b301]/50",
     turquoise:
-      "bg-[#18b2ca] hover:bg-[#1397ac] text-white shadow-xs hover:shadow-md border border-[#18b2ca]/40",
+      "bg-gradient-to-l from-[#dc2626] to-[#b91c1c] hover:brightness-110 text-white shadow-xs hover:shadow-md border border-[#dc2626]/40",
     secondary:
-      "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700",
+      "bg-surface-secondary text-text-primary hover:bg-surface-hover border border-border",
     outline:
-      "bg-transparent border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80",
+      "bg-transparent border border-border-strong text-text-primary hover:bg-surface-secondary",
     ghost:
-      "bg-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white",
+      "bg-transparent text-text-secondary hover:bg-surface-secondary hover:text-text-primary",
     danger:
       "bg-red-600 hover:bg-red-700 text-white shadow-xs hover:shadow-md border border-red-500/30",
   };
@@ -194,22 +229,22 @@ export function StatusPill({
       dot: "bg-slate-400",
     },
     primary: {
-      bg: "bg-[#0f305b]/10 dark:bg-[#0f305b]/30",
-      text: "text-[#0f305b] dark:text-[#6cb4ff]",
-      border: "border-[#0f305b]/20 dark:border-[#0f305b]/40",
-      dot: "bg-[#0f305b] dark:bg-[#6cb4ff]",
+      bg: "bg-primary-subtle",
+      text: "text-text-primary",
+      border: "border-primary/35",
+      dot: "bg-primary",
     },
     turquoise: {
-      bg: "bg-[#18b2ca]/10 dark:bg-[#18b2ca]/20",
-      text: "text-[#0e7b8c] dark:text-[#18b2ca]",
-      border: "border-[#18b2ca]/25 dark:border-[#18b2ca]/40",
-      dot: "bg-[#18b2ca]",
+      bg: "bg-accent-subtle",
+      text: "text-accent",
+      border: "border-accent/30",
+      dot: "bg-accent",
     },
     orange: {
-      bg: "bg-[#ff7a00]/10 dark:bg-[#ff7a00]/20",
-      text: "text-[#d65f00] dark:text-[#ff9100]",
-      border: "border-[#ff7a00]/25 dark:border-[#ff7a00]/40",
-      dot: "bg-[#ff7a00]",
+      bg: "bg-[#f5b301]/15",
+      text: "text-[#9a6300] dark:text-[#ffd45c]",
+      border: "border-[#f5b301]/35",
+      dot: "bg-[#f5b301]",
     },
     danger: {
       bg: "bg-red-50 dark:bg-red-950/40",
@@ -294,21 +329,21 @@ export function Modal({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full ${sizeClasses} bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh] z-10 animate-in zoom-in-95 duration-200`}
+        className={`relative w-full ${sizeClasses} bg-surface rounded-2xl shadow-2xl border border-border overflow-hidden flex flex-col max-h-[90vh] z-10 animate-in zoom-in-95 duration-200`}
       >
-        <div className="flex items-center justify-between p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between p-5 sm:p-6 border-b border-border">
           <div>
-            <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+            <h3 className="text-base sm:text-lg font-black text-text-primary">
               {title}
             </h3>
             {description && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+              <p className="text-xs text-text-muted mt-1">{description}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-text-muted hover:text-text-primary hover:bg-surface-secondary transition-colors cursor-pointer"
             aria-label="إغلاق"
           >
             <X className="w-5 h-5" />
@@ -318,7 +353,7 @@ export function Modal({
         <div className="p-5 sm:p-6 overflow-y-auto flex-1">{children}</div>
 
         {footer && (
-          <div className="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-end gap-3">
+          <div className="p-4 sm:p-5 border-t border-border bg-surface-secondary/60 flex items-center justify-end gap-3">
             {footer}
           </div>
         )}
@@ -383,21 +418,21 @@ export function ActionDrawer({
         <div
           role="dialog"
           aria-modal="true"
-          className={`w-screen ${widthClasses} bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col z-10 animate-in slide-in-from-right duration-300`}
+          className={`w-screen ${widthClasses} bg-surface shadow-2xl border-l border-border flex flex-col z-10 animate-in slide-in-from-right duration-300`}
         >
-          <div className="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div className="p-5 sm:p-6 border-b border-border flex items-center justify-between">
             <div>
-              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+              <h3 className="text-base sm:text-lg font-black text-text-primary">
                 {title}
               </h3>
               {description && (
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{description}</p>
+                <p className="text-xs text-text-muted mt-1">{description}</p>
               )}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl text-text-muted hover:text-text-primary hover:bg-surface-secondary transition-colors cursor-pointer"
               aria-label="إغلاق اللوحة"
             >
               <X className="w-5 h-5" />
@@ -407,7 +442,7 @@ export function ActionDrawer({
           <div className="p-5 sm:p-6 overflow-y-auto flex-1">{children}</div>
 
           {footer && (
-            <div className="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-end gap-3">
+            <div className="p-4 sm:p-5 border-t border-border bg-surface-secondary/60 flex items-center justify-end gap-3">
               {footer}
             </div>
           )}
@@ -438,7 +473,7 @@ export interface TabsProps {
 export function Tabs({ tabs, activeTab, onChange, className = "" }: TabsProps) {
   return (
     <div
-      className={`flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700/80 overflow-x-auto ${className}`}
+      className={`flex items-center gap-1.5 p-1 bg-surface-secondary rounded-xl border border-border overflow-x-auto ${className}`}
     >
       {tabs.map((tab) => {
         const isActive = tab.id === activeTab;
@@ -449,8 +484,8 @@ export function Tabs({ tabs, activeTab, onChange, className = "" }: TabsProps) {
             onClick={() => onChange(tab.id)}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               isActive
-                ? "bg-white dark:bg-slate-900 text-[#0f305b] dark:text-[#18b2ca] shadow-xs border border-slate-200 dark:border-slate-700"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "text-text-secondary hover:text-text-primary hover:bg-surface-hover/60"
             }`}
           >
             {tab.icon && <span className="shrink-0">{tab.icon}</span>}
@@ -459,8 +494,8 @@ export function Tabs({ tabs, activeTab, onChange, className = "" }: TabsProps) {
               <span
                 className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                   isActive
-                    ? "bg-[#18b2ca]/15 text-[#18b2ca]"
-                    : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
+                    ? "bg-black/15 text-[#101116]"
+                    : "bg-surface text-text-secondary"
                 }`}
               >
                 {tab.badge}
@@ -486,7 +521,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden transition-all ${className}`}
+      className={`bg-surface border border-border rounded-2xl shadow-xs overflow-hidden transition-all ${className}`}
     >
       {children}
     </div>
@@ -506,14 +541,14 @@ export function CardHeader({
 }) {
   return (
     <div
-      className={`p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-4 ${className}`}
+      className={`p-5 sm:p-6 border-b border-border flex items-center justify-between gap-4 ${className}`}
     >
       <div>
-        <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight">
+        <h4 className="text-sm sm:text-base font-black text-text-primary leading-tight">
           {title}
         </h4>
         {subtitle && (
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{subtitle}</p>
+          <p className="text-xs text-text-muted mt-1">{subtitle}</p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}
@@ -621,13 +656,13 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`text-center py-12 px-4 flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl ${className}`}
+      className={`text-center py-12 px-4 flex flex-col items-center justify-center border-2 border-dashed border-border-strong rounded-2xl ${className}`}
     >
-      <div className="w-14 h-14 rounded-2xl bg-[#0f305b]/5 dark:bg-[#18b2ca]/10 text-[#0f305b] dark:text-[#18b2ca] flex items-center justify-center mb-4">
+      <div className="w-14 h-14 rounded-2xl bg-primary-subtle text-primary flex items-center justify-center mb-4 border border-primary/20">
         {icon || <Info className="w-7 h-7" />}
       </div>
-      <h4 className="text-base font-black text-slate-900 dark:text-white mb-1.5">{title}</h4>
-      <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mb-5 leading-relaxed">
+      <h4 className="text-base font-black text-text-primary mb-1.5">{title}</h4>
+      <p className="text-xs text-text-muted max-w-sm mb-5 leading-relaxed">
         {description}
       </p>
       {action && <div>{action}</div>}
@@ -642,7 +677,7 @@ export function EmptyState({
 export function Skeleton({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse bg-slate-200 dark:bg-slate-800 rounded-xl ${className}`}
+      className={`animate-pulse bg-surface-secondary rounded-xl ${className}`}
     />
   );
 }
