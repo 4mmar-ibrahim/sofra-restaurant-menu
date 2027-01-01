@@ -102,7 +102,7 @@ export function AdminGeneralSettingsView() {
     const webp = await convertUpload(event.currentTarget, field === "coverUrl" ? 1600 : 512, 3 * 1024 * 1024);
     if (!webp) return;
     setFormSettings((current) => current ? { ...current, branding: { ...current.branding, [field]: webp } } : current);
-    showToast({ title: "الصورة جاهزة للحفظ بصيغة WebP", type: "success" });
+    showToast({ title: "الصورة جاهزة للحفظ", type: "success" });
   };
 
   // Remove Restaurant Logo (Reverts to graceful fallback icon)
